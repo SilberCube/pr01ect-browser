@@ -1010,5 +1010,10 @@
 "Umschalt Klick": "Shift click",
 "Link als schwebende Karte ansehen": "Preview a link as a floating card",
 "Überspringen": "Skip",
-"Der Verlauf war gesperrt: Schließ den anderen Browser und übernimm noch einmal.": "The history was locked: close the other browser and import again."
+"Der Verlauf war gesperrt: Schließ den anderen Browser und übernimm noch einmal.": "The history was locked: close the other browser and import again.",
+"Tabs nach Webseiten gruppieren": "Group tabs by website",
+"aufraeumen tidy sortieren": "tidy sort clean up",
+"Hier gibt es nichts zu gruppieren: Es braucht drei lose Tabs derselben Webseite.": "Nothing to group here: it takes three loose tabs from the same website.",
+"1 Gruppe angelegt": "1 group created",
+"{} Gruppen angelegt": "{} groups created"
 }

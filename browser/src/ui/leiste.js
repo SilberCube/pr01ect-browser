@@ -29,7 +29,7 @@ const Liste = ({ ids, ort, tot }) => ids.map((id, index) => { const n = Z.knoten
 const Bahn = ({ b, tot, art }) => html`<div class="bahn ${art ?? ''}" inert=${!!tot} aria-hidden=${tot ? 'true' : undefined}>
     <div class="bk" onContextMenu=${e => { e.preventDefault(); ruf('bereichMenue', b.id); }} ...${ablage({ nur: { bereich: b.id, ort: 'fest' } })}><b data-roh>${b.name}</b>${!Z.fenster.privat && html`<${K} n="farbe" l="Farbwelt" f=${() => ruf('welt', b.id)} />`}<${K} n="punkte" l="Bereich verwalten" f=${() => ruf('bereichMenue', b.id)} /></div>
     <${Bewegt} klasse=${tot ? 'listen alt' : 'listen'} wer=${b.id}><div role="tablist" aria-label="Angeheftet"><${Liste} ids=${b.fest} ort="fest" tot=${tot} /></div>
-      <div class="trenn" data-k="_heute" ...${ablage({ nur: { bereich: b.id, ort: 'heute', index: 0 } })}><span>Heute</span>${b.heute.length > 0 && html`<${K} n="besen" l="Alle Tabs unter Heute archivieren" f=${() => ruf('heuteLeeren')} />`}</div>
+      <div class="trenn" data-k="_heute" ...${ablage({ nur: { bereich: b.id, ort: 'heute', index: 0 } })}><span>Heute</span>${b.heute.length > 5 && html`<${K} n="ordner" l="Tabs nach Webseiten gruppieren" f=${() => ruf('ordne')} />`}${b.heute.length > 0 && html`<${K} n="besen" l="Alle Tabs unter Heute archivieren" f=${() => ruf('heuteLeeren')} />`}</div>
       <button class="z neu" data-k="_neu" title="Neuer Tab (Strg+T)" onClick=${() => ruf('neu')}><${I} n="plus" /><span>Neuer Tab</span><kbd>Strg T</kbd></button><div role="tablist" aria-label="Heute"><${Liste} ids=${b.heute} ort="heute" tot=${tot} /></div><//></div>`;
 let wechsel = { id: null, von: null, zeit: 0, richtung: 1 };
 // Zwei Finger seitwaerts auf der Leiste: naechster oder voriger Bereich

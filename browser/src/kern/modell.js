@@ -81,6 +81,13 @@ export class Modell {
   ordnerAufloesen(k) { const o = this.finde(k), n = this.knoten(k); if (n?.art !== 'ordner') return; o.liste.splice(o.index, 1, ...n.kinder); delete this.z.knoten[k]; this.geaendert(); }
 
   // ziel: { bereich, ort: 'fest'|'heute'|'favoriten'|ordnerId, index }
+  // Lose Tabs unter "Heute" nach Webseite buendeln, ab drei gleichen. schluessel(url) sagt, was zusammengehoert.
+  ordne(bereich, schluessel) {
+    const b = this.bereich(bereich), g = new Map(), neu = [], vorher = [...b.heute]; for (const k of b.heute) { const t = this.tab(k), s = t && schluessel(t.url); if (s) g.set(s, [...g.get(s) ?? [], k]); }
+    for (const [s, l] of g) { const da = b.heute.find(k => this.knoten(k).art === 'ordner' && this.knoten(k).seite === s); if (da) for (const k of l) this.verschiebe(k, { bereich, ort: da }); else if (l.length > 2) { const n = s.replace(/\.[^.]+$|\.(co|com|org)\.\w+$/, ''), o = this.ordnerNeu(bereich, n[0].toUpperCase() + n.slice(1), l, 'heute'); o.seite = s; neu.push(o.id); } }
+    this.geaendert(); return { neu, vorher };
+  }
+  ordneZurueck(bereich, { neu, vorher }) { const b = this.bereich(bereich); if (!b) return; for (const [i, k] of vorher.entries()) if (this.knoten(k) && this.finde(k)?.bereich?.id === bereich && this.finde(k).ort !== 'fest') this.verschiebe(k, { bereich, ort: 'heute', index: i }); for (const o of neu) if (this.knoten(o) && !this.knoten(o).kinder.length) this.entferne(o); this.geaendert(); }
   verschiebe(k, { bereich, ort, index = Infinity }) {
     const n = this.knoten(k), o = this.finde(k); if (!n || !o) return false;
     const b = this.bereich(bereich) ?? o.bereich ?? this.z.bereiche[0], ordner = this.knoten(ort);

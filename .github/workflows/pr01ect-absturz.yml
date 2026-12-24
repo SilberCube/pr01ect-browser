@@ -1,0 +1,31 @@
+name: pr01ect Absturzsuche
+# Mehrere Windows-Rechner hetzen gleichzeitig; stuerzt der Browser ab, wird die Stelle im Programm aufgeloest.
+on:
+  push:
+    paths: ['.github/workflows/pr01ect-absturz.yml']
+  workflow_dispatch:
+concurrency: { group: pr01ect-absturz, cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  hetze:
+    strategy: { fail-fast: false, matrix: { nr: [1, 2, 3, 4, 5, 6] } }
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: browser, shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: browser/package-lock.json }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.63.0
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - id: hetze
+        env: { PR01ECT_ABBILD: 'D:\abbild' }
+        run: node --no-warnings werkzeuge/hetze.js 600
+      - name: Absturzstelle aufloesen
+        if: failure()
+        run: |
+          find /d/abbild -name "*.dmp" | head; v=$(node -p "require('electron/package.json').version")
+          cargo install minidump-stackwalk --locked --quiet & curl -sSL -o /d/sym.zip "https://github.com/electron/electron/releases/download/v$v/electron-v$v-win32-x64-symbols.zip"; wait
+          mkdir -p /d/sym && 7z x -y -o'D:\sym' 'D:\sym.zip' > /dev/null; ls /d/sym
+          for d in $(find /d/abbild -name "*.dmp" -size +0 | head -3); do minidump-stackwalk --symbols-path 'D:\sym\breakpad_symbols' "$(cygpath -w "$d")" 2>/dev/null | head -90; done

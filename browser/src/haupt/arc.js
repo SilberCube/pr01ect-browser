@@ -42,5 +42,7 @@ export function arcEin(L) {
   });
   ipcMain.on('web:link', (e, url, umschalt) => { let ja = false; try { const l = e.senderFrame === e.sender.mainFrame && typeof url === 'string' && L.ansichten.vonWc(e.sender.id), f = l && L.fensterVon(l.id); if (f && Date.now() - (l.eingabe ?? 0) < 4000 && L.peekWill(l, url, umschalt === true)) { ja = true; setImmediate(() => { if (!f.win.isDestroyed()) L.peekAuf(f, url, l); }); } } catch (x) { console.error(x); } e.returnValue = ja; });   // erst hier: Electron schickt die Antwort beim ersten Setzen ab
   Object.assign(L.o, { peekZu(f) { L.peekZu(f); }, peekTab(f, teilen) { L.peekTab(f, teilen === true); } });
+  L.o.ordneZurueck = f => { const r = L.geordnet; if (r) { L.geordnet = null; f.ktx.modell.ordneZurueck(r.bereich, r); L.fensterNeu(); } };
+  L.a.ordne = f => { const b = f.b.id, r = f.ktx.modell.ordne(b, u => web(u) ? hauptdomain(u) : null); if (!r.neu.length) return f.meldung('Hier gibt es nichts zu gruppieren: Es braucht drei lose Tabs derselben Webseite.'); L.geordnet = { ...r, bereich: b }; L.fensterNeu(); f.meldung(r.neu.length === 1 ? '1 Gruppe angelegt' : `${r.neu.length} Gruppen angelegt`, { text: 'Rückgängig', ruf: 'ordneZurueck' }); };
   Object.assign(L.a, { peekAlsTab(f) { if (f.peekDa) L.peekTab(f); else f.meldung('Hier schwebt gerade keine Vorschau.'); } });
 }
