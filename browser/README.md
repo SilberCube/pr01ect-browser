@@ -2,12 +2,18 @@
 
 ![Fenster mit Seitenleiste](bau/bild.png)
 
-Version 0.3, noch jung. Installer für Windows und Linux stehen unter [Releases](../../releases). Sie sind nicht signiert, Windows warnt deshalb beim ersten Start.
+Installer für Windows und Linux stehen unter [Releases](../../releases). Sie sind nicht signiert, Windows warnt deshalb beim ersten Start.
 
 Ein Browser mit Seitenleiste, getrennten Bereichen und Gedächtnis. Webseiten zeigt Chromium (über Electron) an.
 
 | Idee | So geht es |
 |---|---|
+| Viel Platz für die Seite | Keine Leiste oben: Adresse und Fensterknöpfe stehen in der Seitenleiste. Strg+B versteckt sie, am linken Rand gleitet sie herein. Wer es klassisch mag, schaltet die Leiste in den Einstellungen nach oben |
+| Farbwelten | Rechtsklick auf den Bereichsnamen: Verlauf aus bis zu drei Farben je Bereich, die Schrift bleibt dabei lesbar |
+| Peek | Links aus angehefteten Tabs öffnen sich als schwebende Karte, mit Umschalt+Klick jeder Link. Ein Klick macht daraus einen Tab |
+| Easel | Freie Fläche für Bilder, Notizen, Zeichnungen und Seitenausschnitte, speicherbar als Bild |
+| Videos laufen weiter | Beim Tabwechsel zeigt sich ein Video mit Ton als kleines Fenster |
+| Aufräumen | Lose Tabs auf Knopfdruck nach Webseiten gruppieren. Alte Tabs wandern von selbst ins Archiv |
 | Befehlsleiste | Strg+T: suchen, Tabs finden, Befehle, rechnen (`19%*240`), Kürzel (`w Eifel` = Wikipedia) |
 | Bereiche | Plus unten links. Jeder Bereich hat auf Wunsch eigene Logins. Wechsel mit Alt+1 bis 9 |
 | Geteilte Ansicht | Strg+Umschalt+E, bis zu vier Seiten |
@@ -45,7 +51,7 @@ Aufbau: `src/kern` (Regeln und Daten, ohne Electron), `src/haupt` (Fenster, Tabs
 - Kein Kopierschutz (Widevine): Netflix und ähnliche Dienste laufen nicht.
 - Erweiterungen laufen nur, so weit Electron sie trägt. Blockierregeln (declarativeNetRequest) und Kontextmenüs von Erweiterungen wirken nicht.
 - Google kann die Anmeldung in Browsern wie diesem ablehnen.
-- Updates lädt pr01ect von selbst, sobald das Projekt öffentliche Releases hat. Solange das nicht so ist, bekommt es keine Sicherheitsupdates von Chromium: für Onlinebanking dann einen gepflegten Browser nehmen.
+- Updates lädt pr01ect unter Windows von selbst und spielt sie beim Beenden ein, auch die Sicherheitsupdates von Chromium. Sie kommen erst, wenn Electron sie übernommen hat, also etwas später als bei Chrome. Unter Linux zeigt es nur an, dass es eine neue Version gibt.
 - Unter Linux braucht der Passwortspeicher einen Schlüsselbund (GNOME, KDE) oder ein Hauptpasswort.
 - Der Installer ist nicht signiert, Windows warnt deshalb beim ersten Start.
 
