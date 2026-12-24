@@ -1,0 +1,46 @@
+// Peek (Link als schwebende Karte ueber der Seite) und Videos, die beim Tabwechsel als kleines Fenster weiterlaufen.
+import { WebContentsView, ipcMain } from 'electron'; import { randomUUID } from 'node:crypto'; import { hauptdomain } from '../kern/schutz.js'; import { hostVon } from '../kern/adresse.js'; import { BILD_AUTO, BILD_ZURUECK } from './skripte.js';
+export const ARC_STANDARD = { peek: true, pipAuto: true };
+// Anmelden und Bezahlen braucht den Tab selbst, sonst kommt die Seite nicht zurueck
+export const bleibtImTab = u => /(^|[./_?&=-])(log-?in|sign-?in|sign-?up|anmeld\w*|auth\w*|oauth2?|sso|idp|shibboleth|saml2?|accounts?|checkout|pay|payment|kasse)([./_?&=-]|$)/i.test(u.replace(/^https?:\/\//, ''));
+export function arcEin(L) {
+  const web = u => /^https?:/.test(u ?? '');
+  Object.assign(L, {
+    peekWill(l, url, umschalt) {
+      if (!this.einst.peek || !web(url) || !web(l?.url) || /^(peek|mini)-/.test(l.id)) return false; const f = this.fensterVon(l.id); if (f?.art !== 'haupt') return false; if (umschalt) return true;
+      const o = l.ktx.modell.finde(l.id); return !!o && o.ort !== 'heute' && hauptdomain(url) !== hauptdomain(l.url) && !bleibtImTab(url);
+    },
+    peekAuf(f, url, l) {
+      this.peekZu(f, true); const id = 'peek-' + randomUUID().slice(0, 8), n = this.ansichten.neu(id, l.ktx, l.profil, url); f.peek = { id, von: l.id, neu: true };
+      if (!f.peekRahmen) { const v = f.peekRahmen = new WebContentsView({ webPreferences: { preload: f.PRE, session: this.internSitzung, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, focusOnNavigation: false } }); v.setBackgroundColor('#00000000'); v.setBorderRadius(12); f.eigen(v.webContents); v.webContents.loadURL('pr01ect://peek/').then(() => f.sende(), () => {}); }
+      f.peek.rahmen = f.peekRahmen; n.view.webContents.loadURL(url, { httpReferrer: l.url }).catch(() => {}); f.stapel(); f.fokus(); f.sende(); return id;
+    },
+    peekZu(f, sofort) {
+      const p = f.peek; if (!p) return; f.peek = null; f.peekDa = false; if (f.voll === p.id) f.voll = null; if (f.win.isDestroyed()) { this.ansichten.zerstoere(p.id); if (sofort) f.peekRahmen?.webContents?.close(); return; }
+      this.ansichten.zerstoere(p.id); f.sende(); const weg = () => { if (!f.peek && !f.win.isDestroyed()) f.win.contentView.removeChildView(f.peekRahmen); }; sofort ? weg() : setTimeout(weg, 150); if (!f.zuGeht) f.fokus();
+    },
+    peekKarte(f) { const r = f.inhalt, w = Math.round(Math.min(r.width - 132, Math.max(r.width * .8, 420))), x = r.x + Math.round((r.width - w) / 2); return { x, y: r.y + 20, width: Math.max(200, w), height: Math.max(120, r.height - 40) }; },
+    peekLage(f, gleiten) {
+      const v = f.peek && this.ansichten.lauf(f.peek.id)?.view; if (!v || !f.peekDa) return; const k = this.peekKarte(f); f.peekRahmen.setBounds(f.inhalt, gleiten ? { animate: { duration: 190, easing: 'ease-out' } } : undefined); v.setBorderRadius(12);
+      if (f.peek.neu) { f.peek.neu = false; v.setBounds({ ...k, y: k.y + 34 }); v.setBounds(k, { animate: { duration: 200, easing: 'ease-out' } }); } else v.setBounds(k, gleiten ? { animate: { duration: 190, easing: 'ease-out' } } : undefined);
+    },
+    peekStapel(f) {
+      const p = f.peek; if (!p) return; const l = this.ansichten.lauf(p.id); if (!l || !f.ktx.modell.tab(p.von)) return this.peekZu(f, true); const k = f.win.contentView, da = f.zeigtTab(p.von) && !f.voll;
+      if (da) { f.peekDa = true; k.addChildView(f.peekRahmen); if (l.view && !l.fehler) k.addChildView(l.view); else if (l.view) k.removeChildView(l.view); this.peekLage(f); } else if (f.voll === p.id) f.peekDa = true; else { f.peekDa = false; k.removeChildView(f.peekRahmen); if (l.view) k.removeChildView(l.view); }
+    },
+    // Aus der Karte wird ein Tab, ohne neu zu laden
+    peekTab(f, teilen) {
+      const p = f.peek, l = p && this.ansichten.lauf(p.id); if (!l) return; if (l.view) f.win.contentView.removeChildView(l.view); f.peek = null; f.peekDa = false; f.win.contentView.removeChildView(f.peekRahmen); const m = f.ktx.modell, url = l.fehler?.url ?? l.url;
+      const t = m.tabNeu({ bereich: f.b.id, url, titel: l.titel ?? '' }); t.icon = l.icon ?? null; this.ansichten.m.delete(l.id); l.id = t.id; this.ansichten.m.set(t.id, l); if (teilen) m.teile(p.von, t.id); f.aktiviere(t.id); return t.id;
+    },
+    // Laeuft im verlassenen Tab ein Video mit Ton, zeigt Chromium es als kleines Fenster weiter
+    async videoRaus(id) {
+      const l = this.ansichten.lauf(id), w = this.ansichten.wc(id); if (!this.einst.pipAuto || !w || !l.audio || l.stumm || l.intern || l.pip) return; l.pip = 'fragt';
+      for (const r of w.mainFrame.framesInSubtree) { const a = await Promise.race([r.executeJavaScript(BILD_AUTO, true).catch(() => null), new Promise(x => setTimeout(x, 1500, null))]); if (a === 'an') { l.pip = 'an'; if (this.fensterVon(id)?.zeigtTab(id)) this.videoRein(id); return; } } l.pip = null;
+    },
+    videoRein(id) { const l = this.ansichten.lauf(id), w = this.ansichten.wc(id); if (l?.pip !== 'an' || !w) return; l.pip = null; for (const r of w.mainFrame.framesInSubtree) r.executeJavaScript(BILD_ZURUECK, true).catch(() => {}); },
+  });
+  ipcMain.on('web:link', (e, url, umschalt) => { let ja = false; try { const l = e.senderFrame === e.sender.mainFrame && typeof url === 'string' && L.ansichten.vonWc(e.sender.id), f = l && L.fensterVon(l.id); if (f && Date.now() - (l.eingabe ?? 0) < 4000 && L.peekWill(l, url, umschalt === true)) { ja = true; setImmediate(() => { if (!f.win.isDestroyed()) L.peekAuf(f, url, l); }); } } catch (x) { console.error(x); } e.returnValue = ja; });   // erst hier: Electron schickt die Antwort beim ersten Setzen ab
+  Object.assign(L.o, { peekZu(f) { L.peekZu(f); }, peekTab(f, teilen) { L.peekTab(f, teilen === true); } });
+  Object.assign(L.a, { peekAlsTab(f) { if (f.peekDa) L.peekTab(f); else f.meldung('Hier schwebt gerade keine Vorschau.'); } });
+}

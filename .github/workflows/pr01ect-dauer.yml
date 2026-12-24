@@ -1,0 +1,29 @@
+name: pr01ect Dauerlauf
+# Haltbarkeit auf echtem Windows: 5 Stunden am Stueck, 10.000 gehetzte Tabs, fluessige Bewegungen. Laeuft, wenn sich diese Datei aendert, oder von Hand.
+on:
+  push:
+    paths: ['.github/workflows/pr01ect-dauer.yml']
+  workflow_dispatch:
+concurrency: { group: pr01ect-dauer, cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  lauf:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: '5 Stunden am Stueck', befehl: 'werkzeuge/dauer.js 300' }
+          - { name: '10000 gehetzte Tabs', befehl: 'werkzeuge/hetze.js 600' }
+          - { name: 'Bewegungen', befehl: 'werkzeuge/bewegung.js' }
+    name: ${{ matrix.name }}
+    runs-on: windows-latest
+    timeout-minutes: 345
+    defaults: { run: { working-directory: browser } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: browser/package-lock.json }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.63.0
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: node --no-warnings ${{ matrix.befehl }}

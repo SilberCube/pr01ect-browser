@@ -1,0 +1,19 @@
+// Farbwelten: bis zu drei Farben je Bereich werden zu einem Verlauf, auf dem Schrift lesbar bleibt.
+export const FARBWELTEN = [
+  ['Violett', ['#7b00ff', '#b14dff', '#5b6bff']], ['Abendrot', ['#ff5f6d', '#ffb25e', '#c44dff']], ['Nordlicht', ['#00b894', '#2f80ed', '#8e5bff']], ['Pfirsich', ['#ff8a5c', '#ffc371', '#ff6f91']],
+  ['Tiefsee', ['#0f6bff', '#00a8c6', '#5538e8']], ['Wald', ['#2e9e5b', '#a3c644', '#0f8a7a']], ['Kirsche', ['#e0245e', '#ff7aa8', '#8f1fc9']], ['Schiefer', ['#59657a', '#8d9bb0', '#4d5a8f']],
+];
+export const weltOk = w => !!w && Array.isArray(w.farben) && w.farben.length >= 1 && w.farben.length <= 3 && w.farben.every(f => /^#[0-9a-f]{6}$/i.test(f)) && [w.korn, w.kraft].every(x => Number.isFinite(x) && x >= 0 && x <= 100);
+const zahl = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), hex = c => '#' + c.map(x => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, '0')).join('');
+export const mische = (a, b, n) => { const x = zahl(a), y = zahl(b); return hex(x.map((c, i) => c * n + y[i] * (1 - n))); };
+export const helle = h => { const [r, g, b] = zahl(h).map(c => c / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+export const kontrast = (a, b) => { const [x, y] = [helle(a), helle(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+export const T_HELL = '#170a2b', T2_HELL = '#5f5373', T_DUNKEL = '#f1ebfa', T2_DUNKEL = '#aca0bf';
+// Farbton 0-360, Saettigung und Helligkeit 0-1
+export const ausHsl = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return hex([f(0), f(8), f(4)]); };
+export const alsHsl = h => { const [r, g, b] = zahl(h).map(c => c / 255), x = Math.max(r, g, b), n = Math.min(r, g, b), d = x - n, l = (x + n) / 2; return [d ? 60 * (x === r ? ((g - b) / d + 6) % 6 : x === g ? (b - r) / d + 2 : (r - g) / d + 4) : 0, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
+export function weltFarben({ farben, kraft }, dunkel) {
+  const [a, b = a, c = b] = farben, grund = dunkel ? '#0c0713' : '#ffffff', t2 = dunkel ? T2_DUNKEL : T2_HELL, satt = f => { let n = dunkel ? .1 + kraft / 100 * .38 : .1 + kraft / 100 * .5; while (n > .04 && kontrast(mische(f, grund, n), t2) < 4.5) n -= .02; return mische(f, grund, n); };
+  let akzent = a, i = 0; while (i++ < 24 && kontrast(akzent, dunkel ? satt(a) : satt(a)) < 4.5) akzent = mische(akzent, dunkel ? '#ffffff' : '#000000', .9);
+  return { v1: satt(a), v2: mische(satt(b), grund, .72), v3: satt(c), a: akzent, f: a, auf: kontrast(a, '#ffffff') >= 4 ? '#ffffff' : '#141216' };
+}

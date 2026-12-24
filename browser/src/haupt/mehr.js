@@ -21,7 +21,7 @@ export const MEHR_BEFEHLE = [
 ];
 
 export function erweitere(L) {
-  const wcVon = f => L.ansichten.wc(f.aktiv), tabVon = f => f.ktx.modell.tab(f.aktiv), web = u => /^https?:/.test(u ?? '');
+  const wcVon = f => L.ansichten.wc(f.vorn), tabVon = f => f.ktx.modell.tab(f.aktiv), web = u => /^https?:/.test(u ?? '');
   Object.assign(L, {
     zoomFuer(ktx, h) { return this.zoomVon(ktx)[h] ?? this.einst.zoomStandard; },
     // Einstellungen, die ueber den eigenen Prozess hinaus wirken
@@ -46,7 +46,7 @@ export function erweitere(L) {
       if (!f.schwebeView) { const v = f.schwebeView = new WebContentsView({ webPreferences: { preload: f.PRE, session: this.internSitzung, sandbox: true, contextIsolation: true, nodeIntegration: false, focusOnNavigation: false } }); v.setBackgroundColor('#00000000'); f.schwebeBereit = v.webContents.loadURL('pr01ect://schwebe/').catch(() => {}); }
       const v = f.schwebeView, [W, H] = f.win.getContentSize(), r = f.voll ? { x: 0, y: 0, width: W, height: H } : f.inhalt; f.schwebeBereit.then(() => { if (!f.win.isDestroyed()) v.webContents.send('ereignis', { ...d, dunkel: f.dunkel() }); });
       if (d.art === 'ziel') { const w = Math.round(Math.min(r.width * .6, 30 + d.text.length * 7.4)), z = screen.getCursorScreenPoint(), g = f.win.getContentBounds(), unten = z.y - g.y > r.y + r.height - 46 && z.x - g.x < r.x + w + 20; v.setBounds({ x: unten ? r.x + r.width - w : r.x, y: r.y + r.height - 30, width: w, height: 30 }); } else v.setBounds({ x: r.x + 4, y: Math.max(8, Math.min(H - 220, d.y - 20)), width: 296, height: d.bild ? 216 : 74 });
-      if (f.schwebt !== v) { f.win.contentView.addChildView(v); f.schwebt = v; if (f.modus) f.win.contentView.addChildView(f.overlay); }
+      if (f.schwebt !== v) { f.win.contentView.addChildView(v); f.schwebt = v; if (f.spaehDa && d.art === 'ziel') f.win.contentView.addChildView(f.spaehView); if (f.modus) f.win.contentView.addChildView(f.overlay); }
     },
     // Vorschaubild, solange der Tab zu sehen ist. Verborgene Seiten zeichnet Chromium nicht.
     async bildMerken(l) { const w = l && this.ansichten.wc(l.id); if (!w || l.intern || l.nimmt || Date.now() - (l.bildZeit ?? 0) < 4000 || !this.fensterVon(l.id)?.zeigtTab(l.id) || !this.einst.vorschau) return; l.nimmt = true; l.bildZeit = Date.now(); const url = l.url; try { const b = await Promise.race([w.capturePage(), new Promise((_, r) => setTimeout(r, 1500))]); if (!b.isEmpty() && l.url === url) l.bild = b.resize({ width: 560 }).toJPEG(72).toString('base64'); } catch { /* gerade verdeckt */ } l.nimmt = false; if (l.bild) l.bild = l.bild.startsWith('data:') ? l.bild : 'data:image/jpeg;base64,' + l.bild; },
@@ -89,7 +89,7 @@ export function erweitere(L) {
     async mehrSchliessen(f, ids) { for (const id of ids) if (f.ktx.modell.tab(id)) await L.schliesse(id, f); },
     mehrMenue(f, ids) {
       const m = f.ktx.modell; ids = ids.filter(i => m.tab(i)); if (!ids.length) return; const alle = z => { for (const id of ids) this.verschiebe(f, id, z); }, T = { type: 'separator' };
-      f.menue([{ label: `${ids.length} Tabs`, enabled: false }, T, { label: 'Neu laden', click: () => ids.forEach(i => L.ansichten.wc(i)?.reload()) }, { label: 'Anheften', click: () => alle({ bereich: f.bereich, ort: 'fest' }) }, { label: 'Unter Heute ablegen', click: () => alle({ bereich: f.bereich, ort: 'heute' }) }, { label: 'Zu neuer Gruppe zusammenfassen', click: () => { const x = m.ordnerNeu(f.bereich, 'Neue Gruppe', ids, 'heute'); L.fensterNeu(); f.ui.send('ereignis', { art: 'umbenennen', id: x.id }); } }, { label: 'In neuen Ordner', click: () => { const x = m.ordnerNeu(f.bereich, 'Neuer Ordner', ids); L.fensterNeu(); f.ui.send('ereignis', { art: 'umbenennen', id: x.id }); } },
+      f.menue([{ label: `${ids.length} Tabs`, enabled: false }, T, { label: 'Neu laden', click: () => ids.forEach(i => L.ansichten.wc(i)?.reload()) }, { label: 'Anheften', click: () => alle({ bereich: f.bereich, ort: 'fest' }) }, { label: 'Unter Heute ablegen', click: () => alle({ bereich: f.bereich, ort: 'heute' }) }, { label: 'Zu neuer Gruppe zusammenfassen', click: () => { const x = m.ordnerNeu(f.bereich, 'Neue Gruppe', ids, 'heute'); L.fensterNeu(); f.sag({ art: 'umbenennen', id: x.id }); } }, { label: 'In neuen Ordner', click: () => { const x = m.ordnerNeu(f.bereich, 'Neuer Ordner', ids); L.fensterNeu(); f.sag({ art: 'umbenennen', id: x.id }); } },
         m.z.bereiche.length > 1 && { label: 'In Bereich verschieben', submenu: m.z.bereiche.filter(b => b.id !== f.bereich).map(b => ({ label: b.name, click: () => alle({ bereich: b.id, ort: 'heute' }) })) }, ids.length <= 4 && { label: 'Nebeneinander zeigen', click: () => { for (const id of ids.slice(1)) m.teile(ids[0], id); f.aktiviere(ids[0]); } }, { label: 'Alle als Lesezeichen merken', enabled: !f.ktx.privat, click: () => { for (const i of ids) { const t = m.tab(i); if (web(t.url)) L.speicher.merke({ url: t.url, titel: t.titel }); } L.sende(); } }, { label: 'Adressen kopieren', click: () => clipboard.writeText(ids.map(i => m.tab(i).url).join('\n')) }, T, { label: `${ids.length} Tabs schließen`, click: () => this.mehrSchliessen(f, ids) }]);
     },
     downloadOeffnen(f, id) { return L.s.download(null, id, 'oeffnen', f); },

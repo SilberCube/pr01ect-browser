@@ -15,7 +15,7 @@ export function werkzeugEin(L) {
       catch (e) { console.error('PDF holen:', e.message); return f.meldung('Dieses PDF ließ sich nicht holen. Speichere es und öffne die Datei.'); }
       const name = dateiname(pfad ? path.basename(pfad) : decodeURIComponent(new URL(url).pathname.split('/').pop() || 'Dokument.pdf').replace(/(\.pdf)?$/i, '.pdf')); return L.oeffne('pr01ect://pdf/?id=' + lege({ art: 'pdf', b, name, pfad, profil: l.profil }), { von: f.aktiv, fenster: f });
     },
-    async fotoBearbeiten(f) { const w = wc(f); if (!w) return; const b = (await w.capturePage()).toPNG(); L.oeffne('pr01ect://foto/?id=' + lege({ art: 'foto', b }), { von: f.aktiv, fenster: f }); },
+    async fotoBearbeiten(f) { const w = wc(f); if (!w) return; const b = (await w.capturePage()).toPNG(); L.oeffne('pr01ect://foto/?id=' + lege({ art: 'foto', b, url: f.ktx.privat ? '' : w.getURL() }), { von: f.aktiv, fenster: f }); },
     fotoOeffnen(f, p) { if (p !== L.letztesFoto) return; L.oeffne('pr01ect://foto/?id=' + lege({ art: 'foto', b: fs.readFileSync(p) }), { von: f.aktiv, fenster: f }); },
   });
   Object.assign(L.s, {

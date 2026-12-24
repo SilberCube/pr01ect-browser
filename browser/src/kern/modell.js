@@ -48,7 +48,7 @@ export class Modell {
     const b = { id: id(), name, farbe: farbe ?? FARBEN[this.z.bereiche.length % FARBEN.length], symbol, profil: 'standard', fest: [], heute: [], aktiv: null };
     if (getrennt) b.profil = b.id; this.z.bereiche.push(b); this.geaendert(); return b;
   }
-  bereichAendern(k, werte) { const b = this.bereich(k); if (!b) return; for (const f of ['name', 'farbe', 'symbol']) if (f in werte) b[f] = werte[f]; this.geaendert(); }
+  bereichAendern(k, werte) { const b = this.bereich(k); if (!b) return; if ('farbe' in werte && werte.farbe !== b.farbe && !('welt' in werte)) delete b.welt; for (const f of ['name', 'farbe', 'symbol', 'welt']) if (f in werte) b[f] = werte[f]; if (!b.welt) delete b.welt; this.geaendert(); }
   bereichVerschieben(k, index) { const l = this.z.bereiche, i = l.findIndex(b => b.id === k); if (i < 0) return; const [b] = l.splice(i, 1); l.splice(Math.max(0, Math.min(index, l.length)), 0, b); this.geaendert(); }
   bereichLoeschen(k) {
     if (this.z.bereiche.length < 2) return false; const b = this.bereich(k); if (!b) return false;
