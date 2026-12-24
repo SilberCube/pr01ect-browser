@@ -10,7 +10,9 @@ export async function starte(ordner = daten(), args = []) {
   app.process().stderr.on('data', d => { const t = String(d); if (/Unerwartet|Filter |TypeError|ReferenceError|SyntaxError/.test(t)) fehler.push(t.trim().slice(0, 600)); });
   await app.firstWindow(); const ui = await bis(() => app.windows().find(w => w.url().startsWith('pr01ect://leiste')), 'Leiste'); ui.on('console', m => { if (m.type() === 'error') fehler.push('UI: ' + m.text()); }); ui.on('pageerror', e => fehler.push('UI: ' + e.message));
   app.context().on('dialog', () => {});   // Playwright soll Dialoge nicht selbst wegklicken
-  const L = (f, a) => app.evaluate(new Function('e', 'a', `return (${f})(globalThis.L, a, e)`), a);
+  // Playwright schiebt Befehle ueber den Debugger auch mitten in laufenden Code (Zeitgeberliste, Navigationsereignis). Ein echter Klick kommt nie dort an.
+  // Deshalb reiht setImmediate sie ein: Sie laufen als eigener Schritt der Ereignisschleife. Steht die Schleife still, faellt das jetzt auch auf.
+  const L = (f, a) => app.evaluate(new Function('e', 'a', process.env.OHNE_REIHE ? `return (${f})(globalThis.L, a, e)` : `return new Promise((gut, schlecht) => setImmediate(async () => { try { gut(await (${f})(globalThis.L, a, e)); } catch (x) { schlecht(x); } }))`), a);
   await bis(() => L('L => !!L.fenster?.[0]?.ui && !L.fenster[0].ui.isLoading() && !L.fenster[0].overlay.webContents.isLoading()'), 'Start');
   const g = { app, ui, L, ordner, fehler,
     oeffne: async (url, o) => { const id = await L('(L, a) => L.oeffne(a.url, a.o)', { url, o }); await g.fertig(id); return id; },

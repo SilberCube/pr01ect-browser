@@ -1,4 +1,4 @@
-// Beliebte Erweiterungen aus dem Chrome-Laden einzeln pruefen: hinzufuegen, Hintergrunddienst, Popup und die eigentliche Wirkung. node werkzeuge/erweiterungen.js [Name]
+// Beliebte Erweiterungen aus dem Chrome-Laden einzeln pruefen: hinzufuegen, Hintergrunddienst, Popup und die eigentliche Wirkung. node --no-warnings werkzeuge/erweiterungen.js [Name]
 import { starte, server, pause, bis } from './start.js'; const nur = process.argv[2];
 const s = await server({ '/': '<!DOCTYPE html><html lang="en"><title>Probe</title><body style="background:#fff;color:#111"><h1>Hello</h1><a href="/zwei">eins</a> <a href="/drei">zwei</a><p>This are a test.</p><textarea id="t" rows="5" cols="60"></textarea><form><input name="user" autocomplete="username"><input type="password" name="pw"></form>', '/zwei': '<title>zwei</title>zwei' });
 const taste = (g, k) => g.taste(k, [], 'tab');

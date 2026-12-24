@@ -139,3 +139,23 @@ jobs:
           v=$(node -p "JSON.parse(require('fs').readFileSync('browser/package.json')).version")
           if gh release view "v$v" >/dev/null 2>&1; then echo "v$v gibt es schon"; exit 0; fi
           gh release create "v$v" $(find /tmp/installer -name "*.exe" -o -name "*.deb" -o -name "*.tar.gz") --target "$(git rev-parse HEAD)" --title "pr01ect $v" --latest --notes "Windows: Installer.exe. Linux: .deb (Ubuntu, Debian, Mint) oder .tar.gz. Die Tests liefen auf Windows, das Linux-Paket wurde auf Ubuntu installiert und gestartet. Nicht signiert, Windows warnt beim ersten Start."
+  erneuerung:                                      # Die Vorversion muss die neue von selbst finden, laden und beim Beenden einspielen
+    needs: ausgabe
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - shell: pwsh
+        run: |
+          $v = @(gh release list --exclude-drafts --limit 10 --json tagName --jq '.[].tagName'); if ($v.Count -lt 2) { 'PROBE keine Vorversion'; exit 0 }
+          $neu = $v[0].TrimStart('v'); $alt = $v[1]; gh release download $alt --pattern '*Installer.exe' --dir $env:TEMP\alt; Start-Process (Get-Item $env:TEMP\alt\*.exe) '/S' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\pr01ect\pr01ect.exe"; $env:PR01ECT_DATEN = "$env:TEMP\pr01ect-probe"; $da = $false
+          "PROBE installiert: $((Get-Item $exe).VersionInfo.ProductVersion)"
+          foreach ($n in 1..4) {
+            Start-Process $exe; for ($i = 0; $i -lt 30 -and -not $da; $i++) { Start-Sleep 6; $da = Test-Path "$env:PR01ECT_DATEN\Update\pr01ect-$neu-Installer.exe" }
+            Start-Sleep 5; Get-Process pr01ect | Where-Object MainWindowHandle -ne 0 | ForEach-Object { $_.CloseMainWindow() | Out-Null }; Start-Sleep 5; if ($da) { break }
+          }
+          if (-not $da) { throw 'Die neue Version wurde nicht geladen' }
+          for ($i = 0; $i -lt 30; $i++) { Start-Sleep 5; $ist = (Get-Item $exe -ErrorAction SilentlyContinue).VersionInfo.ProductVersion; if ($ist -like "$neu*") { break } }
+          if ($ist -notlike "$neu*") { throw "noch immer $ist statt $neu" }
+          Start-Sleep 10; Start-Process $exe; Start-Sleep 12; if (@(Get-Process pr01ect).Count -lt 3) { throw 'startet nicht mehr' }; "PROBE $alt hat sich selbst auf $ist erneuert und laeuft"

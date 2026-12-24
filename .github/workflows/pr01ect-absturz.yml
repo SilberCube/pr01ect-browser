@@ -8,7 +8,7 @@ concurrency: { group: pr01ect-absturz, cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
   hetze:
-    strategy: { fail-fast: false, matrix: { nr: [1, 2, 3, 4, 5, 6] } }
+    strategy: { fail-fast: false, matrix: { lauf: [innen 1, innen 2, innen 3, innen 4, innen 5, innen 6, aussen 1, aussen 2, aussen 3] } }
     runs-on: windows-latest
     timeout-minutes: 40
     defaults: { run: { working-directory: browser, shell: bash } }
@@ -21,7 +21,8 @@ jobs:
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
       - id: hetze
         env: { PR01ECT_ABBILD: 'D:\abbild' }
-        run: node --no-warnings werkzeuge/hetze.js 600
+        run: |                                     # innen: ohne Debugger, wie im Alltag. aussen: von Playwright gesteuert
+          case "${{ matrix.lauf }}" in innen*) node_modules/electron/dist/electron.exe werkzeuge/innen.js 600 2>/dev/null | cat; c=${PIPESTATUS[0]}; echo "Code $c"; exit $c;; *) node --no-warnings werkzeuge/hetze.js 600;; esac
       - name: Absturzstelle aufloesen
         if: failure()
         run: |
