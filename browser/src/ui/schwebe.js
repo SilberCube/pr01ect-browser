@@ -1,0 +1,2 @@
+// Linkziel unten links und Vorschau neben der Seitenleiste
+const s = document.getElementById('s'); window.pr01ect.auf('ereignis', d => { document.documentElement.className = d.dunkel ? 'dunkel' : ''; s.className = d.art; s.replaceChildren(); if (d.art === 'ziel') { s.textContent = d.text; return; } if (d.bild) { const i = new Image(); i.src = d.bild; s.append(i); } const b = document.createElement('b'), t = document.createElement('span'); b.textContent = d.titel || d.text; t.textContent = d.text; s.append(b, t); });

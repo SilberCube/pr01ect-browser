@@ -1,0 +1,6 @@
+// Oberflaeche in anderer Sprache: schlaegt fertige Texte nach. Im Quelltext stehen die deutschen, {} steht fuer Eingesetztes.
+export function uebersetzer(buch) {
+  if (!buch) return s => s; const fest = new Map(), muster = [], flucht = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), merk = new Map();
+  for (const [k, v] of Object.entries(buch)) if (k.includes('{}') && k.replace(/\{\}|[\s\p{P}]/gu, '').length > 2) muster.push([new RegExp('^' + k.split('{}').map(flucht).join('([\\s\\S]*?)') + '$'), v]); else fest.set(k.trim().replace(/\s+/g, ' '), v.trim()); muster.sort((a, b) => b[0].source.length - a[0].source.length);
+  const T = (s, tiefe = 0) => { if (typeof s !== 'string' || s.length > 1200 || !/[a-zäöüß]/i.test(s)) return s; let r = merk.get(s); if (r !== undefined) return r; if (/^(Strg|Umschalt|Alt)\+\S+$/.test(s)) return s.replace('Strg', 'Ctrl').replace('Umschalt', 'Shift'); const [, vor, kern, nach] = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); r = fest.get(kern.replace(/\s+/g, ' ')); if (r === undefined && tiefe < 2) for (const [m, v] of muster) { const x = m.exec(kern); if (x) { let i = 0; r = v.replace(/\{\}/g, () => T(x[++i], tiefe + 1)); break; } } r = r === undefined ? s : vor + r + nach; if (merk.size > 3000) merk.clear(); merk.set(s, r); return r; }; return T;
+}

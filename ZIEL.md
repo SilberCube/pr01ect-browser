@@ -1,0 +1,39 @@
+# PR01ECT: Zielvertrag
+
+Ein Browser für Windows im Geist von Arc (Seitenleiste, Bereiche, Befehlsleiste), mit den Tugenden von
+Firefox (Schutz vor Tracking, Container, Leseansicht, Schlagwortsuche) und einer eigenen Idee: dem
+**Logbuch**, das den Text besuchter Seiten lokal durchsuchbar macht. Webseiten zeigt Chromium (Electron) an.
+
+| Nr | Fertig, wenn ... | Nachweis |
+|----|------------------|----------|
+| B1 | Seiten, Tabs, Vor/Zurück, Downloads, Suchen in der Seite, Zoom, Drucken funktionieren | E2E |
+| B2 | Bereiche haben eigene Farbe und getrennte Logins (Cookies bleiben im Bereich) | E2E |
+| B3 | Befehlsleiste findet Tabs, Verlauf, Lesezeichen, Aktionen, Schlagworte; Antwort < 30 ms bei 50.000 Verlaufseinträgen | Test |
+| B4 | Geteilte Ansicht mit bis zu 4 Seiten | E2E |
+| B5 | Mini-Fenster und privates Fenster; privat hinterlässt nichts auf der Platte | E2E |
+| B6 | Alte Tabs räumen sich selbst auf und sind im Archiv wiederzufinden | Test |
+| B7 | Boosts: Farben, Schrift, Elemente ausblenden; bleiben nach Neustart erhalten | E2E |
+| B8 | Werbe- und Trackerblocker, HTTPS bevorzugt, Drittanbieter-Cookies gesperrt | E2E |
+| B9 | Leseansicht, Bild-im-Bild, Lesezeichen, Verlauf, Logbuch-Volltextsuche, Import aus Firefox und Chrome | E2E/Test |
+| B10 | 100 Tabs stabil; ungenutzte Tabs schlafen | `werkzeuge/last.js` |
+| B11 | 50-mal hart abgeschossen: kein Tab fehlt | `werkzeuge/absturz.js` |
+| B12 | Windows-Installationsdatei liegt bereit | `werkzeuge/paket.js` |
+| B13 | Sicher: Sandbox überall, Webseiten kommen nicht an interne Funktionen | E2E |
+| B14 | Unabhängige Prüfung durch einen Agenten, der nur diese Liste und das Programm kennt; Befunde behoben | `PRUEFUNG.md` |
+
+Nicht enthalten: Kopierschutz für Streaming (Widevine), eigene Chromium-Version, macOS und Handy.
+Arbeitsweise: sparsam (ein Durchgang, kompakte Tests), Zwischenstände werden gepusht.
+
+## Stand 24.12.2026, Version 0.2.0
+B1 bis B14 erfüllt. Windows-Prüfrechner: 74 von 74 Tests, Installation, Start und Entfernen. Linux: 52 harte Abbrüche ohne Tabverlust, 100 Tabs ohne Fehler.
+Einschränkungen: Drucken nur als PDF getestet; Zertifikatswarnung ohne Test; Korrekturen aus der Prüfung nicht erneut unabhängig geprüft (siehe `PRUEFUNG.md`).
+
+## Stand 24.12.2026, Version 0.3.0
+Die Liste der 100 fehlenden Dinge ist abgearbeitet, soweit sie ohne Geld, ohne Konten und ohne besondere Geräte geht: Passwortspeicher,
+Abgleich, Übersetzen, PDF bearbeiten, Bildschirmfoto bearbeiten, Erweiterungen, Betrugswarnung, Updates, Selbstreparatur, englische
+Oberfläche, Linux-Paket. Nachweise: Tests auf Linux und Windows, Installation samt Update auf Windows, 222 große Webseiten im echten Netz
+(Auffälligkeiten mit normalem Chrome verglichen), Langzeittest mit 4.254 Tabs, Absturzsuche `werkzeuge/hetze.js`.
+
+Offen: Kopierschutz (Widevine, braucht Vertrag), Signatur (kostet Geld), macOS, eigene Chromium-Version. Updates wirken erst mit
+öffentlichen Releases. Ein Absturz des ganzen Browsers im ersten Vergleichslauf auf Windows ließ sich nicht wiederholen und ist ungeklärt.
+Nicht geprüft: Druck auf Papier, echte Kamera, echte Anmeldungen, echtes Firefox-Profil, Windows Hello, mehrere Monitore, Bildschirmleser.

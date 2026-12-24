@@ -1,0 +1,4 @@
+// Setzt eine neue Electron-Version ein und erhoeht die eigene letzte Stelle: node werkzeuge/anheben.js 45.9.0
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+const e = process.argv[2]; if (!/^\d+\.\d+\.\d+$/.test(e ?? '')) throw Error('Version fehlt'); const w = path.join(import.meta.dirname, '..'), p = w + '/package.json', j = JSON.parse(fs.readFileSync(p)); const art = j.devDependencies?.electron ? 'devDependencies' : 'dependencies';
+j[art].electron = e; j.version = j.version.replace(/\d+$/, n => +n + 1); fs.writeFileSync(p, JSON.stringify(j) + '\n'); execFileSync('npm', ['i', '--package-lock-only', '--no-audit', '--no-fund'], { cwd: w, stdio: 'inherit', shell: process.platform === 'win32' }); console.log('pr01ect', j.version, 'mit Electron', e);

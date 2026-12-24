@@ -1,0 +1,23 @@
+name: pr01ect im echten Netz
+# Laedt rund 230 grosse Webseiten in pr01ect und prueft Video, Videogespraech, Anmeldeseiten und Erweiterungen. Aendert nichts.
+on:
+  push: { paths: ['browser/werkzeuge/webseiten.js'] }
+  workflow_dispatch:
+concurrency: { group: pr01ect-netz, cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  netz:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: browser } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: browser/package-lock.json }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.63.0
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: node --no-warnings werkzeuge/webseiten.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: netz-bilder, path: browser/dist/netz, retention-days: 7 }

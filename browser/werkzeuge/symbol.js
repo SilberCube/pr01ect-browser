@@ -1,0 +1,6 @@
+// Programmsymbol: SVG -> PNG und ICO (mehrere Groessen)
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import { execSync } from 'node:child_process'; import { wurzel } from './start.js';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'), b = await chromium.launch(), svg = fs.readFileSync(wurzel + '/bau/symbol.svg', 'utf8'), bilder = [];
+for (const n of [256, 128, 64, 48, 32, 24, 16]) { const p = await b.newPage({ viewport: { width: n, height: n } }); await p.setContent(`<style>*{margin:0}svg{display:block;width:${n}px;height:${n}px}</style>${svg}`); bilder.push([n, await p.screenshot({ omitBackground: true })]); await p.close(); } await b.close();
+const kopf = Buffer.alloc(6 + 16 * bilder.length); kopf.writeUInt16LE(1, 2); kopf.writeUInt16LE(bilder.length, 4); let o = kopf.length; bilder.forEach(([n, d], i) => { const p = 6 + 16 * i; kopf[p] = kopf[p + 1] = n % 256; kopf.writeUInt16LE(1, p + 4); kopf.writeUInt16LE(32, p + 6); kopf.writeUInt32LE(d.length, p + 8); kopf.writeUInt32LE(o, p + 12); o += d.length; });
+fs.writeFileSync(wurzel + '/bau/pr01ect.ico', Buffer.concat([kopf, ...bilder.map(x => x[1])])); fs.writeFileSync(wurzel + '/bau/pr01ect.png', bilder[0][1]);

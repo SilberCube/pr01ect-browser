@@ -1,0 +1,141 @@
+name: pr01ect
+# Neue Version (package.json geaendert): auf echtem Windows testen, Installer bauen, als Release ablegen.
+# Taeglich: Gibt es ein neues Electron (und damit Chromium-Sicherheitsupdates), dasselbe von selbst.
+# Die taegliche Pruefung laeuft nur, wenn diese Datei im Standardzweig des Projekts liegt.
+on:
+  push:
+    paths: ['browser/package.json', '.github/workflows/pr01ect.yml']
+  schedule: [{ cron: '23 3 * * *' }]
+  workflow_dispatch:
+concurrency: { group: pr01ect, cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  stand:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: { bauen: '${{ steps.s.outputs.bauen }}', electron: '${{ steps.s.outputs.electron }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        working-directory: browser
+        run: |
+          da=$(node -p "JSON.parse(require('fs').readFileSync('package-lock.json')).packages['node_modules/electron'].version"); neu=$(npm view electron@latest version)
+          echo "Electron im Projekt: $da, aktuell: $neu"
+          if [ "${{ github.event_name }}" = push ]; then echo "bauen=ja" >> $GITHUB_OUTPUT
+          elif [ "$da" != "$neu" ]; then echo "bauen=ja" >> $GITHUB_OUTPUT; echo "electron=$neu" >> $GITHUB_OUTPUT; fi
+  windows:
+    needs: stand
+    if: needs.stand.outputs.bauen == 'ja'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: browser } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: browser/package-lock.json }
+      - name: Neues Electron einsetzen
+        if: needs.stand.outputs.electron != ''
+        run: node werkzeuge/anheben.js ${{ needs.stand.outputs.electron }}
+      - run: npm ci
+      - run: npm i --no-save playwright@1.63.0
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: npx electron --version
+      - name: So sieht es aus
+        run: node --no-warnings werkzeuge/winbild.js
+      - name: Tests auf echtem Windows
+        timeout-minutes: 12
+        run: node --no-warnings --test --test-concurrency=2 --test-timeout=90000 "tests/*.test.js"
+      - name: Absturzsuche, Tabs mitten im Laden schliessen
+        if: always()
+        timeout-minutes: 5
+        shell: bash
+        run: for i in 1 2 3; do node --no-warnings werkzeuge/hetze.js 60 || exit 1; done
+      - name: Seitendialog ohne Playwright
+        if: always()
+        timeout-minutes: 2
+        run: node --no-warnings werkzeuge/dialog.js
+  installer:
+    needs: stand
+    if: needs.stand.outputs.bauen == 'ja'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults: { run: { working-directory: browser } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: browser/package-lock.json }
+      - name: Neues Electron einsetzen
+        if: needs.stand.outputs.electron != ''
+        run: node werkzeuge/anheben.js ${{ needs.stand.outputs.electron }}
+      - run: npm ci
+      - name: Installieren, starten, erneuern, entfernen
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress | Out-Null }
+          if (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe") { $env:MAKENSIS = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
+          node werkzeuge/paket.js; if ($LASTEXITCODE) { exit 1 }
+          $setup = Get-Item dist/*Installer.exe; Start-Process $setup '/S' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\pr01ect\pr01ect.exe"; if (-not (Test-Path $exe)) { throw 'nicht installiert' }
+          $env:PR01ECT_DATEN = "$env:TEMP\pr01ect-probe"; Start-Process $exe; Start-Sleep 12
+          $alt = Get-Process pr01ect -ErrorAction SilentlyContinue; if ($alt.Count -lt 3) { throw "laeuft nicht: $($alt.Count) Prozesse" }
+          if (-not (Test-Path "$env:PR01ECT_DATEN\pr01ect.db")) { throw 'keine Datenbank' }
+          "PROBE laeuft mit $($alt.Count) Prozessen, Version $((Get-Item $exe).VersionInfo.ProductVersion)"
+          $p = Start-Process $setup '/S','/START' -PassThru; if (-not $p.WaitForExit(240000)) { throw 'Update haengt' }; Start-Sleep 12
+          $neu = Get-Process pr01ect -ErrorAction SilentlyContinue; if ($neu.Count -lt 3) { throw "nach dem Update laeuft nichts: $($neu.Count)" }
+          if (Compare-Object $alt.Id $neu.Id -IncludeEqual -ExcludeDifferent) { throw 'alte Prozesse leben noch' }
+          "PROBE Update eingespielt und neu gestartet, $($neu.Count) Prozesse"
+          Start-Process "$env:LOCALAPPDATA\Programs\pr01ect\Entfernen.exe" '/S' -Wait; Start-Sleep 12
+          if (Test-Path $exe) { throw 'nicht entfernt' }; 'PROBE entfernt'
+      - name: Installer ablegen
+        uses: actions/upload-artifact@v4
+        with: { name: pr01ect-Installer, path: browser/dist/*Installer.exe, compression-level: 0, retention-days: 60 }
+  linux:
+    needs: stand
+    if: needs.stand.outputs.bauen == 'ja'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: browser } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: browser/package-lock.json }
+      - name: Neues Electron einsetzen
+        if: needs.stand.outputs.electron != ''
+        run: node werkzeuge/anheben.js ${{ needs.stand.outputs.electron }}
+      - run: npm ci
+      - name: Paket bauen, installieren, starten, entfernen
+        run: |
+          node werkzeuge/paket.js linux; sudo apt-get update -qq; sudo apt-get install -y -qq xvfb ./dist/pr01ect_*_amd64.deb >/dev/null
+          (PR01ECT_DATEN=/tmp/probe timeout 15 xvfb-run -a pr01ect 2>/tmp/aus.txt || true) & sleep 10; n=$(pgrep -fc /opt/pr01ect/pr01ect || true); echo "PROBE laeuft mit $n Prozessen"; wait
+          if [ "$n" -lt 3 ] || [ ! -f /tmp/probe/pr01ect.db ]; then tail -20 /tmp/aus.txt; exit 1; fi; sudo apt-get remove -y -qq pr01ect >/dev/null; test ! -e /opt/pr01ect/pr01ect
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr01ect-Linux
+          compression-level: 0
+          retention-days: 60
+          path: |
+            browser/dist/pr01ect_*.deb
+            browser/dist/*.tar.gz
+  ausgabe:                                         # nur im Standardzweig: Auf Arbeitszweigen entsteht kein Release
+    needs: [stand, windows, installer, linux]
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'pr01ect-*', merge-multiple: true, path: /tmp/installer }
+      - name: Neues Electron eintragen
+        if: needs.stand.outputs.electron != ''
+        run: |
+          cd browser && node werkzeuge/anheben.js ${{ needs.stand.outputs.electron }} && cd ..
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "pr01ect: Electron ${{ needs.stand.outputs.electron }} (Sicherheitsupdate)" && git push
+      - name: Als Release ablegen
+        run: |
+          v=$(node -p "JSON.parse(require('fs').readFileSync('browser/package.json')).version")
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v gibt es schon"; exit 0; fi
+          gh release create "v$v" $(find /tmp/installer -name "*.exe" -o -name "*.deb" -o -name "*.tar.gz") --target "$(git rev-parse HEAD)" --title "pr01ect $v" --latest --notes "Windows: Installer.exe. Linux: .deb (Ubuntu, Debian, Mint) oder .tar.gz. Die Tests liefen auf Windows, das Linux-Paket wurde auf Ubuntu installiert und gestartet. Nicht signiert, Windows warnt beim ersten Start."
