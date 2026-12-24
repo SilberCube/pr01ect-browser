@@ -1,0 +1,21 @@
+name: pr01ect Erweiterungen
+# Beliebte Erweiterungen aus dem Chrome-Laden, einzeln und mit Netz
+on:
+  push:
+    paths: ['browser/werkzeuge/erweiterungen.js', 'browser/src/haupt/erweiterungen.js', 'browser/src/preload/erw.cjs', '.github/workflows/pr01ect-erweiterungen.yml']
+  workflow_dispatch:
+concurrency: { group: pr01ect-erweiterungen, cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  pruefen:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: browser } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: browser/package-lock.json }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.63.0
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: node --no-warnings werkzeuge/erweiterungen.js
