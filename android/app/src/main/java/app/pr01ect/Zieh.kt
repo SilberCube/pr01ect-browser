@@ -18,7 +18,7 @@ class Zieh(val h: Haupt) : View(h) {
     init { isClickable = false; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
     fun nimm(e: MotionEvent, v: Flaeche): Boolean { when (e.actionMasked) {
         MotionEvent.ACTION_DOWN -> { x0 = e.x; y0 = e.y; darf = false; zieht = false; gebrummt = false; sitz = h.s.trifft(e.x, e.y); if (dreht) return false
-            val m = e.fuer(v); v.onTouchEventForDetailResult(m).accept({ d -> darf = d != null && d.handledResult() != 2 && d.scrollableDirections() and 1 == 0 && (d.overscrollDirections() and 2 != 0 || d.handledResult() == 0) && sitz?.voll == false && sitz?.scrollY == 0 }, {}); m.recycle(); return true }
+            val m = e.fuer(v); v.onTouchEventForDetailResult(m).accept({ d -> darf = d != null && d.handledResult() != 2 && d.scrollableDirections() and 1 == 0 && (d.overscrollDirections() and 2 != 0 || d.handledResult() == 0) && sitz?.voll == false && (sitz?.scrollGenau ?: 0) <= 0 }, {}); m.recycle(); return true }
         MotionEvent.ACTION_POINTER_DOWN -> { if (!zieht) darf = false }
         MotionEvent.ACTION_MOVE -> { val d = e.y - y0; if (zieht) { setze((d - los) * .5f); return true }; if (abs(e.x - x0) > los || d < -los) darf = false
             if (darf && d > los) { zieht = true; mitte = v.left + v.width / 2f; oben = v.top.toFloat(); val c = e.fuer(v).also { it.action = MotionEvent.ACTION_CANCEL }; v.dispatchTouchEvent(c); c.recycle(); animate().cancel(); return true } }

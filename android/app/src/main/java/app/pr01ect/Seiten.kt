@@ -23,7 +23,7 @@ import kotlin.math.abs
 
 /** Eine Webseite: Sitzung in Gecko, dazu die Flaeche, wenn sie gerade zu sehen ist. */
 class Sitzung(val id: Int, val s: GeckoSession, val privat: Boolean, val kontext: String) {
-    var flaeche: Flaeche? = null; var url = ""; var gestartet = false; var stumm = false; var medien: MediaSession? = null; var auswahl: Selection? = null; var scrollY = 0; var voll = false; var warteLage: (() -> Unit)? = null
+    var flaeche: Flaeche? = null; var url = ""; var gestartet = false; var stumm = false; var medien: MediaSession? = null; var auswahl: Selection? = null; var scrollY = 0; var scrollGenau = 0; var voll = false; var warteLage: (() -> Unit)? = null
 }
 
 /** GeckoView mit runden Ecken; Beruehrungen verteilt Buehne. */
@@ -32,9 +32,9 @@ class Flaeche(h: Haupt) : GeckoView(h) {
     private fun textur(v: ViewGroup): android.view.TextureView? { for (i in 0 until v.childCount) { val k = v.getChildAt(i); if (k is android.view.TextureView) return k; if (k is ViewGroup) textur(k)?.let { return it } }; return null }
     fun wennBereit(f: () -> Unit) { if (bereit) f() else dann += f }
     /** Eine frisch angehaengte Flaeche ist erst schwarz. Fast unsichtbar warten, bis Gecko etwas gezeichnet hat. */
-    fun warte() { alpha = .01f; val bis = android.os.SystemClock.uptimeMillis() + 900; val b = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888); val p = IntArray(64)
+    fun warte(allein: Boolean) { val w: View = textur(this) ?: this; w.alpha = .01f; if (allein) setBackgroundColor(if (Gecko.rt.settings.preferredColorScheme == 1) 0xff1b1720.toInt() else Color.WHITE); val bis = android.os.SystemClock.uptimeMillis() + 900; val b = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888); val p = IntArray(64)
         fun schau() { if (bereit) return; val t = textur(this); val da = t != null && t.isAvailable && runCatching { t.getBitmap(b); b.getPixels(p, 0, 8, 0, 0, 8, 8); p.any { it and 0xffffff != 0 } }.getOrDefault(true)
-            if (da || android.os.SystemClock.uptimeMillis() > bis) { bereit = true; animate().alpha(1f).setDuration(110).withEndAction { for (f in dann) f(); dann.clear() }.start() } else postDelayed({ schau() }, 24) }; post { schau() } }
+            if (da || android.os.SystemClock.uptimeMillis() > bis) { bereit = true; w.animate().alpha(1f).setDuration(110).withEndAction { background = null; for (f in dann) f(); dann.clear() }.start() } else postDelayed({ schau() }, 24) }; post { schau() } }
     init { setViewBackend(BACKEND_TEXTURE_VIEW); coverUntilFirstPaint(Color.TRANSPARENT); setAutofillEnabled(false); if (android.os.Build.VERSION.SDK_INT >= 28) { outlineAmbientShadowColor = 0; outlineSpotShadowColor = 0 }; clipToOutline = true; outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, ecke) } } }
 }
 
@@ -89,15 +89,15 @@ class Seiten(val h: Haupt) {
     private var gebraucht = setOf<Int>(); private var plaetze = listOf<Platz>(); private var alles = true
     fun trifft(x: Float, y: Float): Sitzung? = if (alles) null else plaetze.filter { it.hat(x, y) }.maxByOrNull { it.z }?.s
     fun lage(d: JSONObject) {
-        val f = h.dichte; alles = d.optBoolean("alles"); val l = d.getJSONArray("l"); val neu = ArrayList<Platz>(); val da = HashSet<Int>(); var frisch: Flaeche? = null
+        val f = h.dichte; alles = d.optBoolean("alles"); val l = d.getJSONArray("l"); val neu = ArrayList<Platz>(); val da = HashSet<Int>(); val frisch = ArrayList<Flaeche>()
         for (i in 0 until l.length()) { val e = l.getJSONObject(i); val s = alle[e.getInt("id")] ?: continue; if (s.s.isOpen || erwDa) auf(s); da += s.id
-            val v = s.flaeche ?: Flaeche(h).also { v -> s.flaeche = v; h.seiten.addView(v); v.setSession(s.s); v.warte(); frisch = v; s.s.setActive(true); s.s.setPriorityHint(1); rt.webExtensionController.setTabActive(s.s, true); s.s.selectionActionDelegate = Auswahl(s) }
+            val v = s.flaeche ?: Flaeche(h).also { v -> s.flaeche = v; h.seiten.addView(v); v.setSession(s.s); frisch += v; s.s.setActive(true); s.s.setPriorityHint(1); rt.webExtensionController.setTabActive(s.s, true); s.s.selectionActionDelegate = Auswahl(s) }
             val x = (e.getDouble("x") * f).toFloat(); val y = (e.getDouble("y") * f).toFloat(); val w = Math.round(e.getDouble("w") * f).toInt(); val hh = Math.round(e.getDouble("h") * f).toInt(); val lp = v.layoutParams as ViewGroup.MarginLayoutParams
             if (lp.width != w || lp.height != hh || lp.leftMargin != x.toInt() || lp.topMargin != y.toInt()) { lp.width = w; lp.height = hh; lp.leftMargin = x.toInt(); lp.topMargin = y.toInt(); v.layoutParams = lp }
             val r = (e.optDouble("r", 0.0) * f).toFloat(); if (v.ecke != r) { v.ecke = r; v.clipToOutline = r > 0; v.invalidateOutline() }; if (v.hoch != e.getInt("z")) { v.hoch = e.getInt("z"); v.z = v.hoch.toFloat() }
             neu += Platz(x, y, w.toFloat(), hh.toFloat(), e.getInt("z"), s) }
         val k = d.getJSONArray("d"); for (i in 0 until k.length()) { val e = k.getJSONObject(i); neu += Platz((e.getDouble("x") * f).toFloat(), (e.getDouble("y") * f).toFloat(), (e.getDouble("w") * f).toFloat(), (e.getDouble("h") * f).toFloat(), e.optInt("z", 999), null) }
-        plaetze = neu; gebraucht = da; val alt = alle.values.filter { it.flaeche != null && it.id !in da }; val n = frisch   // die alte Seite bleibt stehen, bis die neue gezeichnet ist
+        plaetze = neu; gebraucht = da; val alt = alle.values.filter { it.flaeche != null && it.id !in da }; val n = frisch.lastOrNull(); for (v in frisch) v.warte(alt.isEmpty())   // die alte Seite bleibt stehen, bis die neue gezeichnet ist
         if (n == null) for (s in alt) weg(s) else { for (s in alt) s.flaeche?.let { it.hoch = 0; it.z = 0f }; n.wennBereit { for (s in alt) if (s.id !in gebraucht) weg(s) } }
     }
     private fun weg(s: Sitzung) { val v = s.flaeche ?: return; s.flaeche = null; v.releaseSession(); h.seiten.removeView(v); s.s.setActive(false); s.s.setPriorityHint(0); if (s.s.isOpen) rt.webExtensionController.setTabActive(s.s, false) }
@@ -121,7 +121,7 @@ class Seiten(val h: Haupt) {
             override fun onLoadError(x: GeckoSession, uri: String?, e: WebRequestError): GeckoResult<String>? { sag(s, "fehler", "url" to (uri ?: s.url), "code" to fehlName(e), "text" to ""); return GeckoResult.fromValue("data:text/html,%3Ctitle%3E%3C/title%3E") }
         }
         g.progressDelegate = object : GeckoSession.ProgressDelegate {
-            override fun onPageStart(x: GeckoSession, url: String) { if (url == "about:blank" && !s.gestartet) return; s.gestartet = true; s.url = url; s.scrollY = 0; sag(s, "start", "url" to url) }
+            override fun onPageStart(x: GeckoSession, url: String) { if (url == "about:blank" && !s.gestartet) return; s.gestartet = true; s.url = url; s.scrollY = 0; s.scrollGenau = 0; sag(s, "start", "url" to url) }
             override fun onPageStop(x: GeckoSession, gut: Boolean) { if (s.gestartet) { sag(s, "stop", "ok" to gut); h.zieh.fertig() } }
             override fun onProgressChange(x: GeckoSession, p: Int) { if (s.gestartet) sag(s, "fortschritt", "p" to p) }
             override fun onSecurityChange(x: GeckoSession, i: GeckoSession.ProgressDelegate.SecurityInformation) { val c = i.certificate; sag(s, "sicher", "ok" to i.isSecure, "z" to if (c == null) null else obj("host" to i.host, "von" to name(c.issuerX500Principal.name), "fuer" to name(c.subjectX500Principal.name), "bis" to c.notAfter.time, "abdruck" to "sha256/" + b64(MessageDigest.getInstance("SHA-256").digest(c.encoded)))) }
@@ -138,7 +138,7 @@ class Seiten(val h: Haupt) {
             override fun onFirstContentfulPaint(x: GeckoSession) = sag(s, "bild")
             override fun onSlowScript(x: GeckoSession, d: String): GeckoResult<SlowScriptResponse>? { sag(s, "haengt", "an" to true); return GeckoResult.fromValue(SlowScriptResponse.CONTINUE) }
         }
-        g.scrollDelegate = object : GeckoSession.ScrollDelegate { override fun onScrollChanged(x: GeckoSession, a: Int, y: Int) { if (abs(y - s.scrollY) > 30 * h.dichte) { h.sag("leiste", obj("id" to s.id, "runter" to (y > s.scrollY && y > 60 * h.dichte))); s.scrollY = y } } }
+        g.scrollDelegate = object : GeckoSession.ScrollDelegate { override fun onScrollChanged(x: GeckoSession, a: Int, y: Int) { s.scrollGenau = y; if (abs(y - s.scrollY) > 30 * h.dichte) { h.sag("leiste", obj("id" to s.id, "runter" to (y > s.scrollY && y > 60 * h.dichte))); s.scrollY = y } } }
         g.permissionDelegate = Rechte(s); g.promptDelegate = Fragen(s); g.setMediaSessionDelegate(h.medien.fuer(s))
     }
     private fun name(x: String) = Regex("(?:^|,)(?:CN|O)=(\"[^\"]+\"|[^,]+)").find(x)?.groupValues?.get(1)?.trim('"') ?: x

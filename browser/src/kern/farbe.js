@@ -15,7 +15,8 @@ export const alsHsl = h => { const [r, g, b] = zahl(h).map(c => c / 255), x = Ma
 // Lebendige Farbwelten: Farbtoene wandern mit der Uhrzeit, morgens und abends waermer, nachts kuehler. Helligkeit und Hauptfarbe bleiben, damit die Schrift lesbar bleibt.
 const LAUF = [[0, -26, 1], [5, -16, 1], [7.5, 30, 1.18], [11, 5, 1], [14, -9, 1], [17, 8, 1.05], [20, 36, 1.2], [22.5, -6, 1.05], [24, -26, 1]];
 export function drift(stunde) { const s = ((stunde % 24) + 24) % 24, i = LAUF.findIndex(x => x[0] > s), a = LAUF[i - 1], b = LAUF[i], n = (s - a[0]) / (b[0] - a[0]), w = n * n * (3 - 2 * n); return [a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w]; }
-export const wandert = (farbe, anteil, [grad, satt]) => `oklch(from ${farbe} l calc(c * ${(1 + (satt - 1) * Math.abs(anteil)).toFixed(3)}) calc(h + ${(grad * anteil).toFixed(1)}))`;
+// Am Ende auf sRGB begrenzt: Farben knapp ausserhalb zeichnet Chromium mit manchen Grafiktreibern gelb statt hellviolett
+export const wandert = (farbe, anteil, [grad, satt]) => `color(from oklch(from ${farbe} l calc(c * ${(1 + (satt - 1) * Math.abs(anteil)).toFixed(3)}) calc(h + ${(grad * anteil).toFixed(1)})) srgb clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1))`;
 export function weltFarben({ farben, kraft }, dunkel) {
   const [a, b = a, c = b] = farben, grund = dunkel ? '#0c0713' : '#ffffff', t2 = dunkel ? T2_DUNKEL : T2_HELL, satt = f => { let n = dunkel ? .1 + kraft / 100 * .38 : .1 + kraft / 100 * .5; while (n > .04 && kontrast(mische(f, grund, n), t2) < 4.5) n -= .02; return mische(f, grund, n); };
   let akzent = a, i = 0; while (i++ < 24 && kontrast(akzent, dunkel ? satt(a) : satt(a)) < 4.5) akzent = mische(akzent, dunkel ? '#ffffff' : '#000000', .9);
