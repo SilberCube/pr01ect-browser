@@ -25,3 +25,11 @@ test('keine Fehler im Protokoll', async () => { await pause(100); assert.deepEqu
 test('Kennung: nur Hauptnummer, Angaben passen zu userAgentData', async () => {
   let k; const srv = await server({ '/': (q, r) => { k = q.headers; r.writeHead(200, { 'content-type': 'text/html' }); r.end('<title>k</title>'); } }), id = await g.oeffne(srv.url('kennung')), d = await g.js(id, "({ ua: navigator.userAgent, m: navigator.userAgentData?.brands })"); assert.match(k['user-agent'], /Chrome\/\d+\.0\.0\.0 Safari/); assert.equal(d.ua, k['user-agent']); assert.doesNotMatch(d.ua, /electron|pr01ect/i); assert.equal(k['sec-ch-ua'], d.m.map(b => `"${b.brand}";v="${b.version}"`).join(', ')); srv.zu();
 });
+test('Beenden: Prozess samt Helfern ist sofort weg, Cookies und Webspeicher aus der letzten Sekunde sind noch da', async () => {
+  let h = await starte(); const o = h.ordner, lebt = p => { try { process.kill(p, 0); return true; } catch { return false; } };
+  const ende = async () => { const p = h.app.process(), pids = await h.L('(L, a, e) => e.app.getAppMetrics().map(m => m.pid)'), t = Date.now(), aus = new Promise(r => p.on('exit', r)); await h.L('(L, a, e) => { setTimeout(() => e.app.quit(), 30) }'); assert.notEqual(await Promise.race([aus, pause(8000).then(() => 'haengt')]), 'haengt'); const ms = Date.now() - t; await bis(() => !pids.some(lebt), 'Helfer weg', 6000); return ms; };
+  for (let i = 0; i < 4; i++) {
+    const id = await h.oeffne(s.url('merk', '/video')); assert.equal(await h.js(id, "[document.cookie, localStorage.k ?? null].join()"), i ? `c=${i - 1},${i - 1}` : ','); await h.js(id, `document.cookie = 'c=${i}; max-age=9999; path=/'; localStorage.k = '${i}'; 1`); const ms = await ende(); assert.ok(ms < 5000, ms + ' ms'); h = await starte(o);
+  }
+  await h.L("L => L.setze('cookiesWeg', true)"); await ende(); h = await starte(o); const id = await h.oeffne(s.url('merk', '/video')); assert.equal(await h.js(id, 'document.cookie'), ''); await h.zu();
+});

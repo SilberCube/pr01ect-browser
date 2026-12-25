@@ -258,6 +258,13 @@ if (!app.requestSingleInstanceLock()) app.exit(0); else {
   app.on('second-instance', (_, argv) => { const f = L.fenster.find(f => f.art === 'haupt' && !f.ktx.privat) ?? L.fensterAuf(L.haupt); if (f.win.isMinimized()) f.win.restore(); f.win.focus(); L.argumente(argv); });
   app.on('certificate-error', (e, wc, url, fehler, z, cb) => { e.preventDefault(); cb(L.sitzungen.zertifikatErlaubt.has(hostVon(url))); });
   app.on('before-quit', () => { L.ende = true; L.sitzungen?.resteSichern(); L.fensterMerken(true); L.zaehlerSichern?.(); }); let geputzt = false; app.on('will-quit', e => { if (L.einst?.cookiesWeg && !geputzt) { e.preventDefault(); geputzt = true; Promise.race([L.allesCookiesWeg(), new Promise(r => setTimeout(r, 3000))]).finally(() => app.quit()); } }); app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); }); app.on('activate', () => { if (!L.fenster.length) L.fensterAuf(L.haupt); }); app.on('open-url', (e, u) => { e.preventDefault(); L.oeffne(u); });
+  // Chromium bleibt beim Abbau manchmal fuer immer haengen (unter Windows gesehen, nach vielen Seiten). Dann laeuft pr01ect unsichtbar weiter und startet nicht mehr.
+  // Deshalb: Cookies und Webspeicher auf die Platte schreiben, alles Eigene sichern, dann den Prozess sofort beenden statt auf den Abbau zu warten.
+  let gespuelt = false; app.on('will-quit', e => {
+    if (e.defaultPrevented || gespuelt) return; e.preventDefault(); gespuelt = true; const alle = [...L.sitzungen?.alle.values() ?? []];
+    Promise.race([Promise.allSettled(alle.map(s => { s.flushStorageData(); return s.cookies.flushStore(); })).then(() => new Promise(r => setTimeout(r, 60))), new Promise(r => setTimeout(r, 2500))]).finally(() => app.quit());
+  });
+  app.on('quit', () => { if (!process.env.PR01ECT_ABBAU) process.kill(process.pid, 'SIGKILL'); });
   app.on('will-quit', e => { if (e.defaultPrevented) return; try { L.speicher.zu(); } catch { /* schon zu */ } L.wache?.ende(); if (!process.env.PR01ECT_TEST) L.updateStarten?.(L.neustart); }); if (process.env.PR01ECT_TEST) globalThis.L = L;
   app.whenReady().then(() => L.start());
 }

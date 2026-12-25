@@ -83,7 +83,7 @@ export class Sitzungen {
   resteSichern() { for (const d of this.downloads.values()) if (d.stand === 'laeuft' && d.rest && !d.privat) { try { d.item?.pause(); } catch { /* schon weg */ } const r = d.rest.teil + '.rest'; try { fs.rmSync(r, { force: true }); fs.linkSync(d.rest.teil, r); } catch { try { fs.copyFileSync(d.rest.teil, r); } catch { /* nichts da */ } } } }
   restDa(d) { return !!d.rest && [d.rest.teil + '.rest', d.rest.teil].some(p => { try { return fs.statSync(p).size > 0; } catch { return false; } }); }
   setzeFort(d, ktx) {
-    if (!this.restDa(d)) return false; const { teil, kette, art, etag, geaendert, beginn, profil } = d.rest; try { if (fs.existsSync(teil + '.rest')) fs.renameSync(teil + '.rest', teil); } catch { return false; }
+    if (!this.restDa(d)) return false; const { teil, kette, art, etag, geaendert, beginn, profil } = d.rest; try { if (fs.existsSync(teil + '.rest')) { fs.rmSync(teil, { force: true }); fs.renameSync(teil + '.rest', teil); }   /* beide Namen koennen dieselbe Datei meinen */ } catch { return false; }
     const da = fs.statSync(teil).size, x = { ...d, name: path.basename(d.datei), da, privat: false }; this.wieder.set(teil, x); this.hole(ktx, profil).createInterruptedDownload({ path: teil, urlChain: kette, mimeType: art, offset: da, length: d.groesse || 0, eTag: etag || undefined, lastModified: geaendert || undefined, startTime: beginn }); return true;
   }
   downloadListe(privat) { return [...this.downloads.values()].filter(d => d.privat === privat).map(({ item, ...d }) => d).reverse(); }
