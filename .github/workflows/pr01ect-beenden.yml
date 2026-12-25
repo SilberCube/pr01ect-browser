@@ -29,7 +29,9 @@ jobs:
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
       - run: npx electron --version
       - run: node --no-warnings werkzeuge/${{ matrix.befehl }}
-        env: { NUR_LADEN: '${{ matrix.nur }}', TEIL: '${{ matrix.teil || '1/1' }}' }
+        env:
+          NUR_LADEN: ${{ matrix.nur }}
+          TEIL: ${{ matrix.teil || '1/1' }}
       - name: Haenger aufloesen
         run: |
           d=$(find /d/abbild -name "*.dmp" -size +0 2>/dev/null | head -1); [ -z "$d" ] && { echo "kein Haenger"; exit 0; }
