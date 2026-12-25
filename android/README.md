@@ -1,0 +1,12 @@
+# pr01ect für Android
+
+Dieselbe Logik wie am Rechner, dieselbe Oberfläche, neu angeordnet für den Daumen. Die Seiten zeigt GeckoView, also der Kern von Firefox. Deshalb laufen hier Firefox-Erweiterungen.
+
+- `haupt/`: was am Handy anders ist (Leiste, Tabblatt, Anbindung an den Rechner, Erweiterungen)
+- `schicht/`: bildet die Teile von Electron und Node nach, die `browser/src` braucht
+- `ui/`: Aussehen und Leiste, `ui/en-handy.json` die englischen Texte dazu
+- `erw/`: eingebaute Erweiterung für Werbeblocker, Passwörter und Skripte in Seiten
+- `app/`: die App in Kotlin, `app/src/main/cpp` die lokale KI mit llama.cpp
+- `pruefung/`: `helfer.mjs` und `attrappe.mjs` starten die Oberfläche ohne Handy, `geraet.mjs` bedient die echte App über adb, `koppeln.mjs` verbindet sie mit einem echten pr01ect am Rechner
+
+Bauen: `node bau.mjs app/src/main/assets`, dann `gradle assembleArm64Release`. Für die lokale KI muss `llama/` daneben liegen, die Fassung steht in `.github/workflows/android.yml`. `ausgabe.sh` signiert und legt die App ins Release.
