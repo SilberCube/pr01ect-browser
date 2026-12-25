@@ -35,14 +35,18 @@ class Flaeche(h: Haupt) : GeckoView(h) {
     private val klein = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888); private val punkte = IntArray(64)
     private fun leer(): Boolean { val t = textur(this) ?: return false; if (!t.isAvailable) return true; return runCatching { t.getBitmap(klein); klein.getPixels(punkte, 0, 8, 0, 0, 8, 8); punkte.all { it and 0xffffff == 0 } }.getOrDefault(false) }
     /** Eine frisch angehaengte Flaeche ist erst schwarz. Fast unsichtbar warten, bis Gecko etwas gezeichnet hat. */
-    fun warte(allein: Boolean) { val w: View = textur(this) ?: this; w.alpha = .01f; if (allein) setBackgroundColor(if (Gecko.rt.settings.preferredColorScheme == 1) 0xff1b1720.toInt() else Color.WHITE); val bis = SystemClock.uptimeMillis() + 1600
-        fun schau() { if (bereit) return; if (!leer() || SystemClock.uptimeMillis() > bis) { bereit = true; w.animate().alpha(1f).setDuration(110).withEndAction { background = null; for (f in dann) f(); dann.clear() }.start() } else postDelayed({ schau() }, 24) }; post { schau() }; wache() }
+    fun warte(allein: Boolean) { val w: View = textur(this) ?: this; w.alpha = .01f; var frei = false; val ab = SystemClock.uptimeMillis()
+        fun papier() { frei = true; setBackgroundColor(if (Gecko.rt.settings.preferredColorScheme == 1) 0xff1b1720.toInt() else Color.WHITE) }; if (allein) papier(); fun los() { for (f in dann) f(); dann.clear() }
+        fun schau() { if (bereit) return; val t = SystemClock.uptimeMillis() - ab; if (!leer() || t > 9000) { bereit = true; w.animate().alpha(1f).setDuration(110).withEndAction { background = null; los() }.start(); return }
+            if (t > 1200 && !frei) { papier(); los() }; postDelayed({ schau() }, if (t < 2000) 24 else 100) }; post { schau() }; wache() }
     /** Aendert sich die Groesse, waehrend Gecko zeichnet, ist manchmal das letzte Bild schwarz und ruhige Seiten holen es nicht nach.
      *  Darum: Kommt eine Weile kein neues Bild und das letzte ist leer, gibt ein kleiner Stoss an der Groesse den Anlass fuer ein neues. */
     private var stoss = 0; private val pruefer = Runnable { pruefe() }
-    fun wache() { val t = textur(this) ?: return; val alt = t.surfaceTextureListener; if (alt != null && alt !is Lauscher) t.surfaceTextureListener = Lauscher(alt); spaeter(260) }
+    fun wache() { val t = textur(this) ?: return; val alt = t.surfaceTextureListener; if (alt != null && alt !is Lauscher) t.surfaceTextureListener = Lauscher(alt); if (stoss == 10) stoss = 0; spaeter(260) }
     private fun spaeter(ms: Long) { removeCallbacks(pruefer); postDelayed(pruefer, ms) }
-    private fun pruefe() { if (!isAttachedToWindow) return; if (!leer()) { if (stoss > 0) android.util.Log.w("pr01ect", "Flaeche hell nach $stoss Stoessen"); stoss = 0; return }
+    /** Nach dem Drehen fehlt manchmal nur der neue Rand. */
+    private fun rand() = (0 until 8).all { punkte[it * 8 + 7] and 0xffffff == 0 } || (56 until 64).all { punkte[it] and 0xffffff == 0 }
+    private fun pruefe() { if (!isAttachedToWindow) return; val leer = leer(); if (!leer && (!rand() || stoss >= 3)) { if (stoss in 1..9) android.util.Log.w("pr01ect", "Flaeche hell nach $stoss Stoessen"); stoss = if (rand()) 10 else 0; return }
         if (!gemalt) return
         if (stoss >= 9) { if (stoss == 9) android.util.Log.w("pr01ect", "Flaeche bleibt schwarz"); stoss = 10; return }
         stoss++; if (stoss % 5 == 0) session?.let { x -> releaseSession(); setSession(x) } else textur(this)?.let { k -> val lp = k.layoutParams; val h = lp.height; lp.height = k.height - 1; k.layoutParams = lp; postDelayed({ lp.height = h; k.layoutParams = lp }, 50) }
