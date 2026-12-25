@@ -1,0 +1,20 @@
+name: pr01ect Beenden
+# Schliesst sich der Browser nach Uebersetzen, Videogespraech, Erweiterungen usw. von selbst?
+on:
+  push: { paths: ['browser/werkzeuge/beenden.js', '.github/workflows/pr01ect-beenden.yml'] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  beenden:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: browser } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: browser/package-lock.json }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.63.0
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: npx electron --version
+      - run: node --no-warnings werkzeuge/beenden.js
