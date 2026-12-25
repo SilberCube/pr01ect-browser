@@ -38,7 +38,7 @@ Offen: Kopierschutz (Widevine, braucht Vertrag), Signatur (kostet Geld), macOS, 
 öffentlichen Releases. Ein Absturz des ganzen Browsers im ersten Vergleichslauf auf Windows ließ sich nicht wiederholen und ist ungeklärt.
 Nicht geprüft: Druck auf Papier, echte Kamera, echte Anmeldungen, echtes Firefox-Profil, Windows Hello, mehrere Monitore, Bildschirmleser.
 
-## Stand 25.12.2026, auf dem Weg zu Version 1.0.0
+## Stand 25.12.2026, Version 1.0.0
 Ziel „Wer von Arc kommt, vermisst nichts“. Nachweise auf Windows-Prüfrechnern, wenn nicht anders genannt:
 
 | Ziel | Nachweis |
@@ -46,7 +46,7 @@ Ziel „Wer von Arc kommt, vermisst nichts“. Nachweise auf Windows-Prüfrechne
 | Die Arc-Funktionen sind da (Bereiche mit Farbwelten, Peek, Mini-Fenster, geteilte Ansicht, Easel, Boosts, Archiv) | `tests/e2e-arc`, `tests/e2e-ideen` |
 | Bewegungen sind flüssig und einheitlich, nichts springt | `werkzeuge/bewegung.js`; `werkzeuge/spruenge.js` (nur Linux) |
 | 10.000 gehetzte Tabs ohne Absturz | `werkzeuge/hetze.js`, `werkzeuge/innen.js` |
-| 5 Stunden am Stück | `werkzeuge/dauer.js`: Lauf noch nicht beendet |
+| 5 Stunden am Stück | `werkzeuge/dauer.js`: dreimal bestanden (108.576, 115.962 und 113.676 Tabs, 0 Fehler, Hauptprozess höchstens +0,2 MB je 1000 Tabs) |
 | Das Programm erneuert sich selbst | Auftrag `erneuerung` in `pr01ect.yml` |
 | 222 große Webseiten im echten Netz | `werkzeuge/webseiten.js`: 197 gut, 18 fast leer, 6 mit Bot-Sperre, 1 nicht erreichbar |
 | Umzug aus echtem Firefox, Chrome und Edge | `werkzeuge/umzug.js`, `werkzeuge/umzug-chrome.js` |
