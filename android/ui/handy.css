@@ -1,5 +1,7 @@
 /* Handy: Seite als Karte auf dem Farbgrund, Leiste unten, Blaetter von unten. Farben, Bewegung und Listen kommen aus basis.css und leiste.css */
 html{background:transparent;--ecke:24px}body{background:transparent!important;font-size:15px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}#app{position:static}
+/* Die Koernung gehoert nur auf .grundton: Am body laege sie hier ueber der Webseite */
+body.flaechig:before{content:none}
 .grundton{position:fixed;inset:0}.schleier{position:fixed;background:var(--flaeche) top/100% auto no-repeat;animation:none}.schleier.weg{animation:fort var(--normal) var(--weg) forwards}
 .feld:empty{display:none}.feld{border-radius:16px;transition:none;padding:22px}.feld h1{font-size:36px}.feld p{font-size:16px}.feld .kn2 button{height:46px;padding:0 20px;border-radius:14px;font-size:16px}
 .balken2{position:fixed;left:0;right:0;bottom:0;transition:transform var(--normal) var(--weich),opacity var(--normal) var(--weich)}.br{height:58px;display:flex;align-items:center;gap:2px;padding:0 6px;transition:height var(--normal) var(--mit)}.br>.kn{width:44px;height:44px;border-radius:14px;flex:none;color:var(--t);transition:opacity var(--normal) var(--weich),scale var(--normal) var(--weich),width var(--normal) var(--mit),background-color var(--schnell)}.br>.kn .i{width:22px;height:22px}.br>.kn:active{background:var(--hebe)}
