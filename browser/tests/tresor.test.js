@@ -28,3 +28,6 @@ test('CSV aus Chrome, Firefox, Bitwarden; Hin- und Rueckweg', () => {
   const t = neu(); assert.deepEqual(t.uebernimm(ausCsv(alsCsv(l))), { neu: 1, gleich: 0 }); assert.deepEqual(t.uebernimm(ausCsv(alsCsv(l))), { neu: 0, gleich: 1 });
 });
 test('Verschluesselte Sicherung', async () => { const b = await packe({ x: 'geheim'.repeat(20) }, 'pw'); assert.ok(!b.includes('geheim')); assert.equal((await entpacke(b, 'pw')).x.length, 120); await assert.rejects(entpacke(b, 'pv'), /passwort/); await assert.rejects(entpacke(Buffer.from('quatsch'), 'pw'), /format/); });
+test('Firefox 153 mit Hauptpasswort: 48 Byte Salz und SHA-384 (Dateien aus echtem Firefox)', () => {
+  const o = D + '/firefox-153'; assert.deepEqual(liesLogins(o, 'Geheim ä1').logins.map(l => [l.url, l.name, l.passwort]).sort(), [['https://beispiel.de/', 'vera', 'Paß wort€1'], ['https://konto.example.com/', 'müller@example.com', 'x'.repeat(80)]]); assert.throws(() => liesLogins(o, 'Geheim'), /hauptpasswort/);
+});

@@ -1,0 +1,20 @@
+name: pr01ect Umzug aus Firefox
+# Echter Firefox auf echtem Windows: Lesezeichen, Verlauf und Passwoerter anlegen und uebernehmen.
+on:
+  push: { paths: ['browser/werkzeuge/umzug.js', 'browser/src/kern/import.js', 'browser/src/kern/firefoxlogins.js', '.github/workflows/pr01ect-umzug.yml'] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  umzug:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: browser } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: browser/package-lock.json }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.63.0
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: npx electron --version
+      - run: node --no-warnings werkzeuge/umzug.js
