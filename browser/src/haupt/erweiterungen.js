@@ -14,8 +14,8 @@ export function erweiterungenEin(L) {
     const f = L.letztes; if (!e || !f || !Array.isArray(a)) throw Error('verboten'); const g = f.win.getBounds();
     if (was === 'fenster') return { id: f.win.id, focused: f.win.isFocused(), incognito: false, alwaysOnTop: false, type: 'normal', state: f.win.isMaximized() ? 'maximized' : 'normal', left: g.x, top: g.y, width: g.width, height: g.height };
     if (was === 'bereit') {
-      const da = gemeldet.get(s) ?? new Set(), n = [...L.sitzungen.alle].find(([, x]) => x === s)?.[0]; if (!n) throw Error('noch nicht'); if (da.has(e.id)) return; da.add(e.id); gemeldet.set(s, da); const war = (e.da ??= {})[n]; if (war === e.version) { melde(e, s, 'start', []); return; }
-      if (Object.keys(e.da).length) still.set(e.id, Date.now() + 8000); e.da[n] = e.version; sp.schreib('erweiterungen', liste); melde(e, s, 'dazu', [war ? { reason: 'update', previousVersion: war } : { reason: 'install' }]); return;
+      const da = gemeldet.get(s) ?? new Set(), n = [...L.sitzungen.alle].find(([, x]) => x === s)?.[0]; if (!n) throw Error('noch nicht'); if (da.has(e.id)) return; da.add(e.id); gemeldet.set(s, da); const war = (e.da ??= {})[n]; if (war === e.version) return ['start'];
+      if (Object.keys(e.da).length) still.set(e.id, Date.now() + 8000); e.da[n] = e.version; sp.schreib('erweiterungen', liste); return ['dazu', war ? { reason: 'update', previousVersion: war } : { reason: 'install' }];
     }
     if (was === 'neu' && still.get(e.id) > Date.now()) return null;   // Jeder Bereich mit eigenen Logins richtet die Erweiterung ein, begruesst wird nur einmal
     if (was === 'neu') { const u = String(a[0] ?? ''); if (u.startsWith(`chrome-extension://${e.id}/`)) { X.popup(f, e.nr, u.slice(`chrome-extension://${e.id}/`.length)); return { id: -1, url: u }; } if (!/^https?:/i.test(u)) return null; const id = L.oeffne(u, { fenster: f, hinten: !!a[1] }); return { id: L.ansichten.wc(id)?.id ?? -1, url: u, active: !a[1], windowId: f.win.id, index: 0, pinned: false, incognito: false }; }
@@ -37,7 +37,10 @@ export function erweiterungenEin(L) {
   }; let menueUhr;
   const tabBild = (f, id) => { const w = L.ansichten.wc(id), t = f.ktx.modell.tab(id); return w && { id: w.id, index: 0, windowId: f.win.id, active: true, highlighted: true, selected: true, pinned: false, incognito: false, status: w.isLoading() ? 'loading' : 'complete', url: w.getURL(), title: w.getTitle(), favIconUrl: t?.icon ?? undefined }; };
   // Weckt den Hintergrunddienst der Erweiterung in der Sitzung des Tabs und meldet ihm das Ereignis
-  const melde = async (e, s, was, a) => { try { const w = await s.serviceWorkers.startWorkerForScope(`chrome-extension://${e.id}/`); w.send('erw:ereignis', was, a); } catch (err) { console.error('Erweiterung:', e.name, err.message); } };
+  const melde = async (e, s, was, a) => { try {
+    const ort = `chrome-extension://${e.id}/`, S = s.serviceWorkers, laeuft = () => { for (const [v, i] of Object.entries(S.getAllRunning())) if (i.scope === ort) return S.getWorkerFromVersionID(+v); }; let w = laeuft();
+    for (let i = 0; !w && i < 5; i++) w = await Promise.race([S.startWorkerForScope(ort), new Promise(r => setTimeout(r, 1000))]) ?? laeuft();   // Electron antwortet nie, wenn der Dienst gerade schon startet
+    if (!w) throw Error('Hintergrunddienst startet nicht'); w.send('erw:ereignis', was, a); } catch (err) { console.error('Erweiterung:', e.name, err.message); } };
   const punkte = (f, l, p) => {
     if (l.intern || l.ktx.privat) return []; const wahl = p.selectionText.trim(), medium = ['image', 'video', 'audio'].includes(p.mediaType) ? p.mediaType : null, da = new Set(['all', p.isEditable && 'editable', wahl && 'selection', p.linkURL && 'link', medium].filter(Boolean)); if (da.size === 1) da.add('page'); if (p.frameURL && p.frameURL !== p.pageURL) da.add('frame');
     return liste.filter(e => e.an && e.menue?.length && e.rechte?.includes('contextMenus')).flatMap(e => {
