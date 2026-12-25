@@ -9,7 +9,7 @@ Dieselbe Logik wie am Rechner, dieselbe Oberfläche, neu angeordnet für den Dau
 - `app/`: die App in Kotlin, `app/src/main/cpp` die lokale KI mit llama.cpp
 - `pruefung/`: `helfer.mjs` und `attrappe.mjs` starten die Oberfläche ohne Handy, `geraet.mjs` bedient die echte App über adb, `koppeln.mjs` verbindet sie mit einem echten pr01ect am Rechner
 
-Bauen: `node bau.mjs app/src/main/assets`, dann `gradle assembleArm64Release`. Für die lokale KI muss `llama/` daneben liegen, die Fassung steht in `.github/workflows/android.yml`. `ausgabe.sh` signiert und legt die App ins Release.
+Bauen: `node bau.mjs app/src/main/assets`, dann `gradle assembleArm64Release`. Für die lokale KI muss `llama/` daneben liegen, die Fassung steht in `.github/workflows/android.yml`. `ausgabe.sh` signiert auf dem eigenen Rechner und schreibt nur die Unterschrift nach `werkstatt/unterschrift`. Sobald sie eingecheckt ist, legt `android-ausgabe.yml` die fertige App ins Release.
 
 ## Grenzen
 
