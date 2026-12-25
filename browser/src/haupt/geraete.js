@@ -9,7 +9,7 @@ export function geraeteEin(L) {
   const eintrag = e => Object.fromEntries(Object.entries(e).filter(([x, v]) => !['id', 'geaendert', 'angelegt', 'benutzt', 'leck'].includes(x) && v !== undefined && (!FELD[e.art] || x === 'art' || FELD[e.art].includes(x))).sort(([a], [b]) => a < b ? -1 : 1)), schl = e => e.art === 'login' ? `login ${e.url} ${e.name}` : e.art === 'passkey' ? `passkey ${e.rp} ${e.nutzer}` : `${e.art} ${e.nummer ?? [e.vorname, e.nachname, e.strasse].join(' ')}`, tr = () => new Map([...L.tresor.e.values()].map(e => [schl(e), eintrag(e)]));
   const tabs = () => L.haupt.modell.tabs().filter(t => web(t.url)).slice(0, 400).map(t => ({ url: t.url, titel: (t.name ?? t.titel ?? '').slice(0, 200) }));
   const G = L.geraete = {
-    get an() { return !!k; },
+    get an() { return !!k; }, get schluessel() { return k; }, get id() { return c?.id; }, get name() { return c?.name; }, get ordner() { return c?.ordner; }, get eigen() { return !!c?.eigen; }, eigenerOrdner() { c.eigen = true; merke(); },
     async lauf() {
       if (!k || dran) return; dran = true; try {
         const nun = Date.now(), ids = fs.readdirSync(c.ordner).filter(n => n.endsWith('.daten') && !n.startsWith(c.id)).map(n => n.slice(0, -6)), daten = [], tresor = [], offen = L.tresor.offen; for (const id of [...andere.keys()]) if (!ids.includes(id)) andere.delete(id);
@@ -26,6 +26,8 @@ export function geraeteEin(L) {
       const p = path.join(ordner, 'pr01ect-abgleich.json'); let kopf; if (fs.existsSync(p)) kopf = JSON.parse(fs.readFileSync(p, 'utf8')); const salz = kopf ? Buffer.from(kopf.salz, 'base64') : randomBytes(16), s = await ableiten(pw, salz); if (kopf) { try { auf(s, Buffer.from(kopf.probe, 'base64'), 'probe'); } catch { return 'passwort'; } } else fs.writeFileSync(p, JSON.stringify({ pr01ect: 1, salz: salz.toString('base64'), probe: zu(s, Buffer.from('gut'), 'probe').toString('base64') }));
       const g = schuetz(s); if (!g) return 'schutz'; k = s; c = { ordner, name, id: randomUUID().slice(0, 8), schluessel: g, gesendet: [], gesehen: [] }; sp.schreib('abgleich.lz', {}); sp.schreib('abgleich.tr', {}); G.alt = G.altT = null; merke(); await G.lauf(); return 'gut';
     },
+    // Schluessel liegt schon vor (Handy, das sich mit einem Rechner verbunden hat)
+    async einMit(ordner, s, name) { const g = schuetz(s); if (!g) return 'schutz'; k = s; c = { ordner, name, id: randomUUID().slice(0, 8), schluessel: g, gesendet: [], gesehen: [], eigen: true }; sp.schreib('abgleich.lz', {}); sp.schreib('abgleich.tr', {}); G.alt = G.altT = null; merke(); return 'gut'; },
     aus() { if (c) for (const a of ['daten', 'tresor']) fs.rmSync(datei(c.id, a), { force: true }); k = c = null; andere.clear(); zeiten.clear(); sp.schreib('abgleich', null); }, uhr() { clearInterval(uhr); uhr = setInterval(() => G.lauf(), 45_000); uhr.unref?.(); setTimeout(() => G.lauf(), 4000).unref?.(); },
     async sende(an, url, titel) { if (!k || !andere.has(an) || !web(url)) return false; c.gesendet.push({ id: randomUUID().slice(0, 8), an, url, titel, zeit: Date.now() }); merke(); await G.lauf(); return true; },
   }; const merke = () => sp.schreib('abgleich', c); if (!process.env.PR01ECT_TEST) G.uhr();

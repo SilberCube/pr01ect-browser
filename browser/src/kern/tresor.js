@@ -4,6 +4,8 @@
 import { randomBytes, randomInt, randomUUID, createCipheriv, createDecipheriv, createHash, createHmac, scrypt } from 'node:crypto'; import { parse } from 'tldts-experimental';
 const SCRYPT = { N: 2 ** 17, r: 8, p: 1, maxmem: 256 * 1024 * 1024 };
 const ableiten = (pw, salz) => new Promise((ok, nein) => scrypt(String(pw).normalize('NFKC'), salz, 32, SCRYPT, (e, k) => e ? nein(e) : ok(k)));
+// Unterschrift einer Anfrage zwischen Handy und Rechner
+export const zeichen = (k, art, weg, zeit, einmal, rumpf) => createHmac('sha256', k).update([art, weg, zeit, einmal, createHash('sha256').update(rumpf).digest('hex')].join('\n')).digest('base64url');
 export const zu = (k, klar, dazu = '') => { const n = randomBytes(12), c = createCipheriv('aes-256-gcm', k, n); c.setAAD(Buffer.from(dazu)); return Buffer.concat([n, c.update(klar), c.final(), c.getAuthTag()]); };
 export const auf = (k, b, dazu = '') => { b = Buffer.from(b); const d = createDecipheriv('aes-256-gcm', k, b.subarray(0, 12), { authTagLength: 16 }); d.setAAD(Buffer.from(dazu)); d.setAuthTag(b.subarray(-16)); return Buffer.concat([d.update(b.subarray(12, -16)), d.final()]); };
 const wirt = u => { try { const x = new URL(u); return { schema: x.protocol, host: x.hostname.replace(/^www\./, ''), domain: parse(u).domain ?? x.hostname, port: x.port }; } catch { return null; } };

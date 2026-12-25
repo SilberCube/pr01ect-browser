@@ -6,7 +6,7 @@ const ersetze = (t, a, b, wo) => { if (!(a instanceof RegExp ? a.test(t) : t.inc
 
 // --- Hauptteil
 const S = n => path.join(hier, 'schicht', n + '.js'), NODE = { electron: S('electron'), 'node:fs': S('fs'), 'node:sqlite': S('sqlite'), 'node:crypto': S('krypto'), path: path.join(hier, 'node_modules/path-browserify/index.js'), 'node:path': path.join(hier, 'node_modules/path-browserify/index.js'), '@ghostery/adblocker': path.join(hier, 'haupt/filterersatz.js') }; for (const n of ['os', 'zlib', 'vm', 'url', 'util', 'child_process', 'events']) NODE['node:' + n] = S('klein');
-const ANDERS = new Set(['fenster', 'erweiterungen', 'geraete', 'gleiten', 'denken', 'druck']), H = path.join(B, 'src/haupt') + path.sep;
+const ANDERS = new Set(['fenster', 'erweiterungen', 'geraete', 'anbindung', 'gleiten', 'denken', 'druck']), H = path.join(B, 'src/haupt') + path.sep;
 const TAUSCH = { 'main.js': [[/dialog\.showMessageBoxSync\(/g, null], ["'../daten/filter.bin'", "'../daten/gibt-es-hier-nicht.bin'"], ['setzeTasten(this.einst.tasten, BEFEHLE);', 'this.befehle = BEFEHLE;'], ['const STANDARD = {', 'const STANDARD = { immerDesktop: false, leisteWeg: true,']] };
 await build({ entryPoints: [path.join(hier, 'haupt/start.js')], bundle: true, format: 'esm', target: 'chrome110', outfile: path.join(ziel, 'haupt.js'), minify: fertig, sourcemap: fertig ? false : 'inline', logLevel: 'warning', legalComments: 'none', inject: [S('huelle')], loader: { '.cjs': 'js' }, plugins: [{ name: 'handy', setup(b) {
   b.onResolve({ filter: /^(electron|path|node:.*|@ghostery\/adblocker)$/ }, a => NODE[a.path] ? { path: NODE[a.path] } : { errors: [{ text: 'Fehlt in der Schicht: ' + a.path }] });
