@@ -4,7 +4,7 @@ const w = path.join(import.meta.dirname, '../src'), o = new Set(), deutsch = s =
 const zeichenkette = /'((?:[^'\\\n]|\\.)*)'/g, vorlage = /`((?:[^`\\]|\\.)*)`/g, sicht = s => /^[A-ZÄÖÜ„•]|[a-zäöüß]{2,} [a-zäöüß]{2,}/.test(s) && !/[<>{}=;]|^\w+:\/\/|\.(js|css|html|bin|exe)\b|^[A-Z_]+$|^Mozilla|^(Arrow\w*|Page\w*|Delete|Enter|Escape|Tab|Back|Space|Home|End)$/.test(s);
 export function sammle(t, d, o) {
   t = t.replace(/^\s*\/\/.*$/gm, '').replace(/console\.error\([^\n;]*;/g, '').replace(/throw Error\([^\n;]*;/g, '').replace(/   \/\/ .*$/gm, '');
-  if (d === 'ui') for (const m of t.matchAll(/(?:^|[>}])([^<>{}$`]*?)(?=<|\$\{)/gm)) { const s = m[1].replace(/\s+/g, ' ').trim(); if (deutsch(s) && !/[=;]|=>|\(\)|&&|\|\||\?|^\)|^[:,.]?\s*['`]/.test(s.replace(/\?$/, ''))) o.add(s); }
+  if (d === 'ui') for (const m of t.matchAll(/(?:^|[>}]|html`)([^<>{}$`]*?)(?=<|\$\{)/gm)) { const s = m[1].replace(/\s+/g, ' ').trim(); if (deutsch(s) && !/[=;]|=>|\(\)|&&|\|\||\?|^\)|^[:,.]?\s*['`]/.test(s.replace(/\?$/, ''))) o.add(s); }
   if (d === 'ui') for (const m of t.matchAll(/\b(?:l|p|title|aria-label|aria-description|placeholder|alt)="([^"$]+)"/g)) if (deutsch(m[1])) o.add(m[1]);
   for (const m of t.matchAll(zeichenkette)) { const s = m[1].replace(/\\'/g, "'").replace(/\\n/g, '\n'); if (deutsch(s) && sicht(s)) o.add(s); }
   for (const m of t.matchAll(vorlage)) { if (/<\w|=>|:\/\/|;/.test(m[1].replace(/\$\{[^}]*\}/g, ''))) continue; const s = m[1].replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, '{}').replace(/\\n/g, '\n'); if (deutsch(s.replace(/\{\}/g, '')) && sicht(s.replace(/\{\}/g, 'X'))) o.add(s); }
