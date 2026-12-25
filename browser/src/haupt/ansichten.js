@@ -1,6 +1,6 @@
 // Verwaltet die echten Chromium-Ansichten hinter den Tabs: erzeugen, laden, schlafen legen, aufwecken.
 import { WebContentsView, dialog } from 'electron'; import path from 'node:path'; import fs from 'node:fs'; import { randomUUID } from 'node:crypto';
-import { hostVon, kurz } from '../kern/adresse.js'; import { boostCss } from '../kern/boost.js'; import { SEITENTEXT, BERUEHRT, VERGLEICH, RAHMEN, leser } from './skripte.js';
+import { hostVon, kurz, mitWww } from '../kern/adresse.js'; import { boostCss } from '../kern/boost.js'; import { SEITENTEXT, BERUEHRT, VERGLEICH, RAHMEN, leser } from './skripte.js';
 const PRE = n => path.join(import.meta.dirname, '../preload', n), WELT = 991;
 export const BOX = (L, o) => ({ ...o, message: L.T(o.message), ...(o.detail && { detail: L.T(o.detail) }), buttons: o.buttons.map(b => L.T(b)) });
 export const intern = url => /^pr01ect:/i.test(url);
@@ -66,14 +66,16 @@ export class Ansichten {
     wc.on('did-start-loading', () => { l.laedt = true; L.sende(); });
     wc.on('did-stop-loading', () => { l.laedt = false; nav(); L.sende(); this.nachbereiten(l, wc); });
     wc.on('did-navigate', (_, url, code) => {
-      l.url = url; l.festgelegt = true; l.icon = null; { const f = L.fensterVon(l.id); if (f?.fuell?.l === l) L.fuellZu(f); } L.sitzungen.angehoben.delete(wc.id); setze({ url, icon: null, zuletzt: tab()?.zuletzt }); nav();
+      if (l.www) { const n = wc.navigationHistory, i = n.getActiveIndex() - 1; if (i >= 0 && n.getEntryAtIndex(i)?.url === l.www.alt) n.removeEntryAtIndex(i); } l.url = url; l.www = null; l.festgelegt = true; l.icon = null; { const f = L.fensterVon(l.id); if (f?.fuell?.l === l) L.fuellZu(f); } L.sitzungen.angehoben.delete(wc.id); setze({ url, icon: null, zuletzt: tab()?.zuletzt }); nav();
       if (/^https?:/.test(url)) { if (code < 400) sp()?.besuch(url, ''); wc.setZoomLevel(L.zoomFuer(l.ktx, hostVon(url))); this.boostAnwenden(l); const k = L.sitzungen.ausnahme(url, l.ktx) ? null : L.schutz.kosmetik(url); if (k?.css) wc.insertCSS(k.css, { cssOrigin: 'user' }).catch(() => {}); }
     });
     wc.on('did-navigate-in-page', (_, url, haupt) => { if (!haupt) return; if (url.split('#')[0] !== l.url.split('#')[0]) { sp()?.besuch(url, ''); clearTimeout(l.spaeter); l.spaeter = setTimeout(() => this.nachbereiten(l, wc), 2500); } l.url = url; setze({ url }); nav(); });
     wc.on('page-title-updated', (_, titel) => { setze({ titel }); if (/^https?:/.test(l.url)) sp()?.titel(l.url, titel); });
     wc.on('page-favicon-updated', (_, u) => { const url = u.find(x => /^https?:/.test(x)) ?? u[0]; if (url) this.iconHolen(l, wc, url, setze); });
     wc.on('did-fail-load', (_, code, text, url, haupt) => {
-      if (!haupt || code === -3 || code === -27) return; const a = L.sitzungen.angehoben.get(wc.id), h = hostVon(url); l.laedt = false;
+      if (!haupt || code === -3 || code === -27) return;
+      const w = l.gewarnt !== url && l.www?.alt !== url && mitWww(url, code); if (w) { l.www = { alt: url, neu: w }; setImmediate(() => { if (!wc.isDestroyed() && l.www?.neu === w) wc.loadURL(w).catch(() => {}); }); return; }
+      if (l.www) { if (l.www.neu === url) url = l.www.alt; l.www = null; } const a = L.sitzungen.angehoben.get(wc.id), h = hostVon(url); l.laedt = false;
       l.fehler = code === -20 && l.gewarnt === url ? { art: 'gefahr', url, host: h } : a && hostVon(a.url) === h && ![-105, -137, -106, -21].includes(code) ? { art: 'http', url: a.url, host: h } : { art: code <= -200 && code > -300 ? 'zertifikat' : code === -105 || code === -137 ? 'name' : code === -106 || code === -21 ? 'offline' : 'netz', code, text, url, host: h };
       setze({ url }); L.fensterNeu();
     });

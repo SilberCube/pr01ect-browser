@@ -1,5 +1,5 @@
 // Schliesst sich pr01ect nach verschiedenen Taetigkeiten von selbst? Je Fall ein eigener Browser. node werkzeuge/beenden.js [Fall]
-import { starte, server, bis, pause } from './start.js';
+import { starte, server, bis, pause, schliessProbe } from './start.js';
 const s = await server({ '/': '<title>Probe</title><input id=i>Hallo' }), NETZ = !process.env.OHNE_NETZ, dialogWeg = g => g.L("L => { const m = L.letztes.modus; m.fertig({}); L.letztes.schliesseOverlay(false) }"), dialogDa = g => bis(() => g.L("L => L.letztes.modus?.art === 'dialog'"), 'Rueckfrage', 30_000);
 const zu = (g, id) => g.L('(L, id) => L.schliesse(id, L.letztes)', id);
 const F = {
@@ -12,8 +12,5 @@ const F = {
   video: async g => { const id = await g.oeffne('https://vimeo.com/76979871'); await pause(8000); await zu(g, id); },
   viele: async g => { for (const h of ['spiegel.de', 'bild.de', 'kicker.de', 'amazon.de', 'twitch.tv', 'ardmediathek.de']) await g.L('(L, u) => L.oeffne(u)', 'https://' + h); await pause(15_000); } };
 const eins = async ([n, tu], weg) => { let g; try {
-  g = await starte(undefined, ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']); await g.L("L => { L.setze('eingerichtet', true); L.setze('logbuch', false) }"); await tu(g); const p = g.app.process(), t = Date.now(); const spur = []; p.stderr.on('data', d => { for (const z of String(d).match(/SPUR .*/g) ?? []) spur.push(`${Date.now() - t}:${z.slice(5)}`); });
-  await g.L("(L, a, e) => { const m = x => process.stderr.write('SPUR ' + x + '\\n'); for (const x of ['before-quit', 'will-quit', 'quit', 'window-all-closed']) e.app.on(x, () => m(x)); for (const w of e.BaseWindow.getAllWindows()) { w.on('close', v => setImmediate(() => m('close ' + (v.defaultPrevented ? 'angehalten' : 'ok')))); w.on('closed', () => m('closed')); } const b = e.dialog.showMessageBoxSync; e.dialog.showMessageBoxSync = (...x) => { m('DIALOG ' + JSON.stringify(x.at(-1).message)); return 0; }; globalThis.takt = setInterval(() => m('lebt Fenster ' + e.BaseWindow.getAllWindows().length + ' Inhalte ' + e.webContents.getAllWebContents().map(w => w.getURL().slice(0, 40)).join(',')), 4000); }");
-  const aus = new Promise(r => { if (p.exitCode !== null) r(true); p.on('exit', () => r(true)); }); if (weg === 'quit') g.L('(L, a, e) => { setTimeout(() => e.app.quit(), 50) }').catch(() => {}); else g.app.close().catch(() => {});
-  const ok = await Promise.race([aus, pause(16_000).then(() => false)]); console.log('BEENDEN', n, weg, ok ? `gut ${Date.now() - t} ms` : 'HAENGT', ok ? '' : spur.join(' | ')); if (!ok) p.kill('SIGKILL'); } catch (e) { console.log('BEENDEN', n, weg, 'FEHLER', e.message.slice(0, 160)); g?.app.process().kill('SIGKILL'); } };
+  g = await starte(undefined, ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']); await g.L("L => { L.setze('eingerichtet', true); L.setze('logbuch', false) }"); await tu(g); await schliessProbe(g, n, weg); } catch (e) { console.log('BEENDEN', n, weg, 'FEHLER', e.message.slice(0, 160)); g?.app.process().kill('SIGKILL'); } };
 const l = Object.entries(F).filter(([n]) => !process.argv[2] || n === process.argv[2]).flatMap(f => [[f, 'quit'], [f, 'playwright']]); await Promise.all(Array.from({ length: 4 }, async () => { while (l.length) await eins(...l.shift()); })); process.exit(0);

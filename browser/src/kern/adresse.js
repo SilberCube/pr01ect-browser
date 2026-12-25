@@ -27,6 +27,11 @@ export function alsUrl(text) {
   try { return new URL('https://' + t).href; } catch { return null; }
 }
 
+// Manche Seiten gibt es nur mit www davor (uni-trier.de). Gibt die Adresse zum zweiten Versuch zurueck, oder null.
+export function mitWww(url, code) {
+  if (![-105, -137, -102, -118, -200].includes(code)) return null; let u; try { u = new URL(url); } catch { return null; }
+  if (!/^https?:$/.test(u.protocol) || u.pathname !== '/' || u.search || u.username || !/^[^.]+\.[a-z][a-z0-9-]+$/i.test(u.hostname)) return null; u.hostname = 'www.' + u.hostname; return u.href;
+}
 export function deute(text, { suchmaschine = 'duckduckgo', schlagworte = {} } = {}) {
   const t = text.trim(); if (!t) return null;
   const url = alsUrl(t); if (url) return { art: 'adresse', url };

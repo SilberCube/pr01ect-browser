@@ -30,3 +30,10 @@ export async function server(wege) {
   const s = http.createServer((q, r) => { const h = q.headers.host.split(':')[0], w = q.url.split('?')[0], f = wege[h + w] ?? wege[w]; if (!f) { r.writeHead(404); return r.end('nichts'); } if (typeof f === 'function') return f(q, r); r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(f); });
   await new Promise(r => s.listen(0, '127.0.0.1', r)); const p = s.address().port; return { url: (h, w = '/') => `http://${h}.localhost:${p}${w}`, port: p, zu: () => { s.closeAllConnections(); s.close(); } };
 }
+// Beendet pr01ect wie ein Nutzer (quit) oder wie Playwright und sagt, woran es haengt
+export async function schliessProbe(g, n, weg) {
+  const p = g.app.process(), t = Date.now(); const spur = []; p.stderr.on('data', d => { for (const z of String(d).match(/SPUR .*/g) ?? []) spur.push(`${Date.now() - t}:${z.slice(5)}`); });
+  const bereit = await Promise.race([g.L("(L, a, e) => { const m = x => process.stderr.write('SPUR ' + x + '\\n'); for (const x of ['before-quit', 'will-quit', 'quit', 'window-all-closed']) e.app.on(x, () => m(x)); for (const w of e.BaseWindow.getAllWindows()) { w.on('close', v => setImmediate(() => m('close ' + (v.defaultPrevented ? 'angehalten' : 'ok')))); w.on('closed', () => m('closed')); } const b = e.dialog.showMessageBoxSync; e.dialog.showMessageBoxSync = (...x) => { m('DIALOG ' + JSON.stringify(x.at(-1).message)); return 0; }; globalThis.takt = setInterval(() => m('lebt Fenster ' + e.BaseWindow.getAllWindows().length + ' Inhalte ' + e.webContents.getAllWebContents().map(w => w.getURL().slice(0, 40)).join(',')), 4000); }");
+  const aus = new Promise(r => { if (p.exitCode !== null) r(true); p.on('exit', () => r(true)); }); if (weg === 'quit') g.L('(L, a, e) => { setTimeout(() => e.app.quit(), 50) }').catch(() => {}); else g.app.close().catch(() => {});
+  const ok = await Promise.race([aus, pause(16_000).then(() => false)]); console.log('BEENDEN', n, weg, ok ? `gut ${Date.now() - t} ms` : 'HAENGT', ok ? '' : spur.join(' | ')); if (!ok) p.kill('SIGKILL');
+}
