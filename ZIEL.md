@@ -61,3 +61,9 @@ Einheiten, lebendige Farbwelten (abschaltbar). 1.2.0: Passkeys im eigenen Tresor
 Frag dein Logbuch und Zusammenfassung in fünf Sätzen mit einem Sprachmodell auf dem eigenen Rechner.
 Die beiden Sprachmodelle wurden auf einem Windows-Prüfrechner mit `werkzeuge/ki.js` unter vier Kandidaten ausgesucht (Deutsch, Treue zum Text, Tempo).
 Nicht geprüft: Passkeys mit echten Konten, Sprachmodell auf einer echten Grafikkarte. Tampermonkey läuft nicht.
+
+## Version 1.3.0
+
+Die App für Android (Kern: Firefox, GeckoView) und die Handy-Anbindung: per QR-Code koppeln, danach gleichen Lesezeichen, Passwörter und
+offene Tabs im eigenen WLAN ab. Am Rechner erscheinen `alert()` und `confirm()` von Webseiten wieder, lebendige Farben bleiben im Farbraum.
+Nicht geprüft: echtes Handy, Kopplung im echten WLAN, Kamera und Videoanruf, Passkeys mit echten Konten.
