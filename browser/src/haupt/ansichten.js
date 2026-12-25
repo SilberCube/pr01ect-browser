@@ -17,17 +17,22 @@ export class Ansichten {
     l.view = new WebContentsView({ ...extra, webPreferences: { ...extra.webPreferences, ...(!extra.webContents && { session: s }), preload: PRE(l.intern ? 'intern.cjs' : 'web.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, nodeIntegrationInSubFrames: !l.intern, webviewTag: false, spellcheck: true, safeDialogs: true, autoplayPolicy: 'document-user-activation-required', ...(this.L.einst.schriftMin && { minimumFontSize: this.L.einst.schriftMin }), navigateOnDragDrop: false } });
     l.view.setBorderRadius(12); l.view.setBackgroundColor('#ffffff'); l.wcId = l.view.webContents.id; this.verdrahte(l, l.view.webContents); return l;
   }
+  // Seitenaufruf starten, aber erst wenn die Erweiterungen dieser Sitzung geladen sind (hoechstens 6 s)
+  los(l, tu) {
+    const wc = l.view.webContents, p = l.intern ? null : wc.session.pr01ectBereit; if (!p) return tu(wc); l.laedt = true; this.L.sende(); let t;
+    Promise.race([p, new Promise(r => { t = setTimeout(r, 6000); })]).then(() => { clearTimeout(t); if (!wc.isDestroyed()) tu(wc); });
+  }
   // Sorgt dafuer, dass der Tab eine lebende Ansicht hat
   hole(id, ktx) {
     const l = this.m.get(id); if (l?.view && !l.view.webContents?.isDestroyed()) return l; const t = ktx.modell.tab(id); if (!t) return null;
     const n = this.neu(id, ktx, ktx.modell.profilVon(id), t.url), h = n.schlaf ?? (ktx.privat || n.intern ? null : ktx.speicher.navLesen(t.alt ?? id)); n.schlaf = null;
-    const wc = n.view.webContents, e = h?.entries?.[h.index];
-    if (e && e.url === t.url) wc.navigationHistory.restore(h).catch(() => {}); else wc.loadURL(t.url).catch(() => {}); return n;
+    const e = h?.entries?.[h.index];
+    this.los(n, wc => { if (e && e.url === t.url) wc.navigationHistory.restore(h).catch(() => {}); else wc.loadURL(t.url).catch(() => {}); }); return n;
   }
   laden(id, url, ktx) {
     const l = this.m.get(id); if (l) { l.fehler = null; l.blockiert = 0; }
     if (!l?.view || l.view.webContents.isDestroyed() || l.intern !== intern(url)) { if (l?.view) this.zerstoere(id, true); ktx.modell.tabAendern(id, { url }); if (l) l.schlaf = null; this.hole(id, ktx); this.L.fensterNeu(); }
-    else l.view.webContents.loadURL(url).catch(() => {});
+    else this.los(l, wc => wc.loadURL(url).catch(() => {}));
   }
   zerstoere(id, behalten = false) { const l = this.m.get(id); if (!l) return; const v = l.view; l.view = null; l.wcId = null; this.fragen = this.fragen.filter(f => f.tab !== id || (f.antwort(false), false)); if (!behalten) this.m.delete(id); if (v) { for (const f of this.L.fenster) f.entferneAnsicht(v); if (v.webContents && !v.webContents.isDestroyed()) { v.webContents.removeAllListeners('destroyed'); v.webContents.close(); } } }
   // Schliesst mit Rueckfrage der Seite ("Aenderungen verwerfen?"). Liefert false, wenn der Nutzer bleiben will.

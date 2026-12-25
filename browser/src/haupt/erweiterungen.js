@@ -3,7 +3,9 @@ import { app, BrowserWindow, dialog, ipcMain, net, Notification } from 'electron
 const LADEN = 'https://clients2.google.com/service/update2/crx', ID = /(?:^|[/=\s])([a-p]{32})(?:$|[/?#\s])/;
 export function erweiterungenEin(L) {
   const ort = path.join(app.getPath('userData'), 'erweiterungen'), sp = L.speicher; let liste = sp.lies('erweiterungen', []); const merke = () => { sp.schreib('erweiterungen', liste); L.sende(); }, sitzungen = () => [...L.sitzungen.alle].filter(([n]) => n.startsWith('persist:')).map(([, s]) => s), ver = () => process.versions.chrome;
-  const lade = async (s, e) => { try { versorge(s); const x = await s.extensions.loadExtension(e.pfad, { allowFileAccess: false }); e.id = x.id; e.fehler = null; } catch (err) { e.fehler = String(err.message).slice(0, 200); console.error('Erweiterung:', e.name, err.message); } }, raus = e => { for (const s of sitzungen()) try { s.extensions.removeExtension(e.id); } catch { /* war nicht geladen */ } };
+  // Startet eine Seite, waehrend eine Erweiterung noch laedt, bleibt Chromium haengen. Solange pr01ectBereit gesetzt ist, warten neue Seitenaufrufe (ansichten.js, los).
+  const lade = (s, e) => { const p = lade0(s, e), q = Promise.allSettled([s.pr01ectBereit, p]).then(() => { if (s.pr01ectBereit === q) s.pr01ectBereit = null; }); s.pr01ectBereit = q; return p; };
+  const lade0 = async (s, e) => { try { versorge(s); const x = await s.extensions.loadExtension(e.pfad, { allowFileAccess: false }); e.id = x.id; e.fehler = null; } catch (err) { e.fehler = String(err.message).slice(0, 200); console.error('Erweiterung:', e.name, err.message); } }, raus = e => { for (const s of sitzungen()) try { s.extensions.removeExtension(e.id); } catch { /* war nicht geladen */ } };
   // Aufrufe aus erw.cjs: nur von Erweiterungen, die selbst eingeschaltet sind. Adressen nur http(s) und eigene Seiten.
   const PRE = path.join(import.meta.dirname, '../preload/erw.cjs'), versorgt = new WeakSet(), herkunft = u => { try { const x = new URL(u); return x.protocol === 'chrome-extension:' ? liste.find(e => e.an && e.id === x.hostname) : null; } catch { return null; } };
   const antworte = async (von, was, a) => {

@@ -74,7 +74,7 @@ const L = {
   },
   privatesFenster(url) { if (!this.privat) { const m = new Modell(null, () => this.sende()); Object.assign(m.z.bereiche[0], { name: this.T('Privat'), farbe: 'graphit', symbol: 'maske' }); this.privat = { id: randomUUID().slice(0, 8), privat: true, speicher: null, modell: m }; } const f = this.fensterAuf(this.privat); if (url) this.oeffne(url, { fenster: f }); return f; },
   miniFenster(url, ktx = this.haupt, profil = 'standard', opt = null, groesse = {}) {
-    const id = 'mini-' + randomUUID().slice(0, 8), l = this.ansichten.neu(id, ktx, profil, url || 'about:blank', opt ?? {}); if (!opt && url) l.view.webContents.loadURL(url).catch(() => {}); const f = new Fenster(this, ktx, { art: 'mini', grenzen: { width: Math.max(360, groesse.width ?? 900), height: Math.max(280, (groesse.height ?? 640) + 48) } }); f.miniTab = id; this.fenster.push(f); this.letztes = f; f.zeige(); return { f, l };
+    const id = 'mini-' + randomUUID().slice(0, 8), l = this.ansichten.neu(id, ktx, profil, url || 'about:blank', opt ?? {}); if (!opt && url) this.ansichten.los(l, wc => wc.loadURL(url).catch(() => {})); const f = new Fenster(this, ktx, { art: 'mini', grenzen: { width: Math.max(360, groesse.width ?? 900), height: Math.max(280, (groesse.height ?? 640) + 48) } }); f.miniTab = id; this.fenster.push(f); this.letztes = f; f.zeige(); return { f, l };
   },
   uebernehmen(f) {                                 // Mini-Fenster wird zum normalen Tab
     const l = this.ansichten.lauf(f.miniTab), ziel = this.fenster.find(x => x.art === 'haupt' && x.ktx === f.ktx) ?? this.fensterAuf(f.ktx); if (!l?.view) return; const b = ziel.b.profil === l.profil ? ziel.b : f.ktx.modell.z.bereiche.find(b => b.profil === l.profil) ?? ziel.b;

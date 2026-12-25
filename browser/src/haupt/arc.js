@@ -13,7 +13,7 @@ export function arcEin(L) {
     peekAuf(f, url, l) {
       this.peekZu(f, true); const id = 'peek-' + randomUUID().slice(0, 8), n = this.ansichten.neu(id, l.ktx, l.profil, url); f.peek = { id, von: l.id, neu: true };
       if (!f.peekRahmen) { const v = f.peekRahmen = new WebContentsView({ webPreferences: { preload: f.PRE, session: this.internSitzung, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, focusOnNavigation: false } }); v.setBackgroundColor('#00000000'); v.setBorderRadius(12); f.eigen(v.webContents); v.webContents.loadURL('pr01ect://peek/').then(() => f.sende(), () => {}); }
-      f.peek.rahmen = f.peekRahmen; n.view.webContents.loadURL(url, { httpReferrer: l.url }).catch(() => {}); f.stapel(); f.fokus(); f.sende(); return id;
+      f.peek.rahmen = f.peekRahmen; this.ansichten.los(n, wc => wc.loadURL(url, { httpReferrer: l.url }).catch(() => {})); f.stapel(); f.fokus(); f.sende(); return id;
     },
     peekZu(f, sofort) {
       const p = f.peek; if (!p) return; f.peek = null; f.peekDa = false; if (f.voll === p.id) f.voll = null; if (f.win.isDestroyed()) { this.ansichten.zerstoere(p.id); if (sofort) f.peekRahmen?.webContents?.close(); return; }
