@@ -13,4 +13,5 @@ await bild('Geteilte Ansicht', async () => { await g.L('(L, a) => L.o.teile(L.le
 await bild('Farbwelt', async () => { await nimm(nasa); await welt({ farben: ['#ff7a18', '#ff3d77'], korn: 0, kraft: 70 }); await g.L('L => L.a.welt(L.letztes)'); }); await zu();
 await bild('Dunkel', async () => { await welt({ farben: ['#0f6bff'], korn: 0, kraft: 60 }); await g.L("L => L.setze('thema', 'dunkel')"); await auf('pr01ect://einstellungen/'); });
 await bild('Verlauf', async () => { await auf('pr01ect://verlauf/'); });
+await bild('Verlauf hell', async () => { await g.L("L => L.setze('thema', 'hell')"); await welt({ farben: ['#2e9e5b', '#a3c644'], korn: 0, kraft: 60 }); });
 console.log('FEHLER', g.fehler); await g.zu();

@@ -34,4 +34,7 @@ button,select,.txt,.z,.e,.pille,.punkt i,input[type=checkbox],input[type=checkbo
 button:not(:disabled):active{scale:.95}.z:active,.voll:not(:disabled):active,.leicht:not(:disabled):active{scale:.98}
 @keyframes auf{from{opacity:0;scale:.97;translate:0 -6px}}@keyframes zu{to{opacity:0;scale:.98;translate:0 -4px}}@keyframes da{from{opacity:0}}@keyframes fort{to{opacity:0}}@keyframes seite{from{opacity:0;translate:0 8px}}
 .fav{animation:da var(--normal) var(--weich)}
+/* Einfarbige Logos passen sich dem Grund an: --kd fuer schwarze, --kh fuer weisse. Auf gefaerbten Zeilen zaehlt die Schriftfarbe. */
+:root{--kehr:invert(1) hue-rotate(180deg);--kd:none;--kh:var(--kehr)}:root.dunkel{--kd:var(--kehr);--kh:none}.nurdunkel{filter:var(--kd)}.nurhell{filter:var(--kh)}
+[data-auf=hell] :is(.z,.li li).an{--kd:var(--kehr);--kh:none}[data-auf=dunkel] :is(.z,.li li).an{--kd:none;--kh:var(--kehr)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

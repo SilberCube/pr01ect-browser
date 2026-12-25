@@ -8,6 +8,11 @@ const zahl = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), hex = c =
 export const mische = (a, b, n) => { const x = zahl(a), y = zahl(b); return hex(x.map((c, i) => c * n + y[i] * (1 - n))); };
 export const helle = h => { const [r, g, b] = zahl(h).map(c => c / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
 export const kontrast = (a, b) => { const [x, y] = [helle(a), helle(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+// Einfarbiges Seitensymbol, das auf aehnlichem Grund verschwindet? Bekommt RGBA-Werte. Bunte Symbole und helle Kacheln bleiben, wie sie sind.
+export function symbolton(d) {
+  let voll = 0, dunkel = 0, hell = 0; for (let i = 0; i < d.length; i += 4) { const n = d[i + 3] / 255; if (n < .1) continue; const c = [d[i], d[i + 1], d[i + 2]], bunt = Math.max(...c) - Math.min(...c), l = helle(hex(c)); voll += n; if (l < .06 && bunt <= 80) dunkel += n; if (l > .75 && bunt <= 40) hell += n; }
+  return !voll ? '' : dunkel / voll >= .9 ? 'nurdunkel' : hell / voll >= .9 && voll / (d.length / 4) < .8 ? 'nurhell' : '';
+}
 export const T_HELL = '#170a2b', T2_HELL = '#5f5373', T_DUNKEL = '#f1ebfa', T2_DUNKEL = '#aca0bf';
 // Farbton 0-360, Saettigung und Helligkeit 0-1
 export const ausHsl = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return hex([f(0), f(8), f(4)]); };

@@ -104,7 +104,7 @@ export class Fenster {
   meldung(text, aktion) { if (this.kompakt && this.zu && !this.voll) this.spaehe(true, 4200); this.sag({ art: 'meldung', text, aktion }); }
 
   // --- Was die Oberflaeche sieht
-  sende(sofort) { if (this.win.isDestroyed() || this.wartet) return; this.wartet = true; setTimeout(() => { this.wartet = false; if (this.win.isDestroyed()) return; const b = this.bild(); this.ui.send('zustand', b); this.overlay.webContents.send('zustand', b); if (this.spaehView && !this.spaehView.webContents.isDestroyed()) this.spaehView.webContents.send('zustand', b); for (const v of [this.peekRahmen, this.randView]) if (v && !v.webContents.isDestroyed()) v.webContents.send('zustand', b); if (this.kompakt && this.zu && b.fragen.length && !this.spaeh) this.spaehe(true); }, sofort ? 0 : 16); }
+  sende(sofort) { if (this.win.isDestroyed() || this.wartet) return; this.wartet = true; setTimeout(() => { this.wartet = false; if (this.win.isDestroyed()) return; const b = this.bild(); this.ui.send('zustand', b); this.overlay.webContents.send('zustand', b); if (this.spaehView && !this.spaehView.webContents.isDestroyed()) this.spaehView.webContents.send('zustand', b); for (const v of [this.peekRahmen, this.randView]) if (v && !v.webContents.isDestroyed()) v.webContents.send('zustand', b); this.L.faerbeSeiten(this.ktx); if (this.kompakt && this.zu && b.fragen.length && !this.spaeh) this.spaehe(true); }, sofort ? 0 : 16); }
   bild() {
     const { L, ktx } = this, z = ktx.modell.z, lauf = {}, akt = this.aktiv, t = this.art === 'mini' ? L.ansichten.lauf(this.miniTab) : ktx.modell.tab(akt);
     const erw = !ktx.privat && L.erweiterungen.liste.some(e => e.an);

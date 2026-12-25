@@ -1,4 +1,5 @@
 :root{--flaeche:#fff}@media(prefers-color-scheme:dark){:root{color-scheme:dark;--a:#b685ff;--f:#7b00ff;--auf:#fff;--t:#f1ebfa;--t2:#aca0bf;--flaeche:#150e20;--hebe:#ffffff12;--linie:#ffffff1f;--warn:#f09a83}}
+:root.dunkel{--flaeche:#150e20;--hebe:#ffffff12}
 body{background:var(--flaeche);overflow:auto;font-size:14.5px;line-height:1.5}
 main{animation:seite var(--normal) var(--weich);max-width:860px;margin:0 auto;padding:44px 28px 90px}h1{font-size:48px;line-height:1.02;font-weight:680;letter-spacing:-.035em;margin:0 0 22px}h2{font-size:18px;font-weight:650;margin:38px 0 6px}p{margin:0 0 12px;color:var(--t2);max-width:64ch}
 .suche{display:flex;gap:8px;margin-bottom:14px}.txt,select{height:42px;border-radius:9px;border:1px solid var(--linie);background:var(--flaeche);padding:0 13px;user-select:text}.suche .txt{flex:1;font-size:16px}select{height:36px}
