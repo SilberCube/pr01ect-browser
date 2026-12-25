@@ -150,7 +150,7 @@ class Seiten(val h: Haupt) {
     }
 
     private inner class Fragen(val s: Sitzung) : PromptDelegate {
-        private fun los(p: BasePrompt, art: String, vararg d: Pair<String, Any?>, dann: (JSONObject) -> PromptResponse): GeckoResult<PromptResponse> { val r = GeckoResult<PromptResponse>(); frage(s, "frage", "art" to art, "titel" to p.title, "url" to s.url, *d) { r.complete(if (p.isComplete) null else dann(it)) }; return r }
+        private fun los(p: BasePrompt, art: String, vararg d: Pair<String, Any?>, dann: (JSONObject) -> PromptResponse): GeckoResult<PromptResponse> { val r = GeckoResult<PromptResponse>(); frage(s, "frage", "form" to art, "titel" to p.title, "url" to s.url, *d) { r.complete(if (p.isComplete) null else dann(it)) }; return r }
         override fun onAlertPrompt(x: GeckoSession, p: AlertPrompt) = los(p, "alert", "text" to p.message) { p.dismiss() }
         override fun onButtonPrompt(x: GeckoSession, p: ButtonPrompt) = los(p, "confirm", "text" to p.message) { p.confirm(if (it.optBoolean("ja")) ButtonPrompt.Type.POSITIVE else ButtonPrompt.Type.NEGATIVE) }
         override fun onTextPrompt(x: GeckoSession, p: TextPrompt) = los(p, "text", "text" to p.message, "wert" to p.defaultValue) { if (it.optBoolean("ja")) p.confirm(it.optString("wert")) else p.dismiss() }

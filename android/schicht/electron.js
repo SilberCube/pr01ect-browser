@@ -105,7 +105,8 @@ const S = {
   },
   medien(w, d) { const an = d.stand === 'laeuft'; if (d.titel !== undefined) w.medienTitel = d; if (d.stand) { w.laut = an; w.emit('audio-state-changed', { audible: an }); w.emit(an ? 'media-started-playing' : 'media-paused', {}); } },
   recht(w, d) { const R = { melden: 'notifications', ort: 'geolocation', kamera: 'media', mikro: 'media', beides: 'media', speicher: 'storage-access', fingerab: 'idle' }[d.recht], nr = d.nr, gib = ja => ruf('rechtAntwort', { nr, ja }); if (!R || !w.session.bitte) return gib(false); w.session.bitte(w, R, gib, { requestingUrl: d.url || w.url, mediaTypes: { kamera: ['video'], mikro: ['audio'], beides: ['video', 'audio'] }[d.recht] }); },
-  frage(w, d) { // Dialoge der Seite
+  frage(w, d) { // Dialoge der Seite; form: Art der Rueckfrage
+    d = { ...d, art: d.form };
     const gib = x => ruf('frageAntwort', { nr: d.nr, ...x }); if (['alert', 'confirm'].includes(d.art)) return w.emit('-run-dialog', { frame: { url: d.url || w.url }, dialogType: d.art, messageText: d.text }, ok => gib({ ja: ok })); if (d.art === 'anmelden') return w.emit('login', ereignis(), { url: d.url }, { host: d.host, isProxy: d.proxy, realm: '' }, (name, pw) => gib(name === undefined ? { ja: false } : { ja: true, name, passwort: pw })); (haken.frage ?? (() => gib({ ja: false })))(w, d, gib);
   },
   download(w, d) { ladeAn(w, d); }, wischAb(w) { w.emit('zieh-neu'); }, bild(w) { w.emit('erstes-bild'); },

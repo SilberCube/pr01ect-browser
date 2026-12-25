@@ -8,7 +8,9 @@ if (web) {
     if (oben) browser.runtime.sendMessage({ wer: true }).then(tab => sag({ tab }), () => {});
   };
   async function lauf({ js, nr }) { let r; try { const w = await (0, eval)(js); r = { jsNr: nr, wert: w === undefined ? null : JSON.parse(JSON.stringify(w)) }; } catch (e) { r = { jsNr: nr, fehler: String(e?.message ?? e) }; } sag(r); }
-  an(); addEventListener('pageshow', e => { if (e.persisted && !port) { an(); sag({ fertig: true }); if (oben) icons(); } });
+  // Beim Zurueckblaettern kommt die Seite samt diesem Skript aus dem Speicher, die alte Leitung ist dann tot
+  addEventListener('pagehide', e => { if (e.persisted) { setzePort(null); try { port?.disconnect(); } catch { /* schon zu */ } port = null; } });
+  an(); addEventListener('pageshow', e => { if (e.persisted) { an(); sag({ fertig: true }); if (oben) icons(); } });
   const icons = () => { const l = [...document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]')].map(x => x.href).filter(x => /^(https?|data):/.test(x)); if (/^http/.test(location.protocol)) l.push(location.origin + '/favicon.ico'); sag({ icons: l.slice(0, 6), url: location.href }); };
   const fertig = () => { sag({ fertig: true }); if (!oben) return; icons(); let u; new MutationObserver(l => { if (l.some(m => [...m.addedNodes, m.target].some(n => n.nodeName === 'LINK'))) { clearTimeout(u); u = setTimeout(icons, 400); } }).observe(document.head ?? document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] }); }; document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fertig, { once: true }) : fertig();
   // Links aus angehefteten Tabs auf fremde Seiten: als Karte zeigen

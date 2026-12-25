@@ -72,7 +72,7 @@ class Haupt : Activity() {
         if (!gestartet) { gestartet = true; web.loadUrl("$ORT/") }
     }
     // --- Weg zum Hauptteil
-    fun sag(art: String, d: Any) = aufVorn { if (!isDestroyed) web.evaluateJavascript("pr01ectNativ(\"$art\",$d)", null) }
+    fun sag(art: String, d: Any) = aufVorn { if (!isDestroyed) web.evaluateJavascript("window.pr01ectNativ&&pr01ectNativ(\"$art\",$d)", null) }
     /** Die Oberflaeche steht: Was von aussen kam, jetzt hineingeben. */
     fun da() { if (bereit) return; bereit = true; for (d in wartet) sag("adresse", d); wartet.clear(); reportFullyDrawn() }
     private fun vonAussen(d: JSONObject) { if (bereit) sag("adresse", d) else wartet += d }
