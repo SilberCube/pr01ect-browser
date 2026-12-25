@@ -138,7 +138,8 @@ jobs:
         run: |
           v=$(node -p "JSON.parse(require('fs').readFileSync('browser/package.json')).version")
           if gh release view "v$v" >/dev/null 2>&1; then echo "v$v gibt es schon"; exit 0; fi
-          gh release create "v$v" $(find /tmp/installer -name "*.exe" -o -name "*.deb" -o -name "*.tar.gz") --target "$(git rev-parse HEAD)" --title "pr01ect $v" --latest --notes "Windows: Installer.exe. Linux: .deb (Ubuntu, Debian, Mint) oder .tar.gz. Die Tests liefen auf Windows, das Linux-Paket wurde auf Ubuntu installiert und gestartet. Nicht signiert, Windows warnt beim ersten Start."
+          gh release download --pattern "*.apk" --dir /tmp/installer || true   # die App hat ihren eigenen Takt, die letzte bleibt greifbar
+          gh release create "v$v" $(find /tmp/installer -name "*.exe" -o -name "*.deb" -o -name "*.tar.gz" -o -name "*.apk") --target "$(git rev-parse HEAD)" --title "pr01ect $v" --latest --notes "Windows: Installer.exe. Linux: .deb (Ubuntu, Debian, Mint) oder .tar.gz. Android: .apk (ab Android 8, 64 Bit). Die Tests liefen auf Windows, das Linux-Paket wurde auf Ubuntu installiert und gestartet. Nicht signiert, Windows warnt beim ersten Start."
   erneuerung:                                      # Die Vorversion muss die neue von selbst finden, laden und beim Beenden einspielen
     needs: ausgabe
     runs-on: windows-latest

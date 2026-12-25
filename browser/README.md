@@ -31,7 +31,7 @@ Ein Browser mit Seitenleiste, getrennten Bereichen und Gedächtnis. Webseiten ze
 | Schutz | Schild in der Adresszeile: Werbung, Tracker, Cookie-Banner, Drittanbieter-Cookies, HTTPS |
 | Leseansicht | F9, mit Vorlesen |
 | Passwörter | Eigener verschlüsselter Speicher mit Hauptpasswort, Einmalcodes, Adressen, Karten (ohne Prüfziffer), Passkeys und Prüfung auf Datenlecks |
-| Geräte | Abgleich über einen gemeinsamen Ordner (OneDrive, Syncthing ...), verschlüsselt, ohne Server. Tabs an andere Rechner senden |
+| Geräte | Abgleich über einen gemeinsamen Ordner (OneDrive, Syncthing ...), verschlüsselt, ohne Server. Tabs an andere Geräte senden. Das Handy koppelt sich per QR-Code und gleicht im eigenen WLAN ab |
 | Übersetzen | Ganze Seiten, auf dem eigenen Rechner (Modelle von Mozilla) |
 | PDF und Bilder | PDF markieren, ausfüllen, unterschreiben. Bildschirmfoto zuschneiden und beschriften |
 | Erweiterungen | Aus dem Chrome Web Store oder als Datei. Nicht jede läuft vollständig |
@@ -89,6 +89,7 @@ Aufbau: `src/kern` (Regeln und Daten, ohne Electron), `src/haupt` (Fenster, Tabs
 - Updates lädt pr01ect unter Windows von selbst und spielt sie beim Beenden ein, auch die Sicherheitsupdates von Chromium. Sie kommen erst, wenn Electron sie übernommen hat, also etwas später als bei Chrome. Unter Linux zeigt es nur an, dass es eine neue Version gibt.
 - Unter Linux braucht der Passwortspeicher einen Schlüsselbund (GNOME, KDE) oder ein Hauptpasswort.
 - Der Installer ist nicht signiert, Windows warnt deshalb beim ersten Start.
+- Der Zugang für das Handy läuft nur, wenn eines verbunden ist. Er nimmt nur unterschriebene Anfragen an, die Dateien selbst sind verschlüsselt.
 
 ## Lizenzen
 pr01ect: MPL-2.0. Electron: MIT. @ghostery/adblocker: MPL-2.0. Readability, PDF.js: Apache-2.0. Bergamot-Übersetzer und Modelle: MPL-2.0. wllama und llama.cpp: MIT. Preact, htm: MIT/Apache-2.0. Instrument Sans: OFL.

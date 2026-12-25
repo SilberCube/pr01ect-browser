@@ -10,3 +10,10 @@ Dieselbe Logik wie am Rechner, dieselbe Oberfläche, neu angeordnet für den Dau
 - `pruefung/`: `helfer.mjs` und `attrappe.mjs` starten die Oberfläche ohne Handy, `geraet.mjs` bedient die echte App über adb, `koppeln.mjs` verbindet sie mit einem echten pr01ect am Rechner
 
 Bauen: `node bau.mjs app/src/main/assets`, dann `gradle assembleArm64Release`. Für die lokale KI muss `llama/` daneben liegen, die Fassung steht in `.github/workflows/android.yml`. `ausgabe.sh` signiert und legt die App ins Release.
+
+## Grenzen
+
+- Passkeys nutzen die Verwaltung von Android, nicht den Speicher am Rechner.
+- Die lokale KI braucht rund 1,3 GB Platz und mindestens 6 GB Arbeitsspeicher.
+- Entwicklerwerkzeuge, mehrere Fenster und Tastenkürzel gibt es nur am Rechner.
+- Die App kommt nicht aus dem Play Store. Android fragt deshalb beim ersten Mal, ob du die Installation erlaubst.
