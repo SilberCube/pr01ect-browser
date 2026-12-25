@@ -1,0 +1,18 @@
+name: pr01ect Android Schau
+# Zeigt die Schnittstelle der aktuellen GeckoView, damit die App dagegen geschrieben werden kann
+on:
+  push: { paths: ['.github/workflows/android-schau.yml'] }
+permissions: { contents: read }
+jobs:
+  schau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          B=https://maven.mozilla.org/maven2/org/mozilla/geckoview
+          for a in geckoview geckoview-omni geckoview-arm64-v8a geckoview-omni-arm64-v8a; do echo "== $a"; curl -s $B/$a/maven-metadata.xml | grep -o '<version>[^<]*' | tail -3; done
+          V=$(curl -s $B/geckoview-omni-arm64-v8a/maven-metadata.xml | grep -o '<release>[^<]*' | sed 's/<release>//'); echo "VERSION $V"
+          curl -s -o g.aar $B/geckoview-omni-arm64-v8a/$V/geckoview-omni-arm64-v8a-$V.aar || true; ls -la g.aar; curl -s $B/geckoview-omni-arm64-v8a/$V/geckoview-omni-arm64-v8a-$V.pom | head -60
+          unzip -q g.aar classes.jar AndroidManifest.xml; cat AndroidManifest.xml | head -30; mkdir c; cd c; unzip -q ../classes.jar; ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools
+          P=org/mozilla/geckoview; ls $P | grep -v '\$' | tr '\n' ' '
+          for k in GeckoSession 'GeckoSession$NavigationDelegate' 'GeckoSession$NavigationDelegate$LoadRequest' 'GeckoSession$ContentDelegate' 'GeckoSession$ContentDelegate$ContextElement' 'GeckoSession$ProgressDelegate' 'GeckoSession$PermissionDelegate' 'GeckoSession$PermissionDelegate$ContentPermission' 'GeckoSession$PermissionDelegate$MediaCallback' 'GeckoSession$PromptDelegate' 'GeckoSession$HistoryDelegate' 'GeckoSession$ScrollDelegate' 'GeckoSession$SelectionActionDelegate' 'GeckoSession$MediaDelegate' 'GeckoSession$PrintDelegate' 'GeckoSession$FinderResult' 'GeckoSession$Loader' GeckoView GeckoResult GeckoRuntime 'GeckoRuntimeSettings$Builder' 'GeckoSessionSettings$Builder' GeckoSessionSettings 'ContentBlocking$Settings$Builder' 'ContentBlocking$Delegate' ContentBlocking 'WebExtension' 'WebExtension$MessageDelegate' 'WebExtension$Port' 'WebExtension$PortDelegate' 'WebExtension$MetaData' 'WebExtension$SessionController' 'WebExtension$TabDelegate' 'WebExtension$SessionTabDelegate' 'WebExtension$ActionDelegate' 'WebExtension$Action' WebExtensionController 'WebExtensionController$PromptDelegate' 'WebExtensionController$AddonManagerDelegate' StorageController Autocomplete 'Autocomplete$StorageDelegate' 'Autocomplete$LoginEntry$Builder' 'Autocomplete$LoginEntry' TranslationsController 'TranslationsController$RuntimeTranslation' 'TranslationsController$SessionTranslation' 'TranslationsController$SessionTranslation$Delegate' 'MediaSession$Delegate' MediaSession WebResponse WebRequest WebRequestError GeckoDisplay PanZoomController SessionFinder SessionPdfFileSaver SessionAccessibility 'WebNotificationDelegate' WebNotification 'GeckoRuntime$ServiceWorkerDelegate' 'GeckoSession$PromptDelegate$ChoicePrompt' 'GeckoSession$PromptDelegate$ChoicePrompt$Choice' 'GeckoSession$PromptDelegate$FilePrompt' 'GeckoSession$PromptDelegate$AuthPrompt' 'GeckoSession$PromptDelegate$AuthPrompt$AuthOptions' 'GeckoSession$PromptDelegate$DateTimePrompt' 'GeckoSession$PromptDelegate$ColorPrompt' 'GeckoSession$PromptDelegate$TextPrompt' 'GeckoSession$PromptDelegate$BeforeUnloadPrompt' 'GeckoSession$PromptDelegate$AutocompleteRequest' ProfilerController ScreenLength; do [ -f "$P/$k.class" ] && { echo "@@ $k"; javap -protected -cp . "$P/$k.class" | grep -v "^Compiled\|CREATOR\|static {}" | sed 's/org\.mozilla\.geckoview\.//g; s/java\.lang\.//g; s/java\.util\.//g; s/public //; s/abstract //; s/^  //'; }; done
