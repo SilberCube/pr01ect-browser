@@ -14,4 +14,4 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: browser/package-lock.json }
       - run: npm ci && npm i --no-save playwright@1.63.0
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
-      - run: npx electron --version && sudo chown root:root node_modules/electron/dist/chrome-sandbox && sudo chmod 4755 node_modules/electron/dist/chrome-sandbox && xvfb-run -a node --no-warnings werkzeuge/erwsuche.js
+      - run: npx electron --no-sandbox --version && sudo chown root:root node_modules/electron/dist/chrome-sandbox && sudo chmod 4755 node_modules/electron/dist/chrome-sandbox && xvfb-run -a node --no-warnings werkzeuge/erwsuche.js
