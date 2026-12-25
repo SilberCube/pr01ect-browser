@@ -1,4 +1,4 @@
 html,body{background:transparent!important}
-.dunst{position:fixed;inset:0;background:#0f081873;animation:da .16s ease-out;transition:opacity .14s}@keyframes da{from{opacity:0}}.dunst.weg{opacity:0}
+.dunst{position:fixed;inset:0;background:#0f081873;transition:opacity var(--normal) var(--weich)}.dunst.weg{opacity:0}.schein,.knoepfe{transition:translate var(--ruhig) var(--mit)}.weg .schein,.weg .knoepfe{translate:0 100vh;transition:translate var(--normal) var(--mitweg)}@starting-style{.dunst{opacity:0}.schein,.knoepfe{translate:0 100vh}}
 .schein{position:absolute;border-radius:12px;box-shadow:0 18px 60px #0008;background:var(--flaeche);display:grid;place-items:center;text-align:center;padding:30px}.schein p{color:var(--t2);max-width:380px;line-height:1.5}
 .knoepfe{position:absolute;display:grid;gap:8px}.knoepfe button{width:40px;height:40px;border-radius:12px;background:var(--flaeche);color:var(--t);box-shadow:0 3px 12px #0004}.knoepfe button:hover{background:var(--f);color:var(--auf)}

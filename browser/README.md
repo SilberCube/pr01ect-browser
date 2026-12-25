@@ -31,6 +31,23 @@ Ein Browser mit Seitenleiste, getrennten Bereichen und Gedächtnis. Webseiten ze
 
 Alle Tasten stehen in den Einstellungen.
 
+## Bewegung
+Alles, was erscheint, verschwindet oder rückt, folgt drei Tempi (0,12 s, 0,2 s, 0,32 s) und einer Kurve, festgelegt in `src/ui/basis.css` und `src/haupt/gleiten.js`. `werkzeuge/spruenge.js` beobachtet dabei jedes Bild und meldet harte Sprünge, `werkzeuge/bewegung.js` misst die Bildabstände. Wer im System „Bewegung reduzieren“ einstellt, bekommt keine Animationen.
+
+## Gemessen
+Windows-Prüfrechner von GitHub (4 Kerne, kein eigener Grafikchip), 25.12.2026. Ein normaler Laptop kann davon abweichen.
+
+| Was | Wert |
+|---|---|
+| Fenster sichtbar nach dem Start | rund 0,5 s, beim allerersten Start 0,9 bis 1,2 s |
+| Speicher ohne offene Seite | 149 MB |
+| Speicher mit 200 schlafenden Tabs und 20.000 Verlaufseinträgen | 166 MB |
+| Speicher mit 5 und mit 20 wachen Seiten | 338 MB, 794 MB |
+| Prozessor im Leerlauf | unter 0,2 % |
+| Beenden | in jedem geprüften Fall unter 1,5 s |
+
+Barrierefreiheit: Die eigenen Oberflächen prüft axe-core, hell und dunkel, ohne ernsten Befund. Mit einem echten Bildschirmleser hat es noch niemand ausprobiert.
+
 ## Entwickeln
 ```
 npm install

@@ -1,7 +1,7 @@
 // Ein Fenster: unten die Oberflaeche (Leiste + Werkzeugzeile), darueber die Webseiten, ganz oben das Overlay.
 import { BrowserWindow, WebContentsView, Menu, clipboard, screen, nativeTheme } from 'electron'; import path from 'node:path';
-import { hostVon, SUCHMASCHINEN } from '../kern/adresse.js'; import { intern } from './ansichten.js';
-export const KOPF = 44, RAND = 8, MINI_KOPF = 40, SCHATTEN = 26, GLEITEN = { duration: 190, easing: 'ease-out' };
+import { hostVon, SUCHMASCHINEN } from '../kern/adresse.js'; import { intern } from './ansichten.js'; import { gleite, stelle, halt, NORMAL } from './gleiten.js';
+export const KOPF = 44, RAND = 8, MINI_KOPF = 40, SCHATTEN = 26, WEGZEIT = 180;
 const PRE = path.join(import.meta.dirname, '../preload/intern.cjs');
 const OVERLAY = { leiste: null, suche: f => ({ width: 436, height: 76, x: f.inhalt.x + f.inhalt.width - 440, y: f.inhalt.y }), schild: f => ({ width: 364, height: Math.min(f.modus.h ?? 330, f.inhalt.height), x: f.kompakt ? f.inhalt.x : f.inhalt.x + f.inhalt.width - 368, y: f.inhalt.y }), welt: f => ({ width: 348, height: Math.min(f.modus.h ?? 520, f.inhalt.height), x: f.inhalt.x, y: Math.max(f.inhalt.y, f.inhalt.y + f.inhalt.height - (f.modus.h ?? 520)) }), merken: f => ({ width: 364, height: Math.min(f.modus.h ?? 250, f.inhalt.height), x: f.inhalt.x + f.inhalt.width - 368, y: f.inhalt.y }), boost: f => ({ width: 336, height: Math.min(f.modus.h ?? 560, f.inhalt.height), x: f.inhalt.x + f.inhalt.width - 340, y: f.inhalt.y }), dialog: null, hinweis: f => { const [W] = f.win.getContentSize(), w = Math.min(520, W); return { width: w, height: 84, x: Math.round((W - w) / 2), y: 12 }; } };
 
@@ -14,8 +14,8 @@ export class Fenster {
     this.ui = this.win.webContents; this.overlay = new WebContentsView({ webPreferences: { preload: PRE, session: L.internSitzung, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } }); this.overlay.setBackgroundColor('#00000000');
     for (const wc of [this.ui, this.overlay.webContents]) this.eigen(wc);
     this.bereit = Promise.all([this.ui.loadURL(mini ? 'pr01ect://mini/' : 'pr01ect://leiste/'), this.overlay.webContents.loadURL('pr01ect://ueber/')]).catch(() => {});
-    this.ui.on('did-finish-load', () => { if (this.win.isVisible()) return this.sende(); if (max) this.win.maximize(); this.win.show(); this.sende(); });
-    for (const e of ['focus', 'blur']) this.win.on(e, () => this.sende()); for (const e of ['resize', 'maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen', 'restore']) this.win.on(e, () => { this.layout(); this.sende(); L.fensterMerken(); });
+    this.ui.on('did-finish-load', () => { if (this.win.isVisible()) return this.sende(); if (max) this.win.maximize(); this.win.show(); this.sende(); setTimeout(() => this.randBereit(), 1500).unref?.(); });
+    for (const e of ['focus', 'blur']) this.win.on(e, () => this.sende()); this.win.on('blur', () => { if (this.modus?.art === 'menue') this.schliesseOverlay(false); }); for (const e of ['resize', 'maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen', 'restore']) this.win.on(e, () => { this.layout(); this.sende(); L.fensterMerken(); });
     this.win.on('move', () => L.fensterMerken()); this.win.on('focus', () => { L.letztes = this; }); this.win.on('query-session-end', () => { this.geprueft = true; }); this.win.on('close', e => { if (!this.geprueft && L.schliessFrage(this)) return e.preventDefault(); this.zuletztAktiv = this.aktiv; this.zuletztGrenzen = this.win.getNormalBounds(); this.zuGeht = true; L.fensterMerken(true); }); this.win.on('closed', () => L.fensterZu(this));
     if (process.platform === 'win32') this.win.on('app-command', (_, c) => { if (c === 'browser-backward') L.a.zurueck(this); if (c === 'browser-forward') L.a.vor(this); });
   }
@@ -38,8 +38,9 @@ export class Fenster {
     if (this.fuell) this.L.fuellZu(this);
     if (this.win.isDestroyed()) return; const [W, H] = this.win.getContentSize(), k = this.kopf, w = this.breite, l = w || RAND;
     this.inhalt = { x: l, y: k, width: Math.max(100, W - l - RAND), height: Math.max(100, H - k - RAND) };
-    if (this.voll) { const v = this.voll === this.peek?.id ? this.L.ansichten.lauf(this.voll)?.view : this.sicht.find(s => s.id === this.voll)?.view; if (v) { v.setBorderRadius(0); v.setBounds({ x: 0, y: 0, width: W, height: H }); this.win.contentView.addChildView(v); if (this.modus) this.win.contentView.addChildView(this.overlay); } }
-    else { this.rechtecke = this.teile(this.inhalt); this.sicht.forEach((s, i) => { const r = this.rechtecke[i]; if (!r) return; s.view.setBorderRadius(12); s.view.setBounds(r, gleiten ? { animate: GLEITEN } : undefined); }); this.L.peekLage?.(this, gleiten); }
+    if (this.voll) { const v = this.voll === this.peek?.id ? this.L.ansichten.lauf(this.voll)?.view : this.sicht.find(s => s.id === this.voll)?.view; if (v) { v.setBorderRadius(0); halt(v); v.setBounds({ x: 0, y: 0, width: W, height: H }); this.win.contentView.addChildView(v); if (this.modus) this.win.contentView.addChildView(this.overlay); } }
+    else { this.rechtecke = this.teile(this.inhalt); const nr = this.split()?.id ?? null, neu = this.geteilt !== undefined && this.geteilt !== this.sicht.length + ':' + nr && (this.warSicht ?? []).some(id => this.sicht.some(s => s.id === id)); this.geteilt = this.sicht.length + ':' + nr;
+      this.sicht.forEach((s, i) => { const r = this.rechtecke[i]; if (!r) return; s.view.setBorderRadius(12); /* geteilte Ansicht: die neue Seite kommt von rechts, die alte rueckt */ if (s.view === LEER) return; const dazu = neu && !this.warSicht.includes(s.id); gleiten || neu ? gleite(s.view, r, { von: dazu ? { ...r, x: W + 10 } : undefined }) : stelle(s.view, r); }); if (gleiten || neu) this.deckeRand(W, H); this.warSicht = this.sicht.map(s => s.id); this.L.peekLage?.(this, gleiten); }
     if (this.spaehView) this.spaehView.setBounds({ x: 0, y: 0, width: this.leiste + SCHATTEN, height: H });
     if (this.modus) { const f = OVERLAY[this.modus.art]; this.overlay.setBounds(f ? f(this) : { x: 0, y: 0, width: W, height: H }); }
   }
@@ -64,12 +65,17 @@ export class Fenster {
     if (weg && !this.belegt && this.win.isFocused() && !this.overlay.webContents.isFocused()) this.fokus();
     const l = ansichten.lauf(this.aktiv); if (l?.wartet && this.zeigtTab(l.id)) { const w = l.wartet; l.wartet = null; setImmediate(w); }
   }
+  // Waehrend Seiten gleiten, liegt der Fensterrand als eigener Streifen darueber
+  randBereit() { if (this.art !== 'mini' && !this.win.isDestroyed() && !this.randView) { const v = this.randView = new WebContentsView({ webPreferences: { preload: PRE, session: this.L.internSitzung, sandbox: true, contextIsolation: true, nodeIntegration: false, focusOnNavigation: false } }); v.setBackgroundColor('#00000000'); this.eigen(v.webContents); v.webContents.loadURL('pr01ect://rand/').then(() => this.sende(), () => {}); } }
+  deckeRand(W, H) {
+    if (this.art === 'mini' || this.voll || nativeTheme.prefersReducedMotion) return; this.randBereit(); this.randView.setBounds({ x: W - 20, y: 0, width: 20, height: H }); this.randDa = true; this.stapel(); clearTimeout(this.randUhr); this.randUhr = setTimeout(() => { this.randDa = false; if (!this.win.isDestroyed()) this.win.contentView.removeChildView(this.randView); }, NORMAL + 40);
+  }
   // Reihenfolge von unten nach oben: Seite, Peek, schwebende Leiste, Overlay
-  stapel() { const k = this.win.contentView; this.L.peekStapel?.(this); if (this.spaehDa) k.addChildView(this.spaehView); if (this.modus) k.addChildView(this.overlay); }
+  stapel() { const k = this.win.contentView; if (this.randDa) k.addChildView(this.randView); this.L.peekStapel?.(this); if (this.spaehDa) k.addChildView(this.spaehView); if (this.modus || this.ovGeht) k.addChildView(this.overlay); }
   // Versteckte Seitenleiste gleitet ueber die Seite, ohne sie zu verschieben
   spaehe(an, halten = 0) {
     if (this.win.isDestroyed() || this.art === 'mini' || an && (!this.zu || this.voll)) return; clearTimeout(this.spaehUhr); if (an && halten) this.spaehUhr = setTimeout(() => this.spaehe(false), halten);
-    if (this.spaeh === an) return; this.spaeh = an; if (!an) { this.sende(); setTimeout(() => { if (!this.spaeh && this.spaehDa && !this.win.isDestroyed()) { this.win.contentView.removeChildView(this.spaehView); this.spaehDa = false; if (this.win.isFocused() && !this.belegt) this.fokus(); } }, 230); return; }
+    if (this.spaeh === an) return; if (!an && this.modus?.art === 'menue') { this.spaehUhr = setTimeout(() => { if (!this.win.isDestroyed() && screen.getCursorScreenPoint().x - this.win.getContentBounds().x > this.leiste) this.spaehe(false); else if (this.modus) this.spaehe(false); }, 500); return; } this.spaeh = an; if (!an) { this.sende(); setTimeout(() => { if (!this.spaeh && this.spaehDa && !this.win.isDestroyed()) { this.win.contentView.removeChildView(this.spaehView); this.spaehDa = false; if (this.win.isFocused() && !this.belegt) this.fokus(); } }, 230); return; }
     if (!this.spaehView) { this.spaehView = new WebContentsView({ webPreferences: { preload: PRE, session: this.L.internSitzung, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, focusOnNavigation: false } }); this.spaehView.setBackgroundColor('#00000000'); this.eigen(this.spaehView.webContents); this.spaehBereit = this.spaehView.webContents.loadURL('pr01ect://leiste/?schwebt').catch(() => {}); this.spaehBereit.then(() => this.sende()); }
     this.spaehDa = true; this.layout(); this.stapel(); this.sende();
   }
@@ -89,13 +95,13 @@ export class Fenster {
   vollbild(id) { this.voll = id; if (!id && this.win.isFullScreen() && !this.f11) this.win.setFullScreen(false); this.zeige(); if (id && !this.belegt) { const h = hostVon(this.L.ansichten.lauf(id)?.url ?? '') || 'Die Seite'; this.oeffne('hinweis', { ruhig: true, text: h }); const m = this.modus; setTimeout(() => { if (this.modus === m && !this.win.isDestroyed()) this.schliesseOverlay(false); }, 3500); } else if (!id && this.modus?.ruhig) this.schliesseOverlay(false); }
 
   // --- Overlay
-  oeffne(art, daten = {}) { const alt = this.modus; this.modus = null; alt?.beiSchluss?.(); this.modus = { art, ...daten }; this.win.contentView.addChildView(this.overlay); this.overlay.setVisible(true); this.layout(); { const { kandidat, ...m } = this.modus; this.overlay.webContents.send('modus', m); } if (!daten.ruhig) this.overlay.webContents.focus(); this.sende(); }
-  schliesseOverlay(fokus = true) { if (!this.modus) return; const m = this.modus; this.modus = null; this.win.contentView.removeChildView(this.overlay); this.overlay.webContents.send('modus', null); if (m.art === 'suche') this.L.ansichten.wc(this.vorn)?.stopFindInPage('keepSelection'); m.beiSchluss?.(); if (fokus) this.fokus(); this.sende(); }
+  oeffne(art, daten = {}) { clearTimeout(this.ovGeht); this.ovGeht = null; const alt = this.modus; this.modus = null; alt?.beiSchluss?.(); this.modus = { art, ...daten }; this.win.contentView.addChildView(this.overlay); this.overlay.setVisible(true); this.layout(); { const { kandidat, ...m } = this.modus; this.overlay.webContents.send('modus', m); } if (!daten.ruhig) this.overlay.webContents.focus(); this.sende(); }
+  schliesseOverlay(fokus = true) { if (!this.modus) return; const m = this.modus; this.modus = null; /* blendet noch aus */ clearTimeout(this.ovGeht); this.ovGeht = setTimeout(() => { this.ovGeht = null; if (!this.modus && !this.win.isDestroyed()) this.win.contentView.removeChildView(this.overlay); }, WEGZEIT); this.overlay.webContents.send('modus', null); if (m.art === 'suche') this.L.ansichten.wc(this.vorn)?.stopFindInPage('keepSelection'); m.beiSchluss?.(); if (fokus) this.fokus(); this.sende(); }
   gefunden(r) { if (r.finalUpdate) this.overlay.webContents.send('ereignis', { art: 'gefunden', nr: r.activeMatchOrdinal, von: r.matches }); }
   meldung(text, aktion) { if (this.kompakt && this.zu && !this.voll) this.spaehe(true, 4200); this.sag({ art: 'meldung', text, aktion }); }
 
   // --- Was die Oberflaeche sieht
-  sende() { if (this.win.isDestroyed() || this.wartet) return; this.wartet = true; setTimeout(() => { this.wartet = false; if (this.win.isDestroyed()) return; const b = this.bild(); this.ui.send('zustand', b); this.overlay.webContents.send('zustand', b); if (this.spaehView && !this.spaehView.webContents.isDestroyed()) this.spaehView.webContents.send('zustand', b); if (this.peekRahmen && !this.peekRahmen.webContents.isDestroyed()) this.peekRahmen.webContents.send('zustand', b); if (this.kompakt && this.zu && b.fragen.length && !this.spaeh) this.spaehe(true); }, 16); }
+  sende(sofort) { if (this.win.isDestroyed() || this.wartet) return; this.wartet = true; setTimeout(() => { this.wartet = false; if (this.win.isDestroyed()) return; const b = this.bild(); this.ui.send('zustand', b); this.overlay.webContents.send('zustand', b); if (this.spaehView && !this.spaehView.webContents.isDestroyed()) this.spaehView.webContents.send('zustand', b); for (const v of [this.peekRahmen, this.randView]) if (v && !v.webContents.isDestroyed()) v.webContents.send('zustand', b); if (this.kompakt && this.zu && b.fragen.length && !this.spaeh) this.spaehe(true); }, sofort ? 0 : 16); }
   bild() {
     const { L, ktx } = this, z = ktx.modell.z, lauf = {}, akt = this.aktiv, t = this.art === 'mini' ? L.ansichten.lauf(this.miniTab) : ktx.modell.tab(akt);
     const erw = !ktx.privat && L.erweiterungen.liste.some(e => e.an);
@@ -108,7 +114,14 @@ export class Fenster {
   }
 
   // --- Kontextmenues
-  menue(vorlage) { const T = this.L.T, u = l => l.filter(Boolean).map(x => ({ ...x, ...(x.label && { label: T(x.label) }), ...(Array.isArray(x.submenu) && { submenu: u(x.submenu) }) })); Menu.buildFromTemplate(u(vorlage)).popup({ window: this.win }); }
+  menue(vorlage, ort) { const T = this.L.T, u = l => l.filter(Boolean).map(x => ({ ...x, ...(x.label && { label: T(x.label) }), ...(Array.isArray(x.submenu) && { submenu: u(x.submenu) }) })); const l = u(vorlage); if (process.platform === 'darwin' || this.L.einst.systemMenue || this.modus?.art === 'dialog') return void Menu.buildFromTemplate(l).popup({ window: this.win });
+    // Eigenes Menue im Aussehen des Browsers. Rollen (Kopieren, Einfuegen ...) gelten der Seite, die vorher dran war.
+    if (this.modus) this.schliesseOverlay(false); const z = screen.getCursorScreenPoint(), g = this.win.getContentBounds(), p = ort ?? { x: z.x - g.x, y: z.y - g.y }; this.menueTun = []; const aus = l => l.map(x => x.type === 'separator' ? { strich: true } : { label: x.label, aus: x.enabled === false, an: x.type === 'checkbox' || x.type === 'radio' ? !!x.checked : undefined, ...(x.submenu ? { unter: aus(x.submenu) } : { nr: this.menueTun.push(x) - 1 }) });
+    this.oeffne('menue', { x: Math.round(p.x), y: Math.round(p.y), l: aus(l) }); }
+  // Antwort des Menues: Eintrag, Schliessen oder ein Rechtsklick daneben, der ein neues Menue oeffnet
+  menueZu(nr, rechts) {
+    if (this.modus?.art !== 'menue') return; const x = this.menueTun?.[nr]; this.schliesseOverlay(); if (x && x.enabled !== false) { const w = this.L.ansichten.wc(this.vorn); if (x.role) w?.[x.role]?.(); else x.click?.({ checked: !x.checked }, this.win); return; }
+    if (rechts) { const i = this.sicht.findIndex((s, i) => { const r = this.rechtecke[i]; return r && s.view !== LEER && rechts.x >= r.x && rechts.x < r.x + r.width && rechts.y >= r.y && rechts.y < r.y + r.height; }), r = this.rechtecke[i], w = i < 0 ? this.ui : this.sicht[i].view.webContents; setTimeout(() => { if (!this.win.isDestroyed()) for (const type of ['mouseDown', 'mouseUp']) w.sendInputEvent({ type, button: 'right', clickCount: 1, x: Math.round(rechts.x - (i < 0 ? 0 : r.x)), y: Math.round(rechts.y - (i < 0 ? 0 : r.y)) }); }, 60); } }
   seitenmenue(l, p) {
     const { L } = this, wc = l.view.webContents, a = L.a, T = { type: 'separator' }, text = p.selectionText.trim(), kurzT = text.length > 24 ? text.slice(0, 24) + '…' : text, web = /^https?:/.test(p.linkURL);
     this.menue([

@@ -39,4 +39,16 @@ Bewusst offen:
 - Die Ausnahme „Schutz auf dieser Seite aus“ erlaubt keine Drittanbieter-Cookies mehr; das geht nur für alle Seiten in den Einstellungen.
 - Bei Mausposition 1 bis 3 px vom Rand klappt die Seitenleiste nicht auf (dort sitzt der Fenstergriff).
 
-Nicht geprüft: Drucken auf Papier, Kamera und Mikrofon, Bildschirm teilen, Vorlesen, echte Anmeldungen (Google, Bank), Import aus echten Profilen, mehrere Monitore, Bildschirmleser, Langzeitbetrieb.
+Nicht geprüft: Drucken auf Papier, Kamera und Mikrofon, Bildschirm teilen, Vorlesen, echte Anmeldungen (Google, Bank), Import aus echten Chrome-Profilen, mehrere Monitore, echter Bildschirmleser.
+
+## Später gefunden, durch eigene Prüfungen auf Windows (0.9.x)
+
+| Fund | Behoben durch | Nachweis |
+|---|---|---|
+| Browser blieb nach dem Schließen unsichtbar als Prozess hängen, etwa nach der Microsoft-Anmeldeseite. Ursache: Chromium wartet beim Abbau endlos auf eine Hintergrundaufgabe | Alles wird gesichert, dann endet der Prozess hart | `werkzeuge/beenden.js`: 22 von 22 Fällen unter 1,5 s, Gegenprobe ohne Korrektur hängt |
+| Firefox-Passwörter mit Hauptpasswort ließen sich aus neuen Versionen nicht übernehmen | SHA-384 für das neue Format | `werkzeuge/umzug.js` mit echtem Firefox 162 (Windows) und 153 (Linux) |
+| Große Erweiterungen verhinderten das Laden der ersten Seiten | Seiten warten höchstens 6 s auf sie | `e2e-geraete` |
+| Manche Adressen gibt es nur mit `www.` | zweiter Versuch mit `www.` | `e2e-pruefung` |
+| Beschriftungen für Bildschirmleser fehlten oder verdeckten die Adresse | behoben | `e2e-zugang` (axe-core) |
+
+Ein Absturz des ganzen Browsers aus einem frühen Vergleichslauf trat danach in rund 86.000 geöffneten Tabs nicht wieder auf. Vermutlich kam er vom Prüfaufbau, bewiesen ist das nicht.

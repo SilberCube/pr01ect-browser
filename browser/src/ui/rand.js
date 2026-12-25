@@ -1,0 +1,3 @@
+// Rechter Rand des Fensters: deckt die Seite ab, waehrend sie breiter als ihr Platz ist und gleitet. Runde Ecken bleiben dabei stehen.
+import { faerbe } from './teile.js'; const g = document.getElementById('g');
+window.pr01ect.auf('zustand', z => { faerbe(z.fenster, z.bereiche); const i = z.fenster.inhalt, W = i.x + i.width + 8, H = i.y + i.height + 8, l = W - 20, r = 12, o = i.y, u = i.y + i.height, k = W - 8; g.style.cssText = `left:${-l}px;top:0;width:${W}px;height:${H}px;clip-path:path('M${k - r} ${o}A${r} ${r} 0 0 1 ${k} ${o + r}V${u - r}A${r} ${r} 0 0 1 ${k - r} ${u}V${H}H${W}V0H${k - r}Z')`; });

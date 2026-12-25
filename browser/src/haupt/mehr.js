@@ -1,5 +1,5 @@
 // Werkzeuge rund um Tabs, Lesezeichen, Verbindung und Fenster. Haengt sich an L.a (Aktionen), L.o (Oberflaeche) und L.s (eigene Seiten).
-import { app, clipboard, dialog, session, shell, powerMonitor, Notification, WebContentsView, screen } from 'electron'; import fs from 'node:fs'; import path from 'node:path'; import qrcode from 'qrcode-generator';
+import { gleite, stelle, halt } from './gleiten.js'; import { app, clipboard, dialog, session, shell, powerMonitor, Notification, WebContentsView, screen } from 'electron'; import fs from 'node:fs'; import path from 'node:path'; import qrcode from 'qrcode-generator';
 import { hostVon, alsUrl } from '../kern/adresse.js'; import { liesHtml, alsHtml } from '../kern/lesezeichen.js'; import { intern } from './ansichten.js'; import { TASTE_OK } from './tasten.js';
 
 export const DNS = { automatisch: ['Automatisch', 'automatic', []], aus: ['Aus (Netzbetreiber)', 'off', []], quad9: ['Quad9', 'secure', ['https://dns.quad9.net/dns-query']], cloudflare: ['Cloudflare', 'secure', ['https://cloudflare-dns.com/dns-query']], mullvad: ['Mullvad', 'secure', ['https://dns.mullvad.net/dns-query']], dnsforge: ['dnsforge.de', 'secure', ['https://dnsforge.de/dns-query']] };
@@ -42,10 +42,10 @@ export function erweitere(L) {
     },
     // Kleine Anzeige ueber der Seite: Linkziel und Tab-Vorschau. Nimmt nie den Fokus.
     schwebe(f, d) {
-      if (f.win.isDestroyed()) return; clearTimeout(f.schwebeUhr); if (!d) { f.schwebeUhr = setTimeout(() => { if (f.schwebt && !f.win.isDestroyed()) { f.win.contentView.removeChildView(f.schwebt); f.schwebt = null; } }, 60); return; }
+      if (f.win.isDestroyed()) return; clearTimeout(f.schwebeUhr); if (!d) { f.schwebeUhr = setTimeout(() => { if (!f.schwebt || f.win.isDestroyed()) return; f.schwebt.webContents.send('ereignis', { art: 'weg' }); f.schwebeUhr = setTimeout(() => { if (f.schwebt && !f.win.isDestroyed()) { f.win.contentView.removeChildView(f.schwebt); f.schwebt = null; } }, 150); }, 60); return; }
       if (!f.schwebeView) { const v = f.schwebeView = new WebContentsView({ webPreferences: { preload: f.PRE, session: this.internSitzung, sandbox: true, contextIsolation: true, nodeIntegration: false, focusOnNavigation: false } }); v.setBackgroundColor('#00000000'); f.schwebeBereit = v.webContents.loadURL('pr01ect://schwebe/').catch(() => {}); }
       const v = f.schwebeView, [W, H] = f.win.getContentSize(), r = f.voll ? { x: 0, y: 0, width: W, height: H } : f.inhalt; f.schwebeBereit.then(() => { if (!f.win.isDestroyed()) v.webContents.send('ereignis', { ...d, dunkel: f.dunkel() }); });
-      if (d.art === 'ziel') { const w = Math.round(Math.min(r.width * .6, 30 + d.text.length * 7.4)), z = screen.getCursorScreenPoint(), g = f.win.getContentBounds(), unten = z.y - g.y > r.y + r.height - 46 && z.x - g.x < r.x + w + 20; v.setBounds({ x: unten ? r.x + r.width - w : r.x, y: r.y + r.height - 30, width: w, height: 30 }); } else v.setBounds({ x: r.x + 4, y: Math.max(8, Math.min(H - 220, d.y - 20)), width: 296, height: d.bild ? 216 : 74 });
+      if (d.art === 'ziel') { const w = Math.round(Math.min(r.width * .6, 30 + d.text.length * 7.4)), z = screen.getCursorScreenPoint(), g = f.win.getContentBounds(), unten = z.y - g.y > r.y + r.height - 46 && z.x - g.x < r.x + w + 20; halt(v); v.setBounds({ x: unten ? r.x + r.width - w : r.x, y: r.y + r.height - 30, width: w, height: 30 }); } else { const n = { x: r.x + 4, y: Math.max(8, Math.min(H - 220, d.y - 20)), width: 296, height: d.bild ? 216 : 74 }; f.schwebt === v && f.schwebeArt === d.art ? gleite(v, n) : stelle(v, n); } f.schwebeArt = d.art;
       if (f.schwebt !== v) { f.win.contentView.addChildView(v); f.schwebt = v; if (f.spaehDa && d.art === 'ziel') f.win.contentView.addChildView(f.spaehView); if (f.modus) f.win.contentView.addChildView(f.overlay); }
     },
     // Vorschaubild, solange der Tab zu sehen ist. Verborgene Seiten zeichnet Chromium nicht.

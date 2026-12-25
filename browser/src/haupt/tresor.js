@@ -17,7 +17,7 @@ export function tresorEin(L) {
       for (let text = 'Es öffnet deinen Passwortspeicher.'; ;) { const r = await L.dialog(f, { titel: 'Hauptpasswort', text, felder: [['pw', 'Hauptpasswort', 'password']], ja: 'Öffnen' }); if (!r) return false; if (await T.entsperre(r.pw)) { L.sende(); return true; } text = 'Das war nicht richtig. Versuch es noch einmal.'; }
     },
     // --- Vorschlag direkt am Eingabefeld
-    fuellZu(f) { if (!f?.fuell) return; f.fuell = null; if (!f.win.isDestroyed() && f.fuellDa) { f.win.contentView.removeChildView(f.fuellView); f.fuellDa = false; } },
+    fuellZu(f) { if (!f?.fuell) return; f.fuell = null; if (!f.win.isDestroyed() && f.fuellDa) { f.fuellDa = false; f.fuellView.webContents.send('ereignis', null); setTimeout(() => { if (!f.fuellDa && !f.win.isDestroyed()) f.win.contentView.removeChildView(f.fuellView); }, 150); } },
     fuellZeige(f, l, rahmen, feld) {
       const url = rahmen.url, eintraege = [], login = ['passwort', 'neu', 'name', 'email'].includes(feld.art), sicher = /^https:/.test(url) || /^http:\/\/([\w.-]+\.)?localhost[:/]/.test(url); if (!sicher && !login) return this.fuellZu(f);
       if (!T.offen && T.art === 'passwort' && (login || feld.art === 'code' || adressArt(feld.art) || karteArt(feld.art))) { if (T.hinweis === url) return; eintraege.push({ was: 'entsperren', titel: 'Passwortspeicher öffnen', unter: 'Hauptpasswort eingeben' }); }

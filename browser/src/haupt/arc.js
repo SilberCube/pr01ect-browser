@@ -1,5 +1,5 @@
 // Peek (Link als schwebende Karte ueber der Seite) und Videos, die beim Tabwechsel als kleines Fenster weiterlaufen.
-import { WebContentsView, ipcMain } from 'electron'; import { randomUUID } from 'node:crypto'; import { hauptdomain } from '../kern/schutz.js'; import { hostVon } from '../kern/adresse.js'; import { BILD_AUTO, BILD_ZURUECK } from './skripte.js';
+import { WebContentsView, ipcMain } from 'electron'; import { randomUUID } from 'node:crypto'; import { hauptdomain } from '../kern/schutz.js'; import { hostVon } from '../kern/adresse.js'; import { gleite, stelle, GEHT, RUHIG } from './gleiten.js'; import { BILD_AUTO, BILD_ZURUECK } from './skripte.js';
 export const ARC_STANDARD = { peek: true, pipAuto: true };
 // Anmelden und Bezahlen braucht den Tab selbst, sonst kommt die Seite nicht zurueck
 export const bleibtImTab = u => /(^|[./_?&=-])(log-?in|sign-?in|sign-?up|anmeld\w*|auth\w*|oauth2?|sso|idp|shibboleth|saml2?|accounts?|checkout|pay|payment|kasse)([./_?&=-]|$)/i.test(u.replace(/^https?:\/\//, ''));
@@ -16,13 +16,14 @@ export function arcEin(L) {
       f.peek.rahmen = f.peekRahmen; this.ansichten.los(n, wc => wc.loadURL(url, { httpReferrer: l.url }).catch(() => {})); f.stapel(); f.fokus(); f.sende(); return id;
     },
     peekZu(f, sofort) {
-      const p = f.peek; if (!p) return; f.peek = null; f.peekDa = false; if (f.voll === p.id) f.voll = null; if (f.win.isDestroyed()) { this.ansichten.zerstoere(p.id); if (sofort) f.peekRahmen?.webContents?.close(); return; }
-      this.ansichten.zerstoere(p.id); f.sende(); const weg = () => { if (!f.peek && !f.win.isDestroyed()) f.win.contentView.removeChildView(f.peekRahmen); }; sofort ? weg() : setTimeout(weg, 150); if (!f.zuGeht) f.fokus();
+      const p = f.peek; if (!p) return; f.peek = null; f.peekDa = false; if (f.voll === p.id) { f.voll = null; sofort = true; } if (f.win.isDestroyed()) { this.ansichten.zerstoere(p.id); if (sofort) f.peekRahmen?.webContents?.close(); return; }
+      const v = this.ansichten.lauf(p.id)?.view, k = this.peekKarte(f); if (sofort || !v) this.ansichten.zerstoere(p.id); else { v.webContents.setAudioMuted(true); gleite(v, { ...k, y: f.win.getContentSize()[1] + 20 }, { kurve: GEHT }); }
+      f.sende(); const weg = () => { this.ansichten.zerstoere(p.id); if (!f.peek && !f.win.isDestroyed()) f.win.contentView.removeChildView(f.peekRahmen); }; sofort ? weg() : setTimeout(weg, 220); if (!f.zuGeht) f.fokus();
     },
     peekKarte(f) { const r = f.inhalt, w = Math.round(Math.min(r.width - 132, Math.max(r.width * .8, 420))), x = r.x + Math.round((r.width - w) / 2); return { x, y: r.y + 20, width: Math.max(200, w), height: Math.max(120, r.height - 40) }; },
     peekLage(f, gleiten) {
-      const v = f.peek && this.ansichten.lauf(f.peek.id)?.view; if (!v || !f.peekDa) return; const k = this.peekKarte(f); f.peekRahmen.setBounds(f.inhalt, gleiten ? { animate: { duration: 190, easing: 'ease-out' } } : undefined); v.setBorderRadius(12);
-      if (f.peek.neu) { f.peek.neu = false; v.setBounds({ ...k, y: k.y + 34 }); v.setBounds(k, { animate: { duration: 200, easing: 'ease-out' } }); } else v.setBounds(k, gleiten ? { animate: { duration: 190, easing: 'ease-out' } } : undefined);
+      const v = f.peek && this.ansichten.lauf(f.peek.id)?.view; if (!v || !f.peekDa) return; const k = this.peekKarte(f); gleiten ? gleite(f.peekRahmen, f.inhalt) : stelle(f.peekRahmen, f.inhalt); v.setBorderRadius(12);
+      if (f.peek.neu) { f.peek.neu = false; gleite(v, k, { von: { ...k, y: f.win.getContentSize()[1] + 20 }, ms: RUHIG, warte: 45 }); } else gleiten ? gleite(v, k) : stelle(v, k);
     },
     peekStapel(f) {
       const p = f.peek; if (!p) return; const l = this.ansichten.lauf(p.id); if (!l || !f.ktx.modell.tab(p.von)) return this.peekZu(f, true); const k = f.win.contentView, da = f.zeigtTab(p.von) && !f.voll;
@@ -31,7 +32,7 @@ export function arcEin(L) {
     // Aus der Karte wird ein Tab, ohne neu zu laden
     peekTab(f, teilen) {
       const p = f.peek, l = p && this.ansichten.lauf(p.id); if (!l) return; if (l.view) f.win.contentView.removeChildView(l.view); f.peek = null; f.peekDa = false; f.win.contentView.removeChildView(f.peekRahmen); const m = f.ktx.modell, url = l.fehler?.url ?? l.url;
-      const t = m.tabNeu({ bereich: f.b.id, url, titel: l.titel ?? '' }); t.icon = l.icon ?? null; this.ansichten.m.delete(l.id); l.id = t.id; this.ansichten.m.set(t.id, l); if (teilen) m.teile(p.von, t.id); f.aktiviere(t.id); return t.id;
+      const t = m.tabNeu({ bereich: f.b.id, url, titel: l.titel ?? '' }); t.icon = l.icon ?? null; this.ansichten.m.delete(l.id); l.id = t.id; this.ansichten.m.set(t.id, l); if (teilen) m.teile(p.von, t.id); const v = l.view, von = v?.getBounds(); f.aktiviere(t.id); if (v && !teilen) { const nach = v.getBounds(); gleite(v, nach, { von }); f.deckeRand(...f.win.getContentSize()); } return t.id;
     },
     // Laeuft im verlassenen Tab ein Video mit Ton, zeigt Chromium es als kleines Fenster weiter
     async videoRaus(id) {
