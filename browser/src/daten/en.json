@@ -1335,5 +1335,11 @@
 "Zuletzt gesehen: {}, {} Uhr": "Last seen: {}, {}",
 "Verbunden mit": "Connected to",
 "Öffne pr01ect auf dem Handy und scanne diesen Code. Beide Geräte müssen im selben WLAN sein. Fragt Windows nach der Firewall, erlaube private Netzwerke.": "Open pr01ect on your phone and scan this code. Both devices must be on the same Wi-Fi. If Windows asks about the firewall, allow private networks.",
-"android telefon qr koppeln": "android phone qr pair"
+"android telefon qr koppeln": "android phone qr pair",
+"Privates Surfen beenden": "Exit private browsing",
+"Privat beenden": "Exit private",
+"Privates Surfen beendet": "Private browsing ended",
+"Schließt alle privaten Tabs und löscht ihre Daten": "Closes all private tabs and deletes their data",
+"Neu …": "New …",
+"inkognito verlassen schließen normal": "incognito leave close exit normal"
 }

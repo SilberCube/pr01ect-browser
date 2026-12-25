@@ -117,5 +117,8 @@
  "Privat surfen": "Browse privately",
  "Adresse: {}": "Address: {}",
  "Mit dem Rechner verbinden": "Connect to your computer",
- "Öffne pr01ect am Rechner, dort „Geräte“, und tippe auf „Handy verbinden“. Dann scanne den Code. Offene Tabs, Lesezeichen und Passwörter gehen verschlüsselt durch dein WLAN, ohne Umweg über einen Server.": "Open pr01ect on your computer, go to “Devices” and choose “Connect phone”. Then scan the code. Open tabs, bookmarks and passwords travel encrypted over your Wi-Fi, without a server in between."
+ "Öffne pr01ect am Rechner, dort „Geräte“, und tippe auf „Handy verbinden“. Dann scanne den Code. Offene Tabs, Lesezeichen und Passwörter gehen verschlüsselt durch dein WLAN, ohne Umweg über einen Server.": "Open pr01ect on your computer, go to “Devices” and choose “Connect phone”. Then scan the code. Open tabs, bookmarks and passwords travel encrypted over your Wi-Fi, without a server in between.",
+ "Zu den normalen Tabs": "Go to normal tabs",
+ "Normal oder privat": "Normal or private",
+ "Beenden": "Exit"
 }

@@ -75,3 +75,13 @@ aus mehreren Ansichten, einzelne Texte blieben in der englischen Fassung deutsch
 Neu: `android/pruefung/ansichten.mjs` misst 32 Ansichten in fünf Größen, zusammen mit `schnell.mjs` und der Suche nach fehlenden
 Übersetzungen vor jedem App-Bau.
 Nicht geprüft: diese Korrekturen auf einem echten Handy, Kopplung im echten WLAN, Listen mit sehr vielen Einträgen.
+
+## Version 1.3.2
+
+Bedienung, vor allem der Weg aus dem privaten Surfen. Rechner: Knopf „Privat beenden“ unten links, auf der Startseite, im Hauptmenü und
+in der Befehlsleiste. Handy: Umschalter „Tabs | Privat“ über den Tabs, dazu „Privates Surfen beenden“ im Menü und auf der Startseite;
+Zurück auf der leeren privaten Seite und der letzte geschlossene private Tab beenden es ebenfalls. Handymenü mit Lesezeichen, Verlauf,
+Downloads, Passwörtern, Archiv und Einstellungen ganz oben. Enter in der leeren Befehlsleiste löst keinen Befehl mehr aus.
+Behoben: Beim Laden einer Seite lag der Farbgrund kurz über der unteren Leiste des Handys. Schwarze Logos werden im Dunkeln hell,
+eigene Seiten tragen die Farbe des Bereichs.
+Nicht geprüft: diese Änderungen auf einem echten Handy.
