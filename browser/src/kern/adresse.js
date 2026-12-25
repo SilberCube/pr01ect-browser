@@ -9,7 +9,7 @@ export const SUCHMASCHINEN = {
 };
 export const SCHLAGWORTE = {
   w: ['Wikipedia', 'https://de.wikipedia.org/w/index.php?search=%s'], y: ['YouTube', 'https://www.youtube.com/results?search_query=%s'],
-  gh: ['GitHub', 'https://github.com/search?q=%s'], m: ['Karten', 'https://www.openstreetmap.org/search?query=%s'],
+  gh: ['GitHub', 'https://github.com/search?q=%s'], m: ['Landkarten', 'https://www.openstreetmap.org/search?query=%s'],
   d: ['Übersetzen', 'https://www.deepl.com/translator#auto/de/%s'], b: ['Bilder', 'https://duckduckgo.com/?iax=images&ia=images&q=%s'],
   leo: ['Wörterbuch', 'https://dict.leo.org/englisch-deutsch/%s'], s: ['Fachartikel', 'https://scholar.google.com/scholar?q=%s'],
 };
