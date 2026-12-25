@@ -17,4 +17,4 @@ jobs:
       - run: npm i --no-save playwright@1.63.0
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
       - run: npx electron --version
-      - run: f=0; while IFS= read -r z; do case "$z" in ''|'#'*) continue;; esac; echo "::group::$z"; node --no-warnings $z < /dev/null || f=1; echo "::endgroup::"; done < werkzeuge/einzeln.txt; exit $f
+      - run: f=0; while IFS= read -r z; do z="${z%$'\r'}"; case "$z" in ''|'#'*) continue;; esac; echo "::group::$z"; node --no-warnings $z < /dev/null || f=1; echo "::endgroup::"; done < werkzeuge/einzeln.txt; exit $f

@@ -1,4 +1,7 @@
 # Befehle fuer pr01ect-einzeln.yml
 werkzeuge/sonde.js
 --test --test-name-pattern=K2 tests/e2e-pruefung.test.js
+--test --test-name-pattern=K2 tests/e2e-pruefung.test.js
 --test --test-name-pattern=Stil tests/e2e-werkzeug.test.js
+--test tests/e2e-werkzeug.test.js
+--test tests/e2e-geraete.test.js
