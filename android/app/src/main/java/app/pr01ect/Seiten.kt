@@ -2,6 +2,7 @@ package app.pr01ect
 
 import android.content.Intent
 import android.graphics.Color
+import android.os.SystemClock
 import android.graphics.Outline
 import android.net.Uri
 import android.view.ActionMode
@@ -31,10 +32,17 @@ class Flaeche(h: Haupt) : GeckoView(h) {
     var ecke = 0f; var hoch = 0; var bereit = false; private var dann = ArrayList<() -> Unit>()
     private fun textur(v: ViewGroup): android.view.TextureView? { for (i in 0 until v.childCount) { val k = v.getChildAt(i); if (k is android.view.TextureView) return k; if (k is ViewGroup) textur(k)?.let { return it } }; return null }
     fun wennBereit(f: () -> Unit) { if (bereit) f() else dann += f }
+    private val klein = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888); private val punkte = IntArray(64); private var runde = 0
+    private fun leer(): Boolean { val t = textur(this) ?: return false; if (!t.isAvailable) return true; return runCatching { t.getBitmap(klein); klein.getPixels(punkte, 0, 8, 0, 0, 8, 8); punkte.all { it and 0xffffff == 0 } }.getOrDefault(false) }
     /** Eine frisch angehaengte Flaeche ist erst schwarz. Fast unsichtbar warten, bis Gecko etwas gezeichnet hat. */
-    fun warte(allein: Boolean) { val w: View = textur(this) ?: this; w.alpha = .01f; if (allein) setBackgroundColor(if (Gecko.rt.settings.preferredColorScheme == 1) 0xff1b1720.toInt() else Color.WHITE); val bis = android.os.SystemClock.uptimeMillis() + 900; val b = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888); val p = IntArray(64)
-        fun schau() { if (bereit) return; val t = textur(this); val da = t != null && t.isAvailable && runCatching { t.getBitmap(b); b.getPixels(p, 0, 8, 0, 0, 8, 8); p.any { it and 0xffffff != 0 } }.getOrDefault(true)
-            if (da || android.os.SystemClock.uptimeMillis() > bis) { bereit = true; w.animate().alpha(1f).setDuration(110).withEndAction { background = null; for (f in dann) f(); dann.clear() }.start() } else postDelayed({ schau() }, 24) }; post { schau() } }
+    fun warte(allein: Boolean) { val w: View = textur(this) ?: this; w.alpha = .01f; if (allein) setBackgroundColor(if (Gecko.rt.settings.preferredColorScheme == 1) 0xff1b1720.toInt() else Color.WHITE); val bis = SystemClock.uptimeMillis() + 1600
+        fun schau() { if (bereit) return; if (!leer() || SystemClock.uptimeMillis() > bis) { bereit = true; w.animate().alpha(1f).setDuration(110).withEndAction { background = null; for (f in dann) f(); dann.clear() }.start() } else postDelayed({ schau() }, 24) }; post { schau() }; wache("neu") }
+    /** Ruhige Seiten zeichnet Gecko nach dem Anhaengen manchmal nicht noch einmal und die Flaeche bliebe schwarz. Ein Stoss an der Groesse holt das Bild. */
+    fun wache(grund: String) { val meine = ++runde; val ab = SystemClock.uptimeMillis(); var stoss = 0
+        fun schau() { if (meine != runde || !isAttachedToWindow) return; val t = SystemClock.uptimeMillis() - ab; if (!leer()) { if (stoss > 0) android.util.Log.w("pr01ect", "Flaeche $grund: hell nach $stoss Stoessen, $t ms"); return }
+            if (t > 6000) { android.util.Log.w("pr01ect", "Flaeche $grund: bleibt schwarz"); return }
+            if (t > 300 + 400 * stoss) { stoss++; if (stoss == 4 || stoss == 8) session?.let { x -> releaseSession(); setSession(x) } else textur(this)?.let { k -> val lp = k.layoutParams; val h = lp.height; lp.height = k.height - 1; k.layoutParams = lp; postDelayed({ lp.height = h; k.layoutParams = lp }, 60) } }
+            postDelayed({ schau() }, 80) }; post { schau() } }
     init { setViewBackend(BACKEND_TEXTURE_VIEW); coverUntilFirstPaint(Color.TRANSPARENT); setAutofillEnabled(false); if (android.os.Build.VERSION.SDK_INT >= 28) { outlineAmbientShadowColor = 0; outlineSpotShadowColor = 0 }; clipToOutline = true; outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, ecke) } } }
 }
 
@@ -135,7 +143,7 @@ class Seiten(val h: Haupt) {
             override fun onCrash(x: GeckoSession) = sag(s, "absturz", "grund" to "crashed")
             override fun onKill(x: GeckoSession) = sag(s, "absturz", "grund" to "killed")
             override fun onCloseRequest(x: GeckoSession) = sag(s, "schliessen")
-            override fun onFirstContentfulPaint(x: GeckoSession) = sag(s, "bild")
+            override fun onFirstContentfulPaint(x: GeckoSession) { sag(s, "bild"); s.flaeche?.wache("bild") }
             override fun onSlowScript(x: GeckoSession, d: String): GeckoResult<SlowScriptResponse>? { sag(s, "haengt", "an" to true); return GeckoResult.fromValue(SlowScriptResponse.CONTINUE) }
         }
         g.scrollDelegate = object : GeckoSession.ScrollDelegate { override fun onScrollChanged(x: GeckoSession, a: Int, y: Int) { s.scrollGenau = y; if (abs(y - s.scrollY) > 30 * h.dichte) { h.sag("leiste", obj("id" to s.id, "runter" to (y > s.scrollY && y > 60 * h.dichte))); s.scrollY = y } } }
