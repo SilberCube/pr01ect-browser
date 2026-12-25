@@ -1,0 +1,30 @@
+name: android-schnell
+# Schnelle Pruefung der Handy-Oberflaeche ohne Android. android.yml ruft sie vor jedem App-Bau auf;
+# bei Aenderungen an browser/src laeuft sie allein, weil das Handy dieselbe Oberflaeche benutzt.
+on:
+  workflow_call:
+  workflow_dispatch:
+  push: { paths: ['browser/src/**', '.github/workflows/android-schnell.yml'] }
+permissions: { contents: read }
+jobs:
+  schnell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: android } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Oberflaeche bauen
+        run: |
+          (cd ../browser && ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci --ignore-scripts >/dev/null); npm ci >/dev/null
+          npm install --no-save playwright@1.63.0 >/dev/null; npx playwright install --with-deps chromium >/dev/null
+          node bau.mjs aus | tail -1
+      - name: Ablauf
+        run: node pruefung/schnell.mjs
+      - name: Alle Ansichten in fuenf Groessen
+        if: '!cancelled()'
+        run: node pruefung/ansichten.mjs --bilder /tmp/ansichten
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: ansichten, path: /tmp/ansichten, retention-days: 5, if-no-files-found: ignore }

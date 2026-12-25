@@ -1,7 +1,7 @@
 // Seiten des Gedaechtnisses: Markierungen, Quellen, Faden, Zeitreise
 import { html, useState, useEffect, useRef } from './preact.js'; import { Bild, host } from './teile.js'; import { ruf, lade, tag, uhr, K, Feld } from './bausteine.js'; import { Nach } from './bewegung.js';
 const datum = z => new Date(z).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }), M_FARBEN = [['gelb', 'Gelb'], ['gruen', 'Grün'], ['blau', 'Blau'], ['rosa', 'Rosa']];
-const Kopfzeile = ({ an }) => html`<div class="tabs" role="navigation">${[['markierungen', 'Markierungen'], ['quellen', 'Quellen'], ['faden', 'Faden'], ['zeitreise', 'Zeitreise']].map(([k, t]) => html`<a key=${k} class=${k === an ? 'an' : ''} aria-current=${k === an ? 'page' : undefined} href=${`pr01ect://${k}/`}>${t}</a>`)}</div>`;
+const Kopfzeile = ({ an }) => html`<div class="tabs" role="navigation" ref=${e => { const a = e?.querySelector('.an'); if (a) e.scrollLeft = a.offsetLeft - e.offsetLeft - 40; }}>${[['markierungen', 'Markierungen'], ['quellen', 'Quellen'], ['faden', 'Faden'], ['zeitreise', 'Zeitreise']].map(([k, t]) => html`<a key=${k} class=${k === an ? 'an' : ''} aria-current=${k === an ? 'page' : undefined} href=${`pr01ect://${k}/`}>${t}</a>`)}</div>`;
 
 export function Markierungen() {
   const [t, setT] = useState(''), [l, neu] = lade(() => ruf('marken', t), [t]), [notiz, setN] = useState(null), [m, setM] = useState(''), g = new Map(); for (const x of l ?? []) { if (!g.has(x.url)) g.set(x.url, []); g.get(x.url).push(x); }
