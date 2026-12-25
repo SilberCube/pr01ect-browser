@@ -76,6 +76,9 @@ export class Speicher {
     } catch { return []; }
   }
 
+  // Ganze Texte zu einer Frage: eins der Worte genuegt
+  gelesen(frage, zeit = null, anzahl = 12) { if (!frage) return []; try { return this.db.prepare(`select v.url,v.titel,v.zuletzt,v.icon,l.inhalt from logbuch l join verlauf v on v.id=l.rowid where logbuch match ? ${zeit ? 'and v.zuletzt>=? and v.zuletzt<?' : ''} order by bm25(logbuch,4,1) limit ?`).all(frage, ...(zeit ?? []), anzahl); } catch { return []; } }
+
   // --- Lesezeichen
   lesezeichen(text = '') { const w = wahl(text); return this.db.prepare(`select l.*,v.icon from lesezeichen l left join verlauf v on v.url=l.url where 1 ${w.map(() => "and (l.url like ? escape '\\' or l.titel like ? escape '\\' or l.ordner like ? escape '\\')").join(' ')} order by ordner,l.titel collate nocase`).all(...w.flatMap(x => [like(x), like(x), like(x)])); }
   merke({ url, titel = '', ordner = '', schlagwort = null, zeit = Date.now() }) { this.q('insert into lesezeichen(url,titel,ordner,schlagwort,zeit) values(?,?,?,?,?) on conflict(url,ordner) do update set titel=excluded.titel, schlagwort=coalesce(excluded.schlagwort,schlagwort)').run(url, titel, ordner, schlagwort || null, zeit); }
