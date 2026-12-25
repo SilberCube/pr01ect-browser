@@ -44,7 +44,7 @@ jobs:
         run: node --no-warnings werkzeuge/winbild.js
       - name: Tests auf echtem Windows
         timeout-minutes: 12
-        run: node --no-warnings --test --test-concurrency=2 --test-timeout=90000 "tests/*.test.js"
+        run: node --no-warnings --test --test-concurrency=1 --test-timeout=90000 "tests/*.test.js"
       - name: Absturzsuche, Tabs mitten im Laden schliessen
         if: always()
         timeout-minutes: 5

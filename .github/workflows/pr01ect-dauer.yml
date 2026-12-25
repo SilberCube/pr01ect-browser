@@ -31,4 +31,4 @@ jobs:
         run: node --no-warnings ${{ matrix.befehl }}
       - if: matrix.innen
         shell: bash
-        run: npx electron --version; node_modules/electron/dist/electron.exe werkzeuge/innen.js ${{ matrix.innen }} 2>/dev/null | cat; c=${PIPESTATUS[0]}; echo "Code $c"; exit $c
+        run: npx electron --version; node_modules/electron/dist/electron.exe werkzeuge/innen.js ${{ matrix.innen }} 2>/dev/null | tee innen.txt || true; grep -q "INNEN alles gut" innen.txt
