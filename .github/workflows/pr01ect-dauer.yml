@@ -13,7 +13,8 @@ jobs:
       matrix:
         include:
           - { name: '5 Stunden am Stueck', befehl: 'werkzeuge/dauer.js 300' }
-          - { name: '10000 gehetzte Tabs', befehl: 'werkzeuge/hetze.js 600' }
+          - { name: '10000 gehetzte Tabs', befehl: 'werkzeuge/hetze.js 660' }
+          - { name: '10000 gehetzte Tabs ohne Debugger', innen: '900' }
           - { name: 'Bewegungen', befehl: 'werkzeuge/bewegung.js' }
     name: ${{ matrix.name }}
     runs-on: windows-latest
@@ -26,4 +27,8 @@ jobs:
       - run: npm ci
       - run: npm i --no-save playwright@1.63.0
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
-      - run: node --no-warnings ${{ matrix.befehl }}
+      - if: matrix.befehl
+        run: node --no-warnings ${{ matrix.befehl }}
+      - if: matrix.innen
+        shell: bash
+        run: npx electron --version; node_modules/electron/dist/electron.exe werkzeuge/innen.js ${{ matrix.innen }} 2>/dev/null | cat; c=${PIPESTATUS[0]}; echo "Code $c"; exit $c

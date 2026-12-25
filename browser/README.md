@@ -49,7 +49,14 @@ Aufbau: `src/kern` (Regeln und Daten, ohne Electron), `src/haupt` (Fenster, Tabs
 
 ## Grenzen
 - Kein Kopierschutz (Widevine): Netflix und ähnliche Dienste laufen nicht.
-- Erweiterungen laufen nur, so weit Electron sie trägt. Blockierregeln (declarativeNetRequest) und Kontextmenüs von Erweiterungen wirken nicht.
+- Erweiterungen laufen nur, so weit Electron sie trägt. Sperrregeln (declarativeNetRequest), Nutzerskripte und Kontextmenüs von Erweiterungen wirken nicht. Einzeln geprüft am 25.12.2026 auf Windows:
+
+  | Erweiterung | Ergebnis |
+  |---|---|
+  | Dark Reader, Vimium, LanguageTool | Wirkung auf der Seite bestätigt |
+  | Bitwarden, Stylus, SponsorBlock, Return YouTube Dislike, Consent-O-Matic, Privacy Badger | Lädt, Fenster der Erweiterung öffnet sich. Anmeldung und volle Wirkung nicht geprüft, Privacy Badger kann nichts sperren |
+  | Keepa | Lädt, Wirkung nicht geprüft |
+  | uBlock Origin Lite, Tampermonkey | Funktionieren nicht |
 - Google kann die Anmeldung in Browsern wie diesem ablehnen.
 - Updates lädt pr01ect unter Windows von selbst und spielt sie beim Beenden ein, auch die Sicherheitsupdates von Chromium. Sie kommen erst, wenn Electron sie übernommen hat, also etwas später als bei Chrome. Unter Linux zeigt es nur an, dass es eine neue Version gibt.
 - Unter Linux braucht der Passwortspeicher einen Schlüsselbund (GNOME, KDE) oder ein Hauptpasswort.
