@@ -40,6 +40,7 @@ export function arcEin(L) {
     },
     videoRein(id) { const l = this.ansichten.lauf(id), w = this.ansichten.wc(id); if (l?.pip !== 'an' || !w) return; l.pip = null; for (const r of w.mainFrame.framesInSubtree) r.executeJavaScript(BILD_ZURUECK, true).catch(() => {}); },
   });
+  ipcMain.on('web:esc', e => { const l = L.ansichten.vonWc(e.sender.id), f = l && L.fenster.find(f => f.peekDa && f.peek?.id === l.id); if (f) L.peekZu(f); });
   ipcMain.on('web:link', (e, url, umschalt) => { let ja = false; try { const l = e.senderFrame === e.sender.mainFrame && typeof url === 'string' && L.ansichten.vonWc(e.sender.id), f = l && L.fensterVon(l.id); if (f && Date.now() - (l.eingabe ?? 0) < 4000 && L.peekWill(l, url, umschalt === true)) { ja = true; setImmediate(() => { if (!f.win.isDestroyed()) L.peekAuf(f, url, l); }); } } catch (x) { console.error(x); } e.returnValue = ja; });   // erst hier: Electron schickt die Antwort beim ersten Setzen ab
   Object.assign(L.o, { peekZu(f) { L.peekZu(f); }, peekTab(f, teilen) { L.peekTab(f, teilen === true); } });
   L.o.ordneZurueck = f => { const r = L.geordnet; if (r) { L.geordnet = null; f.ktx.modell.ordneZurueck(r.bereich, r); L.fensterNeu(); } };

@@ -2,6 +2,7 @@
 const { ipcRenderer, webFrame } = require('electron');
 // Merkt sich echte Eingaben (nur in dieser abgeschotteten Welt), damit Tabs mit halben Formularen nicht einschlafen
 if (window === window.top) window.addEventListener('click', e => { if (!e.isTrusted || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.altKey) return; const a = e.composedPath().find(z => z instanceof HTMLAnchorElement && z.href); if (a && !a.hasAttribute('download') && /^https?:$/.test(a.protocol) && (e.shiftKey || a.host !== location.host) && ipcRenderer.sendSync('web:link', a.href, e.shiftKey)) e.preventDefault(); });   // Peek
+if (window === window.top) window.addEventListener('keydown', e => { if (e.key === 'Escape' && e.isTrusted && !e.defaultPrevented && !document.fullscreenElement && !e.target.closest?.('input,textarea,select,[contenteditable]')) ipcRenderer.send('web:esc'); });
 const beruehrt = new Set(); window.addEventListener('input', e => { const z = e.composedPath()[0]; if (e.isTrusted && z instanceof Element && z.type !== 'search') beruehrt.add(z); }, true); window.addEventListener('submit', () => setTimeout(() => beruehrt.clear(), 0), true);
 globalThis.pr01ectBeruehrt = () => [...beruehrt].some(z => z.isConnected && (z.isContentEditable ? z.innerText.trim() : /^(checkbox|radio)$/.test(z.type) || z.localName === 'select' ? true : 'value' in z ? String(z.value).trim() : true));
 // Fingerabdruck-Schutz: leichtes, je Seite festes Rauschen und verbreitete Geraetewerte
