@@ -19,6 +19,7 @@ Ein Browser mit Seitenleiste, getrennten Bereichen und Gedächtnis. Webseiten ze
 | Geteilte Ansicht | Strg+Umschalt+E, bis zu vier Seiten |
 | Logbuch | Strg+Umschalt+F: findet gelesene Seiten über ihren Text. Alles bleibt lokal |
 | Gedächtnis | Markierungen (Strg+Umschalt+H) bleiben auf der Seite stehen, Quellen (Strg+Umschalt+Q) werden zu fertigen Belegen nach DIN ISO 690, APA oder IEEE samt BibTeX und Word. Der Faden zeigt als Karte, welche Seite zu welcher führte, die Zeitreise holt Tabs von gestern oder letzter Woche zurück |
+| Frag dein Logbuch | Frage stellen, Antwort mit Quellen aus deinen gelesenen Seiten. Dazu: jede Seite in fünf Sätzen. Ein Sprachmodell rechnet auf deinem Rechner (llama.cpp als WebAssembly, einmaliger Download nach Rückfrage). Ohne Modell zeigt pr01ect die Fundstellen |
 | Fokus | Ein Bereich, eine Zeit: Ablenkende Seiten, andere Bereiche und Meldungen warten |
 | Beobachter | Ein Stück einer Seite anklicken, zum Beispiel einen Preis: pr01ect sieht nach und meldet sich, solange es läuft |
 | Live-Kacheln | Angeheftete Tabs zeigen Ungelesenes, den nächsten Termin (iCal) oder einen Teil der Seite |
@@ -29,7 +30,7 @@ Ein Browser mit Seitenleiste, getrennten Bereichen und Gedächtnis. Webseiten ze
 | Boosts | Strg+Umschalt+B: Farben, Schrift, Elemente ausblenden, eigenes CSS und JavaScript je Webseite |
 | Schutz | Schild in der Adresszeile: Werbung, Tracker, Cookie-Banner, Drittanbieter-Cookies, HTTPS |
 | Leseansicht | F9, mit Vorlesen |
-| Passwörter | Eigener verschlüsselter Speicher mit Hauptpasswort, Einmalcodes, Adressen, Karten (ohne Prüfziffer) und Prüfung auf Datenlecks |
+| Passwörter | Eigener verschlüsselter Speicher mit Hauptpasswort, Einmalcodes, Adressen, Karten (ohne Prüfziffer), Passkeys und Prüfung auf Datenlecks |
 | Geräte | Abgleich über einen gemeinsamen Ordner (OneDrive, Syncthing ...), verschlüsselt, ohne Server. Tabs an andere Rechner senden |
 | Übersetzen | Ganze Seiten, auf dem eigenen Rechner (Modelle von Mozilla) |
 | PDF und Bilder | PDF markieren, ausfüllen, unterschreiben. Bildschirmfoto zuschneiden und beschriften |
@@ -74,21 +75,23 @@ Aufbau: `src/kern` (Regeln und Daten, ohne Electron), `src/haupt` (Fenster, Tabs
 
 ## Grenzen
 - Kein Kopierschutz (Widevine): Netflix und ähnliche Dienste laufen nicht.
-- Erweiterungen laufen nur, so weit Electron sie trägt. Sperrregeln (declarativeNetRequest) und Nutzerskripte von Erweiterungen wirken nicht. Einträge im Rechtsklick-Menü und Tastenkürzel gehen, belegte Kürzel bleiben bei pr01ect. Einzeln geprüft am 25.12.2026 auf Windows:
+- Erweiterungen laufen nur, so weit Electron sie trägt. Sperrregeln (declarativeNetRequest) wertet pr01ect selbst aus, ohne Regeln auf Antwort-Kopfzeilen als Bedingung. Nutzerskripte von Erweiterungen wirken nicht. Einträge im Rechtsklick-Menü und Tastenkürzel gehen, belegte Kürzel bleiben bei pr01ect. Einzeln geprüft am 25.12.2026 auf Windows:
 
   | Erweiterung | Ergebnis |
   |---|---|
-  | Dark Reader, Vimium, LanguageTool | Wirkung auf der Seite bestätigt |
-  | Bitwarden, Stylus, SponsorBlock, Return YouTube Dislike, Consent-O-Matic, Privacy Badger | Lädt, Fenster der Erweiterung öffnet sich. Anmeldung und volle Wirkung nicht geprüft, Privacy Badger kann nichts sperren |
+  | Dark Reader, Vimium, LanguageTool, uBlock Origin Lite | Wirkung auf der Seite bestätigt |
+  | Bitwarden, Stylus, SponsorBlock, Return YouTube Dislike, Consent-O-Matic, Privacy Badger | Lädt, Fenster der Erweiterung öffnet sich. Anmeldung und volle Wirkung nicht geprüft |
   | Keepa | Lädt, Wirkung nicht geprüft |
-  | uBlock Origin Lite, Tampermonkey | Funktionieren nicht |
+  | Tampermonkey | Funktioniert nicht |
+- Passkeys liegen verschlüsselt im Passwortspeicher. Ohne Hauptpasswort bestätigt nur dein Klick die Anmeldung, nicht PIN oder Fingerabdruck. Mit echten Konten ist es noch nicht geprüft.
+- Das Sprachmodell ist klein und kann sich irren. Deshalb stehen die Fundstellen immer dabei.
 - Google kann die Anmeldung in Browsern wie diesem ablehnen.
 - Updates lädt pr01ect unter Windows von selbst und spielt sie beim Beenden ein, auch die Sicherheitsupdates von Chromium. Sie kommen erst, wenn Electron sie übernommen hat, also etwas später als bei Chrome. Unter Linux zeigt es nur an, dass es eine neue Version gibt.
 - Unter Linux braucht der Passwortspeicher einen Schlüsselbund (GNOME, KDE) oder ein Hauptpasswort.
 - Der Installer ist nicht signiert, Windows warnt deshalb beim ersten Start.
 
 ## Lizenzen
-pr01ect: MPL-2.0. Electron: MIT. @ghostery/adblocker: MPL-2.0. Readability, PDF.js: Apache-2.0. Bergamot-Übersetzer und Modelle: MPL-2.0. Preact, htm: MIT/Apache-2.0. Instrument Sans: OFL.
+pr01ect: MPL-2.0. Electron: MIT. @ghostery/adblocker: MPL-2.0. Readability, PDF.js: Apache-2.0. Bergamot-Übersetzer und Modelle: MPL-2.0. wllama und llama.cpp: MIT. Preact, htm: MIT/Apache-2.0. Instrument Sans: OFL.
 Filterlisten: EasyList, EasyPrivacy, EasyList Cookie, EasyList Germany (GPL-3.0 oder CC BY-SA 3.0), uBlock Origin (GPL-3.0), Peter Lowe (eigene Lizenz, nur nichtkommerziell).
 
 ## Lizenz und fremde Teile
