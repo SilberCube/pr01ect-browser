@@ -1,5 +1,5 @@
 // Chrome-Erweiterungen, so weit Electron sie traegt: Inhaltsskripte, Speicher, Hintergrunddienst, Popups. Kein vollstaendiges Chrome.
-import { app, BrowserWindow, dialog, ipcMain, net, Notification } from 'electron'; import fs from 'node:fs'; import path from 'node:path'; import { randomUUID } from 'node:crypto'; import { packeAus, liesManifest, trifft } from '../kern/crx.js'; import { neuer } from '../kern/gefahr.js';
+import { app, BrowserWindow, dialog, ipcMain, net, Notification } from 'electron'; import fs from 'node:fs'; import path from 'node:path'; import { randomUUID } from 'node:crypto'; import { packeAus, liesManifest, trifft } from '../kern/crx.js'; import { neuer } from '../kern/gefahr.js'; import { AKTUELL, alsText } from './tasten.js';
 const LADEN = 'https://clients2.google.com/service/update2/crx', ID = /(?:^|[/=\s])([a-p]{32})(?:$|[/?#\s])/;
 export function erweiterungenEin(L) {
   const ort = path.join(app.getPath('userData'), 'erweiterungen'), sp = L.speicher; let liste = sp.lies('erweiterungen', []); const merke = () => { sp.schreib('erweiterungen', liste); L.sende(); }, sitzungen = () => [...L.sitzungen.alle].filter(([n]) => n.startsWith('persist:')).map(([, s]) => s), ver = () => process.versions.chrome;
@@ -48,11 +48,18 @@ export function erweiterungenEin(L) {
       const oben = baue(undefined, 0); return oben.length > 1 ? [{ label: e.name, submenu: oben }] : oben;
     });
   };
+  // Tastenkuerzel aus dem Manifest. Was pr01ect selbst belegt, bleibt bei pr01ect.
+  const kuerzel = e => { if (e.kz?.pfad === e.pfad) return e.kz.l; const l = {}; try { const m = JSON.parse(fs.readFileSync(path.join(e.pfad, 'manifest.json'), 'utf8').replace(/^\uFEFF/, '')); for (const [n, k] of Object.entries(m.commands ?? {})) { const t = k.suggested_key?.windows ?? k.suggested_key?.default; if (typeof t !== 'string') continue; const p = t.split('+').map(x => x.trim()), z = p.pop(); l[[p.some(x => /^(Mac)?(Ctrl|Command)$/.test(x)) && 'Strg', p.includes('Alt') && 'Alt', p.includes('Shift') && 'Umschalt', { Comma: ',', Period: '.' }[z] ?? z].filter(Boolean).join('+')] = n; } } catch { /* unlesbar */ } Object.defineProperty(e, 'kz', { value: { pfad: e.pfad, l }, enumerable: false, configurable: true }); return l; };
+  const druecke = (f, e) => { const t = e.knopf && f.zeigtTab(f.aktiv) && tabBild(f, f.aktiv); if (t && !L.ansichten.lauf(f.aktiv)?.intern) melde(e, L.ansichten.wc(f.aktiv).session, 'knopf', [t]); else X.popup(f, e.nr, e.popup ? 'popup' : 'optionen'); };
+  const taste = (f, i) => {
+    if (i.type !== 'keyDown' || i.isAutoRepeat || !(i.control || i.alt) || f.ktx.privat || !liste.length) return false; const t = alsText(i); if (!t || AKTUELL.some(x => x[0] === t)) return false; const l = L.ansichten.lauf(f.aktiv); if (!l || l.intern || !L.ansichten.wc(f.aktiv)) return false;
+    for (const e of liste) { const n = e.an && kuerzel(e)[t]; if (!n) continue; if (/^_execute_(browser_)?action$/.test(n)) druecke(f, e); else melde(e, L.ansichten.wc(f.aktiv).session, 'befehl', [n, tabBild(f, f.aktiv)]); return true; } return false;
+  };
   ipcMain.handle('erw:ruf', (ev, was, a) => antworte(ev.senderFrame?.url ?? '', was, a));
   const versorge = s => { if (versorgt.has(s)) return; versorgt.add(s); s.registerPreloadScript({ type: 'service-worker', id: 'pr01ect-erw', filePath: PRE }); s.serviceWorkers.on('running-status-changed', ({ runningStatus: st, versionId: v }) => { if (st !== 'starting') return; const w = s.serviceWorkers.getWorkerFromVersionID(v); if (w?.scope.startsWith('chrome-extension://')) w.ipc.handle('erw:ruf', (_, was, a) => antworte(w.scope, was, a, s)); }); };
   const abfrage = art => `${LADEN}?response=${art}&acceptformat=crx3&prodversion=${ver()}&x=`;
   const X = L.erweiterungen = {
-    get liste() { return liste; }, punkte, fuer: s => Promise.all(liste.filter(e => e.an).map(e => lade(s, e))),
+    get liste() { return liste; }, punkte, taste, fuer: s => Promise.all(liste.filter(e => e.an).map(e => lade(s, e))),
     async hinein(f, quelle, laden = null) {                                 // quelle: Buffer (CRX/ZIP) oder Ordner
       const o = path.join(ort, randomUUID().slice(0, 8)); try { let m; if (Buffer.isBuffer(quelle)) { const id = packeAus(quelle, o); if (laden && id !== laden) throw Error('falsche Erweiterung'); } else fs.cpSync(quelle, o, { recursive: true, dereference: false, filter: p => !/[\\/](node_modules|\.git)([\\/]|$)/.test(p) }); m = liesManifest(o); const alt = laden && liste.find(e => e.laden === laden);
         if (!alt && !await L.dialog(f, { titel: `„${m.name}“ hinzufügen?`, text: `${m.alles ? 'Sie kann alles lesen und ändern, was du auf jeder Webseite siehst und eingibst.' : m.seiten.length ? 'Sie kann Seiten lesen und ändern: ' + m.seiten.join(', ') : 'Sie will keinen Zugriff auf Webseiten.'}\n\n${m.rechte?.some(r => /^declarativeNetRequest/.test(r)) ? 'Achtung: Sperrregeln von Erweiterungen wirken in pr01ect nicht. Gegen Werbung und Tracker hilft der eingebaute Schutz.' : m.rechte?.includes('userScripts') ? 'Achtung: Diese Erweiterung braucht Nutzerskripte. Die unterstützt pr01ect nicht, sie wird wahrscheinlich nicht funktionieren.' : 'pr01ect trägt nicht alle Funktionen von Chrome. Manche Erweiterungen laufen deshalb nur teilweise oder gar nicht.'}`, ja: 'Hinzufügen' })) { fs.rmSync(o, { recursive: true, force: true }); return null; }
@@ -69,7 +76,7 @@ export function erweiterungenEin(L) {
     },
   };
   const finde = (l, nr) => { if (l.ktx.privat) throw Error('verboten'); return liste.find(e => e.nr === nr); };
-  Object.assign(L.a, { erweiterungen(f) { L.oeffne('pr01ect://erweiterungen/', { fenster: f }); }, erwMenue(f) { f.menue([...liste.filter(e => e.an).map(e => ({ label: e.name, enabled: !!(e.popup || e.knopf || e.optionen), click: () => { const t = e.knopf && f.zeigtTab(f.aktiv) && tabBild(f, f.aktiv); if (t && !L.ansichten.lauf(f.aktiv)?.intern) melde(e, L.ansichten.wc(f.aktiv).session, 'knopf', [t]); else X.popup(f, e.nr, e.popup ? 'popup' : 'optionen'); } })), { type: 'separator' }, { label: 'Erweiterungen verwalten', click: () => L.a.erweiterungen(f) }]); } });
+  Object.assign(L.a, { erweiterungen(f) { L.oeffne('pr01ect://erweiterungen/', { fenster: f }); }, erwMenue(f) { f.menue([...liste.filter(e => e.an).map(e => ({ label: e.name, enabled: !!(e.popup || e.knopf || e.optionen), click: () => druecke(f, e) })), { type: 'separator' }, { label: 'Erweiterungen verwalten', click: () => L.a.erweiterungen(f) }]); } });
   const versuche = async f => { try { const e = await f(); return e ? { name: e.name } : null; } catch (err) { console.error('Erweiterung:', err.message); return { fehler: /Laden|net::|fetch/.test(err.message) ? 'laden' : 'datei', text: err.message.slice(0, 160) }; } };
   Object.assign(L.s, {
     erweiterungen(l) { return l.ktx.privat ? { privat: true, liste: [] } : { liste: liste.map(({ pfad, ...e }) => e) }; }, erwAdresse(l, t) { finde(l); const id = ID.exec(` ${t} `)?.[1]; return id ? versuche(() => X.ausLaden(L.fensterVon(l.id), id)) : { fehler: 'adresse' }; },

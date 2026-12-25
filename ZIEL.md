@@ -37,3 +37,20 @@ Oberfläche, Linux-Paket. Nachweise: Tests auf Linux und Windows, Installation s
 Offen: Kopierschutz (Widevine, braucht Vertrag), Signatur (kostet Geld), macOS, eigene Chromium-Version. Updates wirken erst mit
 öffentlichen Releases. Ein Absturz des ganzen Browsers im ersten Vergleichslauf auf Windows ließ sich nicht wiederholen und ist ungeklärt.
 Nicht geprüft: Druck auf Papier, echte Kamera, echte Anmeldungen, echtes Firefox-Profil, Windows Hello, mehrere Monitore, Bildschirmleser.
+
+## Stand 25.12.2026, Version 1.0.0
+Ziel „Wer von Arc kommt, vermisst nichts“. Nachweise auf Windows-Prüfrechnern, wenn nicht anders genannt:
+
+| Ziel | Nachweis |
+|------|----------|
+| Die Arc-Funktionen sind da (Bereiche mit Farbwelten, Peek, Mini-Fenster, geteilte Ansicht, Easel, Boosts, Archiv) | `tests/e2e-arc`, `tests/e2e-ideen` |
+| Bewegungen sind flüssig und einheitlich, nichts springt | `werkzeuge/bewegung.js`; `werkzeuge/spruenge.js` (nur Linux) |
+| 10.000 gehetzte Tabs ohne Absturz | `werkzeuge/hetze.js`, `werkzeuge/innen.js` |
+| 5 Stunden am Stück | `werkzeuge/dauer.js`: @@DAUER@@ |
+| Das Programm erneuert sich selbst | Auftrag `erneuerung` in `pr01ect.yml` |
+| 222 große Webseiten im echten Netz | `werkzeuge/webseiten.js`: 197 gut, 18 fast leer, 6 mit Bot-Sperre, 1 nicht erreichbar |
+| Umzug aus echtem Firefox, Chrome und Edge | `werkzeuge/umzug.js`, `werkzeuge/umzug-chrome.js` |
+
+Nicht geprüft: Druck auf Papier, echte Kamera und Bildschirmfreigabe, echte Anmeldungen (Google, Bank), Windows Hello, mehrere Monitore,
+Berührung, ein echter Bildschirmleser. Bekannt: kein Kopierschutz (Netflix), keine Signatur (Windows warnt beim ersten Start),
+Erweiterungen laufen nur teilweise.

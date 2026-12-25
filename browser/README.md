@@ -66,7 +66,7 @@ Aufbau: `src/kern` (Regeln und Daten, ohne Electron), `src/haupt` (Fenster, Tabs
 
 ## Grenzen
 - Kein Kopierschutz (Widevine): Netflix und ähnliche Dienste laufen nicht.
-- Erweiterungen laufen nur, so weit Electron sie trägt. Sperrregeln (declarativeNetRequest), Nutzerskripte und Kontextmenüs von Erweiterungen wirken nicht. Einzeln geprüft am 25.12.2026 auf Windows:
+- Erweiterungen laufen nur, so weit Electron sie trägt. Sperrregeln (declarativeNetRequest) und Nutzerskripte von Erweiterungen wirken nicht. Einträge im Rechtsklick-Menü und Tastenkürzel gehen, belegte Kürzel bleiben bei pr01ect. Einzeln geprüft am 25.12.2026 auf Windows:
 
   | Erweiterung | Ergebnis |
   |---|---|
