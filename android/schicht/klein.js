@@ -1,0 +1,11 @@
+// Kleine Ersatzstuecke fuer os, vm, url, util, zlib, child_process
+import { gzipSync as gz, gunzipSync as guz, inflateSync, deflateSync } from 'fflate'; import { INFO } from './nativ.js'; import { Buffer } from 'buffer'; import { EventEmitter } from 'events';
+export const hostname = () => INFO.geraet, homedir = () => INFO.daten, tmpdir = () => INFO.cache, totalmem = () => INFO.ram, freemem = () => INFO.ram / 3, type = () => 'Android', release = () => INFO.android, arch = () => 'arm64', availableParallelism = () => navigator.hardwareConcurrency || 4, cpus = () => Array(availableParallelism()).fill({ model: '' }), platform = () => 'android', EOL = '\n';
+const b = x => typeof x === 'string' ? Buffer.from(x) : x;
+export const gzipSync = x => Buffer.from(gz(b(x), { level: 6, mtime: 0 })), gunzipSync = (x, o) => { x = b(x); const n = x[x.length - 4] | x[x.length - 3] << 8 | x[x.length - 2] << 16 | x[x.length - 1] << 24 >>> 0; if (o?.maxOutputLength && n > o.maxOutputLength) throw Error('zu gross'); return Buffer.from(guz(x)); }, inflateRawSync = x => Buffer.from(inflateSync(b(x))), deflateRawSync = x => Buffer.from(deflateSync(b(x)));
+export class Script { constructor() {} runInThisContext() {} } export const runInThisContext = () => { throw Error('gibt es hier nicht'); };   // Schreibfehler in eigenen Skripten meldet die Seite
+export const fileURLToPath = u => decodeURIComponent(new URL(u).pathname), pathToFileURL = p => new URL('file://' + encodeURI(p));
+export const format = (...a) => a.map(x => x instanceof Error ? x.stack || x.message : typeof x === 'object' ? (() => { try { return JSON.stringify(x); } catch { return String(x); } })() : String(x)).join(' '), promisify = f => (...a) => new Promise((ok, nein) => f(...a, (e, r) => e ? nein(e) : ok(r)));
+export const spawn = () => ({ unref() {}, on() {} }), execFile = (...a) => a.at(-1)(Error('gibt es hier nicht')), execFileSync = () => { throw Error('gibt es hier nicht'); };
+export const once = (e, n) => new Promise(ok => e.once(n, (...a) => ok(a))); export { EventEmitter };
+export default { hostname, homedir, tmpdir, totalmem, freemem, type, release, arch, availableParallelism, cpus, platform, EOL, gzipSync, gunzipSync, inflateRawSync, deflateRawSync, Script, runInThisContext, format, promisify, spawn, once, EventEmitter };

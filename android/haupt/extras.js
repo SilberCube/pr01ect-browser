@@ -1,0 +1,15 @@
+// Handy-Extras: Diktat, QR-Code, Medien-Steuerung, Updates als APK
+import { ruf, frag, auf, INFO } from '../schicht/nativ.js'; import { haken } from '../schicht/electron.js'; import { hostVon } from '@browser/kern/adresse.js';
+export function extrasEin(L) {
+  L.sprich = async f => { const r = await frag('diktat', { sprache: L.einst.oberflaeche === 'en' ? 'en-US' : 'de-DE' }).catch(() => null); if (r?.text) L.o.gehe(f, r.text, 'neu'); else if (r === null) f.meldung('Auf diesem Handy gibt es keine Spracherkennung.'); };
+  L.scanne = async f => { const r = await frag('scan', {}).catch(e => ({ fehler: e.message })); if (r?.fehler) return f.meldung('Ohne Kamera lässt sich kein Code lesen.'); const t = r?.text; if (!t) return; if (/^pr01ect:\/\/koppeln/.test(t)) return L.koppeln?.(t); if (/^https?:/i.test(t)) return L.oeffne(t, { fenster: f }); const x = await L.dialog(f, { titel: 'Text im Code', text: t.slice(0, 2000), ja: 'Kopieren' }); if (x) ruf('ablage', { text: t }); };
+  // Neue Fassung: APK laden, Pruefsumme vergleichen, Android fragt vor dem Einspielen selbst nach
+  L.updateSuchen = async zwang => {
+    if (!zwang && !L.einst.updates || L.update?.laedt) return L.update ?? null; try { const r = await fetchJson('https://api.github.com/repos/SilberCube/pr01ect-browser/releases/latest'), v = String(r.tag_name ?? '').replace(/^v/, ''); L.speicher.schreib('updateZeit', Date.now()); const neu = (a, b) => { const [x, y] = [a, b].map(s => s.split('.').map(Number)); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+      if (!/^\d+\.\d+\.\d+$/.test(v) || !neu(v, INFO.version)) return { aktuell: true }; if (L.update?.version === v && L.update.bereit) return L.update; const a = r.assets?.find(a => a.name === `pr01ect-${v}-Android-${INFO.abi}.apk`) , soll = /^sha256:([0-9a-f]{64})$/.exec(a?.digest ?? '')?.[1]; if (!a || !soll) return { aktuell: true };
+      L.update = { version: v, laedt: true }; const d = await frag('ladeUpdate', { url: a.browser_download_url, soll, name: a.name }); L.update = { version: v, bereit: true, datei: d.p, soll }; L.sende(); for (const f of L.fenster) f.meldung(`pr01ect ${v} ist bereit`, { text: 'Installieren', ruf: 'updateJetzt' }); return L.update;
+    } catch (e) { console.error('Update:', e.message); L.update = null; return { fehler: 'netz' }; }
+  }; const fetchJson = async u => { const { net } = await import('../schicht/electron.js'), r = await net.fetch(u, { credentials: 'omit', headers: { accept: 'application/vnd.github+json' } }); if (!r.ok) throw Error('GitHub ' + r.status); return r.json(); };
+  L.a.updateJetzt = f => { if (L.update?.bereit) ruf('installiere', { p: L.update.datei, soll: L.update.soll }); else f.meldung('Es ist kein Update bereit.'); }; L.updateStarten = () => false;
+  auf('medientaste', d => { const l = [...L.ansichten.m.values()].find(l => L.ansichten.wc(l.id)?.sid === d.id), f = l && L.fensterVon(l.id); if (l && d.was === 'zeigen') (f ?? L.fenster[0])?.aktiviere(l.id); }); void haken; void hostVon;
+}

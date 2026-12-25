@@ -1,0 +1,8 @@
+node_modules/
+aus/
+app/build/
+.gradle/
+build/
+app/src/main/assets/
+local.properties
+.cxx/

@@ -1,0 +1,16 @@
+// Lokale KI auf dem Handy: gleiche Schnittstelle wie am Rechner, gerechnet wird mit llama.cpp in der App
+import { app } from 'electron'; import fs from 'node:fs'; import path from 'node:path'; import { ruf, frag, auf, INFO } from '../schicht/nativ.js';
+export function denkenEin(L) {
+  const M = JSON.parse(fs.readFileSync('/app/src/daten/denkmodell.json', 'utf8')).at(-1), ort = path.join(app.getPath('userData'), 'denker'), datei = () => path.join(ort, L.denkQuelle?.datei ?? M.datei), genug = () => INFO.ki && INFO.ram >= 5.2e9; let da = false, laedt = null, nr = 0, lauf = null, uhr; const offen = new Map();
+  auf('ki', d => { const o = offen.get(d.auftrag); if (o) o(d); }); auf('kiLaden', d => { laedt = d.anteil; D.bei?.(d.anteil); });
+  const D = L.denken = {
+    modell: M, lage: null, get da() { return da || (da = fs.existsSync(datei())); }, get anteil() { return laedt; }, zu() { ruf('ki.zu'); }, groesse() { try { return fs.statSync(datei()).size; } catch { return 0; } }, stoppLaden() { ruf('ki.ladenStopp'); },
+    hole(bei) { if (D.da) return Promise.resolve(true); D.bei = bei; const q = L.denkQuelle ?? M; return D.holt ??= frag('ki.hole', { url: q.url, p: datei(), bytes: q.bytes, soll: q.sha256 }).then(() => da = true).finally(() => { D.holt = laedt = null; }); },
+    async bereit(f) { if (!genug()) { f?.meldung('Für die lokale KI hat dieses Handy zu wenig Arbeitsspeicher.'); return false; } if (D.da) return true; if (D.holt) { f?.meldung(`Das Sprachmodell lädt noch (${Math.round((laedt ?? 0) * 100)} %).`); return false; }
+      if (!f || !await L.dialog(f, { titel: 'Lokale KI einrichten?', text: `pr01ect lädt einmalig ein Sprachmodell (${M.name}, ${(M.bytes / 1e9).toFixed(1).replace('.', ',')} GB). Danach fasst es Seiten zusammen und beantwortet Fragen an dein Logbuch, nur auf deinem Handy. Nichts davon geht ins Internet. Am besten im WLAN laden.`, ja: 'Laden' })) return false;
+      f.meldung('Das Sprachmodell wird geladen. Du kannst weitersurfen.'); try { let z = 0; await D.hole(a => { if (a - z >= .25) { z = a; f.meldung(`Sprachmodell: ${Math.round(a * 100)} %`); } }); f.meldung('Die lokale KI ist bereit.'); return true; } catch (e) { console.error('Denker:', e.message); f.meldung(/halt/.test(e.message) ? 'Laden angehalten. Es geht später dort weiter.' : 'Das Sprachmodell ließ sich nicht laden. Bist du online?'); return false; } },
+    async frage(nachrichten, { max = 400, temperatur = .3, bei } = {}) { D.stopp(); await lauf?.catch(() => {}); clearTimeout(uhr); const n = ++nr; let text = ''; offen.set(n, d => { if (d.stueck) text += d.stueck; bei?.({ text, gelesen: d.gelesen }); }); lauf = frag('ki.frage', { auftrag: n, p: datei(), nachrichten, max, temperatur }); try { const r = await lauf; return { text: r.text, warum: r.warum, ms: r.ms, stuecke: r.stuecke }; } finally { offen.delete(n); uhr = setTimeout(() => ruf('ki.zu'), 120_000); } },
+    stopp() { ruf('ki.stopp'); }, weg() { D.zu(); fs.rmSync(ort, { recursive: true, force: true }); da = false; },
+  };
+  Object.assign(L.s, { denkerStand() { return { da: D.da, groesse: D.groesse(), laedt, name: M.name, gb: M.bytes / 1e9 }; }, async denkerHole(l) { return D.bereit(L.fensterVon(l.id)); }, denkerStopp() { D.stoppLaden(); }, denkerWeg() { D.stoppLaden(); D.weg(); } });
+}

@@ -1,0 +1,18 @@
+{
+  "name": "pr01ect-android",
+  "private": true,
+  "type": "module",
+  "description": "Baut die Oberflaeche und die Logik der Android-App aus den Quellen des Browsers",
+  "scripts": { "bau": "node bau.mjs", "test": "node --test pruefung/" },
+  "dependencies": {
+    "@noble/ciphers": "2.5.0",
+    "@noble/curves": "2.5.2",
+    "@noble/hashes": "2.5.1",
+    "buffer": "6.0.3",
+    "esbuild": "0.28.2",
+    "events": "3.3.0",
+    "fflate": "0.8.4",
+    "jsqr": "1.4.0",
+    "path-browserify": "1.0.1"
+  }
+}
