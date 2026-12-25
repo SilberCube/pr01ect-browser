@@ -32,17 +32,26 @@ class Flaeche(h: Haupt) : GeckoView(h) {
     var ecke = 0f; var hoch = 0; var bereit = false; private var dann = ArrayList<() -> Unit>()
     private fun textur(v: ViewGroup): android.view.TextureView? { for (i in 0 until v.childCount) { val k = v.getChildAt(i); if (k is android.view.TextureView) return k; if (k is ViewGroup) textur(k)?.let { return it } }; return null }
     fun wennBereit(f: () -> Unit) { if (bereit) f() else dann += f }
-    private val klein = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888); private val punkte = IntArray(64); private var runde = 0
+    private val klein = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888); private val punkte = IntArray(64)
     private fun leer(): Boolean { val t = textur(this) ?: return false; if (!t.isAvailable) return true; return runCatching { t.getBitmap(klein); klein.getPixels(punkte, 0, 8, 0, 0, 8, 8); punkte.all { it and 0xffffff == 0 } }.getOrDefault(false) }
     /** Eine frisch angehaengte Flaeche ist erst schwarz. Fast unsichtbar warten, bis Gecko etwas gezeichnet hat. */
     fun warte(allein: Boolean) { val w: View = textur(this) ?: this; w.alpha = .01f; if (allein) setBackgroundColor(if (Gecko.rt.settings.preferredColorScheme == 1) 0xff1b1720.toInt() else Color.WHITE); val bis = SystemClock.uptimeMillis() + 1600
-        fun schau() { if (bereit) return; if (!leer() || SystemClock.uptimeMillis() > bis) { bereit = true; w.animate().alpha(1f).setDuration(110).withEndAction { background = null; for (f in dann) f(); dann.clear() }.start() } else postDelayed({ schau() }, 24) }; post { schau() }; wache("neu") }
-    /** Ruhige Seiten zeichnet Gecko nach dem Anhaengen manchmal nicht noch einmal und die Flaeche bliebe schwarz. Ein Stoss an der Groesse holt das Bild. */
-    fun wache(grund: String) { val meine = ++runde; val ab = SystemClock.uptimeMillis(); var stoss = 0
-        fun schau() { if (meine != runde || !isAttachedToWindow) return; val t = SystemClock.uptimeMillis() - ab; if (!leer()) { if (stoss > 0) android.util.Log.w("pr01ect", "Flaeche $grund: hell nach $stoss Stoessen, $t ms"); return }
-            if (t > 6000) { android.util.Log.w("pr01ect", "Flaeche $grund: bleibt schwarz"); return }
-            if (t > 300 + 400 * stoss) { stoss++; if (stoss == 4 || stoss == 8) session?.let { x -> releaseSession(); setSession(x) } else textur(this)?.let { k -> val lp = k.layoutParams; val h = lp.height; lp.height = k.height - 1; k.layoutParams = lp; postDelayed({ lp.height = h; k.layoutParams = lp }, 60) } }
-            postDelayed({ schau() }, 80) }; post { schau() } }
+        fun schau() { if (bereit) return; if (!leer() || SystemClock.uptimeMillis() > bis) { bereit = true; w.animate().alpha(1f).setDuration(110).withEndAction { background = null; for (f in dann) f(); dann.clear() }.start() } else postDelayed({ schau() }, 24) }; post { schau() }; wache() }
+    /** Aendert sich die Groesse, waehrend Gecko zeichnet, ist manchmal das letzte Bild schwarz und ruhige Seiten holen es nicht nach.
+     *  Darum: Kommt eine Weile kein neues Bild und das letzte ist leer, gibt ein kleiner Stoss an der Groesse den Anlass fuer ein neues. */
+    private var stoss = 0; private val pruefer = Runnable { pruefe() }
+    fun wache() { val t = textur(this) ?: return; val alt = t.surfaceTextureListener; if (alt != null && alt !is Lauscher) t.surfaceTextureListener = Lauscher(alt); spaeter(260) }
+    private fun spaeter(ms: Long) { removeCallbacks(pruefer); postDelayed(pruefer, ms) }
+    private fun pruefe() { if (!isAttachedToWindow) return; if (!leer()) { if (stoss > 0) android.util.Log.w("pr01ect", "Flaeche hell nach $stoss Stoessen"); stoss = 0; return }
+        if (stoss >= 9) { if (stoss == 9) android.util.Log.w("pr01ect", "Flaeche bleibt schwarz"); stoss = 10; return }
+        stoss++; if (stoss % 5 == 0) session?.let { x -> releaseSession(); setSession(x) } else textur(this)?.let { k -> val lp = k.layoutParams; val h = lp.height; lp.height = k.height - 1; k.layoutParams = lp; postDelayed({ lp.height = h; k.layoutParams = lp }, 50) }
+        spaeter(260L + 60 * stoss) }
+    private inner class Lauscher(val alt: android.view.TextureView.SurfaceTextureListener) : android.view.TextureView.SurfaceTextureListener {
+        override fun onSurfaceTextureAvailable(t: android.graphics.SurfaceTexture, w: Int, h: Int) = alt.onSurfaceTextureAvailable(t, w, h)
+        override fun onSurfaceTextureSizeChanged(t: android.graphics.SurfaceTexture, w: Int, h: Int) = alt.onSurfaceTextureSizeChanged(t, w, h)
+        override fun onSurfaceTextureDestroyed(t: android.graphics.SurfaceTexture) = alt.onSurfaceTextureDestroyed(t)
+        override fun onSurfaceTextureUpdated(t: android.graphics.SurfaceTexture) { alt.onSurfaceTextureUpdated(t); if (stoss == 0 || stoss == 10) spaeter(160) }
+    }
     init { setViewBackend(BACKEND_TEXTURE_VIEW); coverUntilFirstPaint(Color.TRANSPARENT); setAutofillEnabled(false); if (android.os.Build.VERSION.SDK_INT >= 28) { outlineAmbientShadowColor = 0; outlineSpotShadowColor = 0 }; clipToOutline = true; outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, ecke) } } }
 }
 
@@ -99,8 +108,8 @@ class Seiten(val h: Haupt) {
     fun lage(d: JSONObject) {
         val f = h.dichte; alles = d.optBoolean("alles"); val l = d.getJSONArray("l"); val neu = ArrayList<Platz>(); val da = HashSet<Int>(); val frisch = ArrayList<Flaeche>()
         for (i in 0 until l.length()) { val e = l.getJSONObject(i); val s = alle[e.getInt("id")] ?: continue; if (s.s.isOpen || erwDa) auf(s); da += s.id
-            val v = s.flaeche ?: Flaeche(h).also { v -> s.flaeche = v; h.seiten.addView(v); v.setSession(s.s); frisch += v; s.s.setActive(true); s.s.setPriorityHint(1); rt.webExtensionController.setTabActive(s.s, true); s.s.selectionActionDelegate = Auswahl(s) }
-            val x = (e.getDouble("x") * f).toFloat(); val y = (e.getDouble("y") * f).toFloat(); val w = Math.round(e.getDouble("w") * f).toInt(); val hh = Math.round(e.getDouble("h") * f).toInt(); val lp = v.layoutParams as ViewGroup.MarginLayoutParams
+            val x = (e.getDouble("x") * f).toFloat(); val y = (e.getDouble("y") * f).toFloat(); val w = Math.round(e.getDouble("w") * f).toInt(); val hh = Math.round(e.getDouble("h") * f).toInt()
+            val v = s.flaeche ?: Flaeche(h).also { v -> s.flaeche = v; h.seiten.addView(v, android.widget.FrameLayout.LayoutParams(w, hh).apply { leftMargin = x.toInt(); topMargin = y.toInt() }); v.setSession(s.s); frisch += v; s.s.setActive(true); s.s.setPriorityHint(1); rt.webExtensionController.setTabActive(s.s, true); s.s.selectionActionDelegate = Auswahl(s) }; val lp = v.layoutParams as ViewGroup.MarginLayoutParams
             if (lp.width != w || lp.height != hh || lp.leftMargin != x.toInt() || lp.topMargin != y.toInt()) { lp.width = w; lp.height = hh; lp.leftMargin = x.toInt(); lp.topMargin = y.toInt(); v.layoutParams = lp }
             val r = (e.optDouble("r", 0.0) * f).toFloat(); if (v.ecke != r) { v.ecke = r; v.clipToOutline = r > 0; v.invalidateOutline() }; if (v.hoch != e.getInt("z")) { v.hoch = e.getInt("z"); v.z = v.hoch.toFloat() }
             neu += Platz(x, y, w.toFloat(), hh.toFloat(), e.getInt("z"), s) }
@@ -143,7 +152,7 @@ class Seiten(val h: Haupt) {
             override fun onCrash(x: GeckoSession) = sag(s, "absturz", "grund" to "crashed")
             override fun onKill(x: GeckoSession) = sag(s, "absturz", "grund" to "killed")
             override fun onCloseRequest(x: GeckoSession) = sag(s, "schliessen")
-            override fun onFirstContentfulPaint(x: GeckoSession) { sag(s, "bild"); s.flaeche?.wache("bild") }
+            override fun onFirstContentfulPaint(x: GeckoSession) { sag(s, "bild"); s.flaeche?.wache() }
             override fun onSlowScript(x: GeckoSession, d: String): GeckoResult<SlowScriptResponse>? { sag(s, "haengt", "an" to true); return GeckoResult.fromValue(SlowScriptResponse.CONTINUE) }
         }
         g.scrollDelegate = object : GeckoSession.ScrollDelegate { override fun onScrollChanged(x: GeckoSession, a: Int, y: Int) { s.scrollGenau = y; if (abs(y - s.scrollY) > 30 * h.dichte) { h.sag("leiste", obj("id" to s.id, "runter" to (y > s.scrollY && y > 60 * h.dichte))); s.scrollY = y } } }
