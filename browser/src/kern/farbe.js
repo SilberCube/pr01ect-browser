@@ -12,6 +12,10 @@ export const T_HELL = '#170a2b', T2_HELL = '#5f5373', T_DUNKEL = '#f1ebfa', T2_D
 // Farbton 0-360, Saettigung und Helligkeit 0-1
 export const ausHsl = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return hex([f(0), f(8), f(4)]); };
 export const alsHsl = h => { const [r, g, b] = zahl(h).map(c => c / 255), x = Math.max(r, g, b), n = Math.min(r, g, b), d = x - n, l = (x + n) / 2; return [d ? 60 * (x === r ? ((g - b) / d + 6) % 6 : x === g ? (b - r) / d + 2 : (r - g) / d + 4) : 0, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
+// Lebendige Farbwelten: Farbtoene wandern mit der Uhrzeit, morgens und abends waermer, nachts kuehler. Helligkeit und Hauptfarbe bleiben, damit die Schrift lesbar bleibt.
+const LAUF = [[0, -26, 1], [5, -16, 1], [7.5, 30, 1.18], [11, 5, 1], [14, -9, 1], [17, 8, 1.05], [20, 36, 1.2], [22.5, -6, 1.05], [24, -26, 1]];
+export function drift(stunde) { const s = ((stunde % 24) + 24) % 24, i = LAUF.findIndex(x => x[0] > s), a = LAUF[i - 1], b = LAUF[i], n = (s - a[0]) / (b[0] - a[0]), w = n * n * (3 - 2 * n); return [a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w]; }
+export const wandert = (farbe, anteil, [grad, satt]) => `oklch(from ${farbe} l calc(c * ${(1 + (satt - 1) * Math.abs(anteil)).toFixed(3)}) calc(h + ${(grad * anteil).toFixed(1)}))`;
 export function weltFarben({ farben, kraft }, dunkel) {
   const [a, b = a, c = b] = farben, grund = dunkel ? '#0c0713' : '#ffffff', t2 = dunkel ? T2_DUNKEL : T2_HELL, satt = f => { let n = dunkel ? .1 + kraft / 100 * .38 : .1 + kraft / 100 * .5; while (n > .04 && kontrast(mische(f, grund, n), t2) < 4.5) n -= .02; return mische(f, grund, n); };
   let akzent = a, i = 0; while (i++ < 24 && kontrast(akzent, dunkel ? satt(a) : satt(a)) < 4.5) akzent = mische(akzent, dunkel ? '#ffffff' : '#000000', .9);

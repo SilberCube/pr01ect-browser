@@ -32,7 +32,7 @@ export class Sitzungen {
               const v = this.angehoben.get(wc); if (!(v && v.url === url && Date.now() - v.zeit < 8000)) { this.angehoben.set(wc, { url, host: h, zeit: Date.now() }); u.protocol = 'https:'; url = u.href; }
               else { L.ansichten.nurUnsicher(wc, url); return cb({ cancel: true }); }
             }
-          } if (L.istGefahr(d.url)) { L.ansichten.gefahr(d.webContents?.id, d.url); return cb({ cancel: true }); }
+          } if (L.istGefahr(d.url)) { L.ansichten.gefahr(d.webContents?.id, d.url); return cb({ cancel: true }); } if (L.fokus.sperrt(d.url)) { L.ansichten.imFokus(d.webContents?.id, d.url); return cb({ cancel: true }); }
           return cb(url === d.url ? {} : { redirectURL: url });
         }
         if (d.resourceType === 'subFrame' && L.istGefahr(d.url)) return cb({ cancel: true }); const quelle = seite(d) || d.referrer; if (!quelle || this.ausnahme(quelle, ktx)) return cb({});
@@ -48,7 +48,7 @@ export class Sitzungen {
     const lese = (h, r) => heute.has(h + r) ? true : merk ? merk.get(h + r) ?? null : ktx.speicher.recht(h, profil, r);
     s.pr01ectRecht = (url, r) => lese(kennung(url), r);
     L.geraeteWahl(s); if (!ktx.privat) L.erweiterungen.fuer(s);
-    s.setPermissionCheckHandler((wc, recht, origin) => FREI.has(recht) || lese(kennung(origin), recht) === true);
+    s.setPermissionCheckHandler((wc, recht, origin) => !(recht === 'notifications' && L.fokus.an) && (FREI.has(recht) || lese(kennung(origin), recht) === true));
     s.setPermissionRequestHandler((wc, recht, cb, d) => {
       if (FREI.has(recht)) return cb(true); if (!Object.hasOwn(FRAGBAR, recht)) return cb(false);
       const h = kennung(d.requestingUrl ?? wc.getURL()), w = lese(h, recht); if (w !== null && recht !== 'openExternal') return cb(w);

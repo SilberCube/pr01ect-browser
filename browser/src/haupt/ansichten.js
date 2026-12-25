@@ -1,7 +1,7 @@
 // Verwaltet die echten Chromium-Ansichten hinter den Tabs: erzeugen, laden, schlafen legen, aufwecken.
 import { WebContentsView, dialog, nativeTheme } from 'electron'; import path from 'node:path'; import fs from 'node:fs'; import { randomUUID } from 'node:crypto';
 import { hostVon, kurz, mitWww } from '../kern/adresse.js'; import { boostCss, boostJs } from '../kern/boost.js'; import { SEITENTEXT, BERUEHRT, VERGLEICH, RAHMEN, leser } from './skripte.js';
-const PRE = n => path.join(import.meta.dirname, '../preload', n), WELT = 991;
+const PRE = n => path.join(import.meta.dirname, '../preload', n), WELT = 991; export { WELT };
 export const BOX = (L, o) => ({ ...o, message: L.T(o.message), ...(o.detail && { detail: L.T(o.detail) }), buttons: o.buttons.map(b => L.T(b)) });
 export const intern = url => /^pr01ect:/i.test(url);
 
@@ -30,7 +30,7 @@ export class Ansichten {
     this.los(n, wc => { if (e && e.url === t.url) wc.navigationHistory.restore(h).catch(() => {}); else wc.loadURL(t.url).catch(() => {}); }); return n;
   }
   laden(id, url, ktx) {
-    const l = this.m.get(id); if (l) { l.fehler = null; l.blockiert = 0; }
+    const l = this.m.get(id); if (l) { l.fehler = null; l.blockiert = 0; l.getippt = true; }
     if (!l?.view || l.view.webContents.isDestroyed() || l.intern !== intern(url)) { if (l?.view) this.zerstoere(id, true); ktx.modell.tabAendern(id, { url }); if (l) l.schlaf = null; this.hole(id, ktx); this.L.fensterNeu(); }
     else this.los(l, wc => wc.loadURL(url).catch(() => {}));
   }
@@ -54,6 +54,7 @@ export class Ansichten {
   }
   gesperrt(wcId, url) { const l = this.vonWc(wcId); if (!l) return; l.blockiert++; const h = hostVon(url); l.sperren[h] = (l.sperren[h] ?? 0) + 1; if (!l.ktx.privat) this.L.zaehle(h); this.L.sende(); }
   nurUnsicher(wcId, url) { const l = this.vonWc(wcId); if (l) setImmediate(() => { l.fehler = { art: 'http', url, host: hostVon(url) }; l.laedt = false; this.L.fensterNeu(); }); }
+  imFokus(wcId, url) { const l = this.vonWc(wcId); if (l) l.fokusUrl = url, setImmediate(() => { l.fehler = this.L.fokus.schild(url); l.laedt = false; this.L.fensterNeu(); }); }
   gefahr(wcId, url) { const l = this.vonWc(wcId); if (l) { l.gewarnt = url; setImmediate(() => { l.fehler = { art: 'gefahr', url, host: hostVon(url) }; l.laedt = false; this.L.fensterNeu(); }); } }
   frage(wcId, f) { const l = this.vonWc(wcId); if (!l) return f.antwort(false); this.fragen.push({ id: randomUUID().slice(0, 8), tab: l.id, ...f }); this.L.sende(); }
   downloadBegonnen(wc) { const l = wc && this.vonWc(wc.id); if (l && !wc.isDestroyed() && /^(about:blank)?$/.test(wc.getURL()) && !wc.navigationHistory.canGoBack()) setTimeout(() => { if (this.m.get(l.id) === l) this.L.tabWeg(l.id); }, 50); }
@@ -68,17 +69,17 @@ export class Ansichten {
     wc.on('did-navigate', (_, url, code) => {
       if (l.grund && !l.intern) { l.grund = false; l.view?.setBackgroundColor('#ffffff'); }   // Seiten ohne eigenen Hintergrund erwarten Weiss
       if (l.www) { const n = wc.navigationHistory, i = n.getActiveIndex() - 1; if (i >= 0 && n.getEntryAtIndex(i)?.url === l.www.alt) n.removeEntryAtIndex(i); } l.url = url; l.www = null; l.festgelegt = true; l.icon = null; { const f = L.fensterVon(l.id); if (f?.fuell?.l === l) L.fuellZu(f); } L.sitzungen.angehoben.delete(wc.id); setze({ url, icon: null, zuletzt: tab()?.zuletzt }); nav();
-      if (/^https?:/.test(url)) { if (code < 400) sp()?.besuch(url, ''); wc.setZoomLevel(L.zoomFuer(l.ktx, hostVon(url))); this.boostAnwenden(l); const k = L.sitzungen.ausnahme(url, l.ktx) ? null : L.schutz.kosmetik(url); if (k?.css) wc.insertCSS(k.css, { cssOrigin: 'user' }).catch(() => {}); }
+      if (/^https?:/.test(url)) { if (code < 400) { sp()?.besuch(url, ''); L.spurNach(l, url); } wc.setZoomLevel(L.zoomFuer(l.ktx, hostVon(url))); this.boostAnwenden(l); const k = L.sitzungen.ausnahme(url, l.ktx) ? null : L.schutz.kosmetik(url); if (k?.css) wc.insertCSS(k.css, { cssOrigin: 'user' }).catch(() => {}); }
     });
-    wc.on('dom-ready', () => this.boostSkript(l));
-    wc.on('did-navigate-in-page', (_, url, haupt) => { if (!haupt) return; if (url.split('#')[0] !== l.url.split('#')[0]) { sp()?.besuch(url, ''); clearTimeout(l.spaeter); l.spaeter = setTimeout(() => this.nachbereiten(l, wc), 2500); } l.url = url; setze({ url }); nav(); });
+    wc.on('dom-ready', () => { this.boostSkript(l); L.markenZeigen(l); });
+    wc.on('did-navigate-in-page', (_, url, haupt) => { if (!haupt) return; if (url.split('#')[0] !== l.url.split('#')[0]) { sp()?.besuch(url, ''); L.spurNach(l, url); setTimeout(() => L.markenZeigen(l), 600); clearTimeout(l.spaeter); l.spaeter = setTimeout(() => this.nachbereiten(l, wc), 2500); } l.url = url; setze({ url }); nav(); });
     wc.on('page-title-updated', (_, titel) => { setze({ titel }); if (/^https?:/.test(l.url)) sp()?.titel(l.url, titel); });
     wc.on('page-favicon-updated', (_, u) => { const url = u.find(x => /^https?:/.test(x)) ?? u[0]; if (url) this.iconHolen(l, wc, url, setze); });
     wc.on('did-fail-load', (_, code, text, url, haupt) => {
       if (!haupt || code === -3 || code === -27) return;
-      const w = l.gewarnt !== url && l.www?.alt !== url && mitWww(url, code); if (w) { l.www = { alt: url, neu: w }; setImmediate(() => { if (!wc.isDestroyed() && l.www?.neu === w) wc.loadURL(w).catch(() => {}); }); return; }
+      const w = l.gewarnt !== url && l.fokusUrl !== url && l.www?.alt !== url && mitWww(url, code); if (w) { l.www = { alt: url, neu: w }; setImmediate(() => { if (!wc.isDestroyed() && l.www?.neu === w) wc.loadURL(w).catch(() => {}); }); return; }
       if (l.www) { if (l.www.neu === url) url = l.www.alt; l.www = null; } const a = L.sitzungen.angehoben.get(wc.id), h = hostVon(url); l.laedt = false;
-      l.fehler = code === -20 && l.gewarnt === url ? { art: 'gefahr', url, host: h } : a && hostVon(a.url) === h && ![-105, -137, -106, -21].includes(code) ? { art: 'http', url: a.url, host: h } : { art: code <= -200 && code > -300 ? 'zertifikat' : code === -105 || code === -137 ? 'name' : code === -106 || code === -21 ? 'offline' : 'netz', code, text, url, host: h };
+      l.fehler = code === -20 && l.gewarnt === url ? { art: 'gefahr', url, host: h } : code === -20 && l.fokusUrl === url && this.L.fokus.sperrt(url) ? this.L.fokus.schild(url) : a && hostVon(a.url) === h && ![-105, -137, -106, -21].includes(code) ? { art: 'http', url: a.url, host: h } : { art: code <= -200 && code > -300 ? 'zertifikat' : code === -105 || code === -137 ? 'name' : code === -106 || code === -21 ? 'offline' : 'netz', code, text, url, host: h };
       setze({ url }); L.fensterNeu();
     });
     wc.on('render-process-gone', (_, d) => { if (d.reason === 'clean-exit') return; l.laedt = false; l.fehler = { art: 'absturz', url: l.url, host: hostVon(l.url), text: d.reason }; L.fensterNeu(); });
@@ -88,7 +89,7 @@ export class Ansichten {
     wc.on('focus', () => L.fensterVon(l.id)?.fokusTab(l.id));
     wc.on('input-event', (_, e) => { if (/^(mouseDown|keyDown|rawKeyDown|gestureTap|touchStart)$/.test(e.type)) l.eingabe = Date.now(); if (e.type === 'mouseDown') { l.maus = { x: e.x, y: e.y }; const f = L.fensterVon(l.id); if (f?.fuell) L.fuellZu(f); } });
     wc.on('enter-html-full-screen', () => L.fensterVon(l.id)?.vollbild(l.id)); wc.on('leave-html-full-screen', () => L.fensterVon(l.id)?.vollbild(null));
-    wc.on('context-menu', (_, p) => L.fensterVon(l.id)?.seitenmenue(l, p));
+    wc.on('context-menu', async (_, p) => { const marke = await L.markeBei(l, p.x, p.y); L.fensterVon(l.id)?.seitenmenue(l, p, marke); });
     wc.on('found-in-page', (_, r) => L.fensterVon(l.id)?.gefunden(r));
     wc.on('destroyed', () => { if (this.m.get(l.id) === l && l.wcId === wc.id) L.tabWeg(l.id); });
     L.bluetooth(wc); wc.on('will-prevent-unload', e => { const f = L.fensterVon(l.id), r = dialog.showMessageBoxSync(f?.win, BOX(L, { type: 'question', message: 'Seite verlassen?', detail: 'Eingaben auf dieser Seite gehen möglicherweise verloren.', buttons: ['Verlassen', 'Bleiben'], defaultId: 1, cancelId: 1 })); if (r === 0) e.preventDefault(); else l.bleibt?.(); });

@@ -1,4 +1,5 @@
 // Deutet Eingaben der Befehlsleiste: Adresse, Schlagwortsuche, Rechnung oder Websuche.
+import { rechneEinheiten, werkstoff } from './einheiten.js';
 export const SUCHMASCHINEN = {
   duckduckgo: { name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q=%s' },
   google: { name: 'Google', url: 'https://www.google.com/search?q=%s' },
@@ -38,8 +39,8 @@ export function deute(text, { suchmaschine = 'duckduckgo', schlagworte = {} } = 
   if (Object.hasOwn(schlagworte, t.toLowerCase()) && !schlagworte[t.toLowerCase()][1].includes('%s')) return { art: 'adresse', url: schlagworte[t.toLowerCase()][1] };
   const [, k, rest] = /^@?(\S+)\s+(.+)$/s.exec(t) ?? [];
   if (k) { const w = k.toLowerCase(), s = [schlagworte, SCHLAGWORTE].find(l => Object.hasOwn(l, w) && (l[w][1].includes('%s')))?.[w]; if (s) return { art: 'schlagwort', name: s[0], url: fuelle(s[1], rest), begriff: rest }; }
-  const r = rechne(t), s = SUCHMASCHINEN[suchmaschine] ?? { name: 'Suche', url: suchmaschine.includes('%s') ? suchmaschine : SUCHMASCHINEN.duckduckgo.url };
-  return { art: 'suche', name: s.name, url: fuelle(s.url, t), begriff: t, ...(r !== null && { rechnung: r }) };
+  const g = rechneEinheiten(t), r = g?.text ?? rechne(t), m = werkstoff(t), s = SUCHMASCHINEN[suchmaschine] ?? { name: 'Suche', url: suchmaschine.includes('%s') ? suchmaschine : SUCHMASCHINEN.duckduckgo.url };
+  return { art: 'suche', name: s.name, url: fuelle(s.url, t), begriff: t, ...(r !== null && { rechnung: r, ...(g?.auch && { rechnungAuch: g.auch }) }), ...(m && { werkstoff: m }) };
 }
 
 // Kleiner Taschenrechner. Eigener Parser, damit nie Code aus einer Eingabe laeuft.

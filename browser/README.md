@@ -9,7 +9,7 @@ Ein Browser mit Seitenleiste, getrennten Bereichen und Gedächtnis. Webseiten ze
 | Idee | So geht es |
 |---|---|
 | Viel Platz für die Seite | Keine Leiste oben: Adresse und Fensterknöpfe stehen in der Seitenleiste. Strg+B versteckt sie, am linken Rand gleitet sie herein. Wer es klassisch mag, schaltet die Leiste in den Einstellungen nach oben |
-| Farbwelten | Rechtsklick auf den Bereichsnamen: Verlauf aus bis zu drei Farben je Bereich, die Schrift bleibt dabei lesbar |
+| Farbwelten | Rechtsklick auf den Bereichsnamen: Verlauf aus bis zu drei Farben je Bereich, die Schrift bleibt dabei lesbar. Sie wandern leicht mit der Uhrzeit (abschaltbar) |
 | Peek | Links aus angehefteten Tabs öffnen sich als schwebende Karte, mit Umschalt+Klick jeder Link. Ein Klick macht daraus einen Tab |
 | Easel | Freie Fläche für Bilder, Notizen, Zeichnungen und Seitenausschnitte, speicherbar als Bild |
 | Videos laufen weiter | Beim Tabwechsel zeigt sich ein Video mit Ton als kleines Fenster |
@@ -18,6 +18,14 @@ Ein Browser mit Seitenleiste, getrennten Bereichen und Gedächtnis. Webseiten ze
 | Bereiche | Plus unten links. Jeder Bereich hat auf Wunsch eigene Logins. Wechsel mit Alt+1 bis 9 |
 | Geteilte Ansicht | Strg+Umschalt+E, bis zu vier Seiten |
 | Logbuch | Strg+Umschalt+F: findet gelesene Seiten über ihren Text. Alles bleibt lokal |
+| Gedächtnis | Markierungen (Strg+Umschalt+H) bleiben auf der Seite stehen, Quellen (Strg+Umschalt+Q) werden zu fertigen Belegen nach DIN ISO 690, APA oder IEEE samt BibTeX und Word. Der Faden zeigt als Karte, welche Seite zu welcher führte, die Zeitreise holt Tabs von gestern oder letzter Woche zurück |
+| Fokus | Ein Bereich, eine Zeit: Ablenkende Seiten, andere Bereiche und Meldungen warten |
+| Beobachter | Ein Stück einer Seite anklicken, zum Beispiel einen Preis: pr01ect sieht nach und meldet sich, solange es läuft |
+| Live-Kacheln | Angeheftete Tabs zeigen Ungelesenes, den nächsten Termin (iCal) oder einen Teil der Seite |
+| Abläufe | Bereich, Seiten und Anordnung auf einen Schlag, auch zu einer festen Uhrzeit |
+| Rechnen mit Einheiten | In der Befehlsleiste: `12 kN / 40 mm²`, `20 °C in °F`, `S235` |
+| Klicken ohne Maus | Strg+Umschalt+K zeigt an jedem Link einen Buchstaben |
+| Drucken | Strg+P: Vorschau mit Blättern, Rändern, mehreren Seiten je Blatt, auch als PDF |
 | Boosts | Strg+Umschalt+B: Farben, Schrift, Elemente ausblenden, eigenes CSS und JavaScript je Webseite |
 | Schutz | Schild in der Adresszeile: Werbung, Tracker, Cookie-Banner, Drittanbieter-Cookies, HTTPS |
 | Leseansicht | F9, mit Vorlesen |

@@ -11,7 +11,7 @@ export function arcEin(L) {
       const o = l.ktx.modell.finde(l.id); return !!o && o.ort !== 'heute' && hauptdomain(url) !== hauptdomain(l.url) && !bleibtImTab(url);
     },
     peekAuf(f, url, l) {
-      this.peekZu(f, true); const id = 'peek-' + randomUUID().slice(0, 8), n = this.ansichten.neu(id, l.ktx, l.profil, url); f.peek = { id, von: l.id, neu: true };
+      this.peekZu(f, true); const id = 'peek-' + randomUUID().slice(0, 8), n = this.ansichten.neu(id, l.ktx, l.profil, url); n.herkunft = l.url; f.peek = { id, von: l.id, neu: true };
       if (!f.peekRahmen) { const v = f.peekRahmen = new WebContentsView({ webPreferences: { preload: f.PRE, session: this.internSitzung, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, focusOnNavigation: false } }); v.setBackgroundColor('#00000000'); v.setBorderRadius(12); f.eigen(v.webContents); v.webContents.loadURL('pr01ect://peek/').then(() => f.sende(), () => {}); }
       f.peek.rahmen = f.peekRahmen; this.ansichten.los(n, wc => wc.loadURL(url, { httpReferrer: l.url }).catch(() => {})); f.stapel(); f.fokus(); f.sende(); return id;
     },
