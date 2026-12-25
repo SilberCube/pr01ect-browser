@@ -13,7 +13,7 @@ Bauen: `node bau.mjs app/src/main/assets`, dann `gradle assembleArm64Release`. F
 
 ## Grenzen
 
-- Passkeys nutzen die Verwaltung von Android, nicht den Speicher am Rechner.
+- Passkeys liegen wie am Rechner im verschlüsselten Speicher von pr01ect. Mit echten Konten sind sie auf dem Handy noch nicht geprüft.
 - Die lokale KI braucht rund 1,3 GB Platz und mindestens 6 GB Arbeitsspeicher.
 - Entwicklerwerkzeuge, mehrere Fenster und Tastenkürzel gibt es nur am Rechner.
 - Die App kommt nicht aus dem Play Store. Android fragt deshalb beim ersten Mal, ob du die Installation erlaubst.
