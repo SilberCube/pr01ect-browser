@@ -4,7 +4,7 @@ val fassung = (JsonSlurper().parse(rootDir.resolve("../browser/package.json")) a
 val gecko = "162.0.20261218144139"
 android {
     namespace = "app.pr01ect"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         applicationId = "app.pr01ect"; minSdk = 26; targetSdk = 36; versionName = fassung
         versionCode = fassung.split(".").map { it.toInt() }.let { it[0] * 10000 + it[1] * 100 + it[2] }

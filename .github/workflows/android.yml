@@ -25,5 +25,15 @@ jobs:
           export JAVA_HOME=/usr/lib/jvm/temurin-21-jdk-amd64; echo "sdk.dir=$ANDROID_HOME" > local.properties
           set -o pipefail; gradle --console=plain assembleX64Debug assembleArm64Release 2>&1 | grep -v "^> Task\|^$" | tail -150
           ls -la app/build/outputs/apk/*/*/*.apk
+      - name: In echtem Android starten und bedienen
+        timeout-minutes: 22
+        run: |
+          export JAVA_HOME=/usr/lib/jvm/temurin-21-jdk-amd64 PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; sleep 1
+          B="system-images;android-36;google_apis;x86_64"; yes | sdkmanager --install "$B" emulator platform-tools >/dev/null 2>&1; echo no | avdmanager create avd -n t -k "$B" -d pixel_7 >/dev/null 2>&1
+          (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -camera-back virtualscene >/tmp/emu.txt 2>&1 &); timeout 300 adb wait-for-device; timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null)" = 1 ]; do sleep 2; done'; sleep 5; adb shell settings put secure show_ime_with_hard_keyboard 1
+          node pruefung/geraet.mjs app/build/outputs/apk/x64/debug/app-x64-debug.apk || F=1
+          tail -c 14000 aus-bilder/logcat.txt; cd aus-bilder; sudo apt-get install -y -qq imagemagick >/dev/null 2>&1; montage *.png -resize 360x -tile 6x -geometry +6+6 -quality 72 bogen.jpg; echo "BILD-ANFANG"; base64 -w 3000 bogen.jpg; echo "BILD-ENDE"; [ -z "$F" ]
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: apk, path: android/app/build/outputs/apk/**/*.apk, compression-level: 0, retention-days: 5 }

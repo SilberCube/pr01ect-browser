@@ -2,7 +2,7 @@
 import { haken, masse, app, seiteVonTab, webContents, dialog, Notification, nativeTheme } from '../schicht/electron.js'; import { ruf, frag, auf, INFO } from '../schicht/nativ.js'; import { hostVon } from '@browser/kern/adresse.js'; import { hauptdomain } from '@browser/kern/schutz.js'; import { zustandVon } from './verbinden.js';
 export function sichtEin(L) {
   const F = () => L.letztes ?? L.fenster[0], wcVon = f => L.ansichten.wc(f.vorn), akt = f => L.ansichten.lauf(f.vorn), web = u => /^https?:/.test(u ?? '');
-  L.bluetooth = () => {}; L.geraeteWahl = () => {}; L.schwebe = () => {}; haken.proxy = () => L.einst.proxy; haken.desktop = () => !!L.einst.immerDesktop;
+  if (INFO.debug) globalThis.pr01ectL = L; L.bluetooth = () => {}; L.geraeteWahl = () => {}; L.schwebe = () => {}; haken.proxy = () => L.einst.proxy; haken.desktop = () => !!L.einst.immerDesktop;
   // --- Rueckfragen des Browsers und der Seiten
   haken.box = async o => { const f = F(); if (!f) return { response: o.cancelId ?? 0 }; const b = o.buttons ?? ['OK'], r = await L.dialog(f, { titel: o.message, text: o.detail, ...(o.checkboxLabel && { schalter: [['haken', o.checkboxLabel, false]] }), ...(b.length > 1 && { ja: b[0], nein: b[1] }) }); return { response: r ? 0 : o.cancelId ?? b.length - 1, checkboxChecked: !!r?.haken }; };
   haken.datei = async o => { const r = await frag('dateiWahl', { ordner: !!o.properties?.includes('openDirectory'), endungen: o.filters?.flatMap(x => x.extensions) ?? [] }); return r?.l ?? null; };
@@ -17,7 +17,7 @@ export function sichtEin(L) {
     gib({ ja: false });
   };
   // --- Zurueck-Geste: immer die oberste Ebene
-  haken.zurueck = () => { const f = F(); if (!f) return ruf('hinten'); if (f.modus && !f.modus.ruhig) return f.modus.art === 'dialog' ? L.o.dialogAntwort(f, null) : f.schliesseOverlay(); if (!f.zu || f.blatt) return f.tafel(null); if (f.voll) return ruf('sitzung.tu', { id: L.ansichten.wc(f.voll)?.sid, was: 'vollAus' }); if (f.peekDa) { const w = wcVon(f); return w?.navigationHistory.canGoBack() ? w.navigationHistory.goBack() : L.peekZu(f); } const l = akt(f), w = wcVon(f); if (l?.fehler ? l.zurueck : w?.navigationHistory.canGoBack()) return L.a.zurueck(f); if (f.art === 'mini') return f.win.close(); if (l && (l.ausPopup || l.vonAussen)) { const aussen = l.vonAussen; L.schliesse(l.id, f); if (aussen) ruf('hinten'); return; } ruf('hinten'); };
+  haken.zurueck = () => { if (haken.ganz) return haken.ganz(); const f = F(); if (!f) return ruf('hinten'); if (f.modus && !f.modus.ruhig) return f.modus.art === 'dialog' ? L.o.dialogAntwort(f, null) : f.schliesseOverlay(); if (!f.zu || f.blatt) return f.tafel(null); if (f.voll) return ruf('sitzung.tu', { id: L.ansichten.wc(f.voll)?.sid, was: 'vollAus' }); if (f.peekDa) { const w = wcVon(f); return w?.navigationHistory.canGoBack() ? w.navigationHistory.goBack() : L.peekZu(f); } const l = akt(f), w = wcVon(f); if (l?.fehler ? l.zurueck : w?.navigationHistory.canGoBack()) return L.a.zurueck(f); if (f.art === 'mini') return f.win.close(); if (l && (l.ausPopup || l.vonAussen)) { const aussen = l.vonAussen; L.schliesse(l.id, f); if (aussen) ruf('hinten'); return; } ruf('hinten'); };
   haken.leiste = d => { const f = F(); if (f && wcVon(f)?.sid === d.id) f.schrumpfe(d.runter && L.einst.leisteWeg); };
   haken.masse = () => { for (const f of L.fenster) { f.layout(); f.sende(true); } };
   // --- Von aussen: Links anderer Apps, Teilen, Kurzbefehle, Widget

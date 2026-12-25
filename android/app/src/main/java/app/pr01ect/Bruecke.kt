@@ -77,7 +77,7 @@ class Bruecke(val h: Haupt) {
             "oeffneDatei" -> ui { val f = File(d.getString("p")); try { h.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(h.datei(f), typ(f.name)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) } catch (e: Exception) { try { h.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(typ(f.name)).putExtra(Intent.EXTRA_STREAM, h.datei(f)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)) } catch (e: Exception) { Log.w("pr01ect", "oeffnen", e) } } }
             "zeigeDownloads" -> ui { try { h.startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)) } catch (e: Exception) { Log.w("pr01ect", "Downloads", e) } }
             "thema" -> ui { Gecko.rt.settings.preferredColorScheme = when (d.optString("art")) { "dark" -> 1; "light" -> 0; else -> -1 } }; "balken" -> ui { h.balken(d.optBoolean("hell")) }
-            "dns" -> ui { Gecko.rt.settings.apply { trustedRecursiveResolverUri = d.optString("url"); trustedRecursiveResolverMode = when (d.optString("art")) { "off" -> 5; "secure" -> 3; else -> if (d.optString("url").isEmpty()) 5 else 2 } } }; "proxy" -> ui { proxy(d.optString("regel")) }
+            "dns" -> ui { Gecko.rt.settings.apply { setTrustedRecursiveResolverUri(d.optString("url")); setTrustedRecursiveResolverMode(when (d.optString("art")) { "off" -> 5; "secure" -> 3; else -> if (d.optString("url").isEmpty()) 5 else 2 }) } }; "proxy" -> ui { proxy(d.optString("regel")) }
             "einstellungen" -> ui { einstellungen(d) }; "leeren" -> ui { leeren(d) }
             "standard" -> obj("ja" to (if (Build.VERSION.SDK_INT >= 29) h.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_BROWSER) else h.packageManager.resolveActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org")), 0x10000)?.activityInfo?.packageName == h.packageName))
             "standardWerden" -> ui { if (Build.VERSION.SDK_INT >= 29) h.starte(h.getSystemService(RoleManager::class.java).createRequestRoleIntent(RoleManager.ROLE_BROWSER)) { r, _ -> h.sag("standard", obj("ja" to (r == -1))) } else try { h.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } catch (e: Exception) { Log.w("pr01ect", "Standard", e) } }
@@ -94,10 +94,10 @@ class Bruecke(val h: Haupt) {
     }
 
     private fun info() = obj("version" to BuildConfig.VERSION_NAME, "gecko" to BuildConfig.GECKO, "android" to Build.VERSION.RELEASE, "geraet" to (Settings.Global.getString(h.contentResolver, "device_name") ?: Build.MODEL), "sprache" to h.resources.configuration.locales[0].toLanguageTag(), "daten" to h.filesDir.path, "downloads" to downloads.path, "cache" to h.cacheDir.path,
-        "ram" to ActivityManager.MemoryInfo().also { h.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }.totalMem, "dunkel" to (h.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES), "akku" to !(h.getSystemService(android.os.BatteryManager::class.java).isCharging), "test" to h.test, "abi" to Build.SUPPORTED_ABIS[0], "ki" to Ki.da, "masse" to h.masse)
+        "ram" to ActivityManager.MemoryInfo().also { h.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }.totalMem, "dunkel" to (h.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES), "akku" to !(h.getSystemService(android.os.BatteryManager::class.java).isCharging), "test" to h.test, "debug" to BuildConfig.DEBUG, "abi" to Build.SUPPORTED_ABIS[0], "ki" to Ki.da, "masse" to h.masse)
 
     private fun foto(d: JSONObject) {
-        val fertig = { b: Bitmap? -> if (b == null) gib(d, obj("b" to "")) else spaeter(d) { obj("b" to png(b)) } }
+        val fertig: (Bitmap?) -> Unit = { b -> if (b == null) gib(d, obj("b" to "")) else spaeter(d) { obj("b" to png(b)) } }
         val v = if (d.isNull("id") || !d.has("id")) null else h.s.alle[d.getInt("id")]?.flaeche
         if (d.has("id")) { if (v == null || v.width == 0) return fertig(null); (if (d.optBoolean("ganz")) v.captureFullPage() else v.capturePixels()).accept({ fertig(it) }, { fertig(null) }); return }
         val b = Bitmap.createBitmap(h.web.width, h.web.height, Bitmap.Config.ARGB_8888); h.web.draw(android.graphics.Canvas(b)); fertig(b)
