@@ -33,16 +33,16 @@ export class Sitzungen {
               else { L.ansichten.nurUnsicher(wc, url); return cb({ cancel: true }); }
             }
           } if (L.istGefahr(d.url)) { L.ansichten.gefahr(d.webContents?.id, d.url); return cb({ cancel: true }); } if (L.fokus.sperrt(d.url)) { L.ansichten.imFokus(d.webContents?.id, d.url); return cb({ cancel: true }); }
-          return cb(url === d.url ? {} : { redirectURL: url });
+          if (url !== d.url) return cb({ redirectURL: url }); const x = ktx.privat ? null : L.sperrregeln?.pruefe(s, d); return cb(x?.sperre ? { cancel: true } : x?.umleiten ? { redirectURL: x.umleiten } : {});
         }
-        if (d.resourceType === 'subFrame' && L.istGefahr(d.url)) return cb({ cancel: true }); const quelle = seite(d) || d.referrer; if (!quelle || this.ausnahme(quelle, ktx)) return cb({});
-        const r = L.schutz.pruefe({ id: d.id, url: d.url, quelle, typ: d.resourceType }); if (!r) return cb({});
+        if (d.resourceType === 'subFrame' && L.istGefahr(d.url)) return cb({ cancel: true }); const quelle = seite(d) || d.referrer, r = !quelle || this.ausnahme(quelle, ktx) ? null : L.schutz.pruefe({ id: d.id, url: d.url, quelle, typ: d.resourceType });
+        if (!r) { const x = ktx.privat ? null : L.sperrregeln?.pruefe(s, d); if (x?.sperre && d.webContents) L.ansichten.gesperrt(d.webContents.id, d.url); return cb(x?.sperre ? { cancel: true } : x?.umleiten ? { redirectURL: x.umleiten } : {}); }
         if (d.webContents) L.ansichten.gesperrt(d.webContents.id, d.url); cb(r.umleiten ? { redirectURL: r.umleiten } : { cancel: true });
       } catch (e) { console.error('Filter', e); cb({}); }
     });
     const fremd = d => L.einst.dritt && d.resourceType !== 'mainFrame' && drittanbieter(seite(d) || d.referrer, d.url) && (L.sperreAktiv || !L.ausnahmen(ktx).includes(hostVon(seite(d))));
-    s.webRequest.onBeforeSendHeaders((d, cb) => { const h = d.requestHeaders; if (/^https:|^http:\/\/(localhost|127\.0\.0\.1|[^/:]+\.localhost)[:/]/.test(d.url) && !Object.keys(h).some(k => k.toLowerCase() === 'sec-ch-ua')) Object.assign(h, Sitzungen.hinweise); if (L.einst.blocker) h['Sec-GPC'] = '1'; if (!L.sperreAktiv && fremd(d)) for (const k in h) if (k.toLowerCase() === 'cookie') delete h[k]; cb({ requestHeaders: h }); });
-    s.webRequest.onHeadersReceived((d, cb) => { if (d.resourceType === 'mainFrame' && d.webContents) { const l = L.ansichten.vonWc(d.webContents.id); if (l) l.geheim = Object.entries(d.responseHeaders ?? {}).some(([k, v]) => k.toLowerCase() === 'cache-control' && /no-store/i.test(String(v))); } if (!d.responseHeaders || !fremd(d)) return cb({}); const h = { ...d.responseHeaders }; for (const k in h) if (k.toLowerCase() === 'set-cookie') { if (L.sperreAktiv) h[k] = [].concat(h[k]).map(getrennt); else delete h[k]; } cb({ responseHeaders: h }); });
+    s.webRequest.onBeforeSendHeaders((d, cb) => { const h = d.requestHeaders; if (/^https:|^http:\/\/(localhost|127\.0\.0\.1|[^/:]+\.localhost)[:/]/.test(d.url) && !Object.keys(h).some(k => k.toLowerCase() === 'sec-ch-ua')) Object.assign(h, Sitzungen.hinweise); if (L.einst.blocker) h['Sec-GPC'] = '1'; if (!L.sperreAktiv && fremd(d)) for (const k in h) if (k.toLowerCase() === 'cookie') delete h[k]; if (!ktx.privat) L.sperrregeln?.kopf(s, d, 'requestHeaders', h); cb({ requestHeaders: h }); });
+    s.webRequest.onHeadersReceived((d, cb) => { if (d.resourceType === 'mainFrame' && d.webContents) { const l = L.ansichten.vonWc(d.webContents.id); if (l) l.geheim = Object.entries(d.responseHeaders ?? {}).some(([k, v]) => k.toLowerCase() === 'cache-control' && /no-store/i.test(String(v))); } if (!d.responseHeaders) return cb({}); const h = { ...d.responseHeaders }, anders = !ktx.privat && L.sperrregeln?.kopf(s, d, 'responseHeaders', h); if (!fremd(d)) return cb(anders ? { responseHeaders: h } : {}); for (const k in h) if (k.toLowerCase() === 'set-cookie') { if (L.sperreAktiv) h[k] = [].concat(h[k]).map(getrennt); else delete h[k]; } cb({ responseHeaders: h }); });
 
     const kennung = o => { try { return new URL(o).host; } catch { return ''; } }, merk = ktx.privat ? new Map() : null, heute = new Set();   // heute: ohne "Merken" erlaubt, gilt bis zum Beenden
     const lese = (h, r) => heute.has(h + r) ? true : merk ? merk.get(h + r) ?? null : ktx.speicher.recht(h, profil, r);
