@@ -1018,5 +1018,13 @@
 "{} Gruppen angelegt": "{} groups created",
 "Achtung: Sperrregeln von Erweiterungen wirken in pr01ect nicht. Gegen Werbung und Tracker hilft der eingebaute Schutz.": "Note: blocking rules from extensions have no effect in pr01ect. The built-in protection takes care of ads and trackers.",
 "Achtung: Diese Erweiterung braucht Nutzerskripte. Die unterstützt pr01ect nicht, sie wird wahrscheinlich nicht funktionieren.": "Note: this extension needs user scripts. pr01ect does not support them, so it will probably not work.",
-"pr01ect trägt nicht alle Funktionen von Chrome. Manche Erweiterungen laufen deshalb nur teilweise oder gar nicht.": "pr01ect does not support every Chrome feature. Some extensions therefore work only partly or not at all."
+"pr01ect trägt nicht alle Funktionen von Chrome. Manche Erweiterungen laufen deshalb nur teilweise oder gar nicht.": "pr01ect does not support every Chrome feature. Some extensions therefore work only partly or not at all.",
+"Das Skript hat einen Schreibfehler: {}": "The script has a syntax error: {}",
+"Das Skript läuft ab dem nächsten Laden der Seite.": "The script runs from the next time the page loads.",
+"Das Skript ist aus. Neu laden entfernt, was es geändert hat.": "The script is off. Reload to undo what it changed.",
+"Eigenes JavaScript": "Custom JavaScript",
+"Skript auf dieser Website ausführen": "Run script on this website",
+"Das Skript kann alles sehen und ändern, was auf dieser Website steht. Füge nur ein, was du verstehst.": "The script can see and change everything on this website. Only paste what you understand.",
+"Eigenes Skript läuft": "Custom script is running",
+"Eigenes Skript ist aus": "Custom script is off"
 }

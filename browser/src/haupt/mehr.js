@@ -116,5 +116,5 @@ export function erweitere(L) {
     routeWeg(l, h) { L.setze('routen', L.einst.routen.filter(r => r.host !== h)); }, sprachen() { try { return L.sitzungen.hole(L.haupt, 'standard').availableSpellCheckerLanguages; } catch { return ['de', 'en-US']; } },
   });
   L.metriken = () => app.getAppMetrics();
-  L.einstEin = text => { let j; try { j = JSON.parse(text); } catch { return false; } if (j?.pr01ect !== 1) return false; for (const [k, v] of Object.entries(j.einstellungen ?? {})) L.setze(k, v); for (const { host, ...b } of j.boosts ?? []) if (/^[\w.-]+$/.test(host)) L.speicher.boostSpeichern(host, b); return true; };
+  L.einstEin = text => { let j; try { j = JSON.parse(text); } catch { return false; } if (j?.pr01ect !== 1) return false; for (const [k, v] of Object.entries(j.einstellungen ?? {})) L.setze(k, v); for (const { host, ...b } of j.boosts ?? []) if (/^[\w.-]+$/.test(host)) L.speicher.boostSpeichern(host, { ...b, jsAn: false });   /* fremde Datei: Skripte nie ungefragt einschalten */ return true; };
 }

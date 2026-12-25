@@ -18,7 +18,7 @@ Ein Browser mit Seitenleiste, getrennten Bereichen und Gedächtnis. Webseiten ze
 | Bereiche | Plus unten links. Jeder Bereich hat auf Wunsch eigene Logins. Wechsel mit Alt+1 bis 9 |
 | Geteilte Ansicht | Strg+Umschalt+E, bis zu vier Seiten |
 | Logbuch | Strg+Umschalt+F: findet gelesene Seiten über ihren Text. Alles bleibt lokal |
-| Boosts | Strg+Umschalt+B: Farben, Schrift, Elemente ausblenden, eigenes CSS |
+| Boosts | Strg+Umschalt+B: Farben, Schrift, Elemente ausblenden, eigenes CSS und JavaScript je Webseite |
 | Schutz | Schild in der Adresszeile: Werbung, Tracker, Cookie-Banner, Drittanbieter-Cookies, HTTPS |
 | Leseansicht | F9, mit Vorlesen |
 | Passwörter | Eigener verschlüsselter Speicher mit Hauptpasswort, Einmalcodes, Adressen, Karten (ohne Prüfziffer) und Prüfung auf Datenlecks |

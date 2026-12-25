@@ -1,6 +1,6 @@
 // Verwaltet die echten Chromium-Ansichten hinter den Tabs: erzeugen, laden, schlafen legen, aufwecken.
 import { WebContentsView, dialog } from 'electron'; import path from 'node:path'; import fs from 'node:fs'; import { randomUUID } from 'node:crypto';
-import { hostVon, kurz, mitWww } from '../kern/adresse.js'; import { boostCss } from '../kern/boost.js'; import { SEITENTEXT, BERUEHRT, VERGLEICH, RAHMEN, leser } from './skripte.js';
+import { hostVon, kurz, mitWww } from '../kern/adresse.js'; import { boostCss, boostJs } from '../kern/boost.js'; import { SEITENTEXT, BERUEHRT, VERGLEICH, RAHMEN, leser } from './skripte.js';
 const PRE = n => path.join(import.meta.dirname, '../preload', n), WELT = 991;
 export const BOX = (L, o) => ({ ...o, message: L.T(o.message), ...(o.detail && { detail: L.T(o.detail) }), buttons: o.buttons.map(b => L.T(b)) });
 export const intern = url => /^pr01ect:/i.test(url);
@@ -69,6 +69,7 @@ export class Ansichten {
       if (l.www) { const n = wc.navigationHistory, i = n.getActiveIndex() - 1; if (i >= 0 && n.getEntryAtIndex(i)?.url === l.www.alt) n.removeEntryAtIndex(i); } l.url = url; l.www = null; l.festgelegt = true; l.icon = null; { const f = L.fensterVon(l.id); if (f?.fuell?.l === l) L.fuellZu(f); } L.sitzungen.angehoben.delete(wc.id); setze({ url, icon: null, zuletzt: tab()?.zuletzt }); nav();
       if (/^https?:/.test(url)) { if (code < 400) sp()?.besuch(url, ''); wc.setZoomLevel(L.zoomFuer(l.ktx, hostVon(url))); this.boostAnwenden(l); const k = L.sitzungen.ausnahme(url, l.ktx) ? null : L.schutz.kosmetik(url); if (k?.css) wc.insertCSS(k.css, { cssOrigin: 'user' }).catch(() => {}); }
     });
+    wc.on('dom-ready', () => this.boostSkript(l));
     wc.on('did-navigate-in-page', (_, url, haupt) => { if (!haupt) return; if (url.split('#')[0] !== l.url.split('#')[0]) { sp()?.besuch(url, ''); clearTimeout(l.spaeter); l.spaeter = setTimeout(() => this.nachbereiten(l, wc), 2500); } l.url = url; setze({ url }); nav(); });
     wc.on('page-title-updated', (_, titel) => { setze({ titel }); if (/^https?:/.test(l.url)) sp()?.titel(l.url, titel); });
     wc.on('page-favicon-updated', (_, u) => { const url = u.find(x => /^https?:/.test(x)) ?? u[0]; if (url) this.iconHolen(l, wc, url, setze); });
@@ -132,6 +133,8 @@ export class Ansichten {
   icon(url) { return this.icons.get(url) ?? this.L.speicher.icon(url); }
 
   // --- Seitenwerkzeuge
+  // Eigene Skripte laufen in einer eigenen Welt: Die Seite kommt nicht an sie heran, und sie nicht an pr01ect
+  boostSkript(l) { const wc = l.view?.webContents, h = hostVon(l.url ?? ''), js = !l.intern && wc && !wc.isDestroyed() && /^https?:/.test(l.url) ? boostJs(this.L.boostVon(l.ktx, h), h) : ''; if (js) wc.executeJavaScriptInIsolatedWorld(1008, [{ code: js }]).then(f => { l.boostFehler = f || null; }, () => {}); }
   async boostAnwenden(l) {
     const wc = l.view?.webContents; if (!wc || wc.isDestroyed() || l.intern) return; const alt = l.boostKey; l.boostKey = null; if (alt) wc.removeInsertedCSS(alt).catch(() => {});
     const css = boostCss(l.boostVorschau ?? this.L.boostVon(l.ktx, hostVon(l.url))); if (css) l.boostKey = await wc.insertCSS(css, { cssOrigin: 'user' }).catch(() => null);
