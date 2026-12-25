@@ -1,7 +1,7 @@
-name: pr01ect Umzug aus Firefox
+name: pr01ect Umzug aus Firefox, Chrome und Edge
 # Echter Firefox auf echtem Windows: Lesezeichen, Verlauf und Passwoerter anlegen und uebernehmen.
 on:
-  push: { paths: ['browser/werkzeuge/umzug.js', 'browser/src/kern/import.js', 'browser/src/kern/firefoxlogins.js', '.github/workflows/pr01ect-umzug.yml'] }
+  push: { paths: ['browser/werkzeuge/umzug.js', 'browser/werkzeuge/umzug-chrome.js', 'browser/src/kern/import.js', 'browser/src/kern/firefoxlogins.js', '.github/workflows/pr01ect-umzug.yml'] }
   workflow_dispatch:
 permissions: { contents: read }
 jobs:
@@ -18,3 +18,9 @@ jobs:
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
       - run: npx electron --version
       - run: node --no-warnings werkzeuge/umzug.js
+      - if: always()
+        run: node --no-warnings werkzeuge/umzug-chrome.js
+        env: { KANAL: chrome }
+      - if: always()
+        run: node --no-warnings werkzeuge/umzug-chrome.js
+        env: { KANAL: msedge }

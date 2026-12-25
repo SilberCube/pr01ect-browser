@@ -1,0 +1,20 @@
+name: pr01ect Einzelne Pruefung
+# Fuehrt auf echtem Windows genau die Befehle aus werkzeuge/einzeln.txt aus, eine Zeile nach der anderen.
+on:
+  push: { paths: ['browser/werkzeuge/einzeln.txt'] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  einzeln:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: browser, shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: browser/package-lock.json }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.63.0
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: npx electron --version
+      - run: f=0; while IFS= read -r z; do case "$z" in ''|'#'*) continue;; esac; echo "::group::$z"; node --no-warnings $z < /dev/null || f=1; echo "::endgroup::"; done < werkzeuge/einzeln.txt; exit $f
