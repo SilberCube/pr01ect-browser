@@ -9,7 +9,7 @@ export class Fenster extends Basis {
   get quer() { return masse.w > masse.h; }
   randBereit() {} deckeRand() {} spaehVor() {} spaehe() {}
   layout() {
-    if (this.fuell) this.L.fuellZu(this); if (this.win.isDestroyed()) return; const { w: W, h: H, oben, unten, links, rechts, tastatur } = masse, C = this.win.contentView; this.win.zuUi = !!(!this.zu || this.blatt || !this.L.einst.eingerichtet && !this.ktx.privat);
+    if (this.win.isDestroyed()) return; if (this.fuell) this.zu && !this.blatt && !this.belegt ? this.L.fuellLage(this) : this.L.fuellZu(this); const { w: W, h: H, oben, unten, links, rechts, tastatur } = masse, C = this.win.contentView; this.win.zuUi = !!(!this.zu || this.blatt || !this.L.einst.eingerichtet && !this.ktx.privat);
     const b = this.tippt ? tastatur : (this.klein ? KLEIN : BALKEN) + unten; this.inhalt = { x: links, y: oben, width: W - links - rechts, height: Math.max(120, H - oben - b) };
     if (this.voll) { const v = this.voll === this.peek?.id ? this.L.ansichten.lauf(this.voll)?.view : this.sicht.find(s => s.id === this.voll)?.view; if (v) { v.setBorderRadius(0); v.setBounds({ x: 0, y: 0, width: W, height: H }); C.addChildView(v); if (this.modus) C.addChildView(this.overlay); } }
     else { this.rechtecke = this.teile(this.inhalt); this.sicht.forEach((s, i) => { const r = this.rechtecke[i]; if (r) { s.view.setBorderRadius(16); s.view.setBounds(r); } }); this.L.peekLage?.(this); }
@@ -18,7 +18,7 @@ export class Fenster extends Basis {
   }
   // Hochkant liegen geteilte Seiten uebereinander, quer nebeneinander
   teile(r) { if (this.quer || !this.split() || this.split().kinder.length === 4) return super.teile(r); return super.teile({ x: r.y, y: r.x, width: r.height, height: r.width }).map(q => ({ x: q.y, y: q.x, width: q.height, height: q.width })); }
-  teilerStreifen() { const r = this.rechtecke ?? [], n = this.split()?.kinder.length ?? 1; if (n < 2 || n === 4) return []; return r.slice(0, -1).map(q => this.quer ? { x: q.x + q.width - 6, y: q.y, w: 20, h: q.height } : { x: q.x, y: q.y + q.height - 6, w: q.width, h: 20 }); }
+  teilerStreifen() { if (this.peekDa) return []; const r = this.rechtecke ?? [], n = this.split()?.kinder.length ?? 1; if (n < 2 || n === 4) return []; return r.slice(0, -1).map(q => this.quer ? { x: q.x + q.width - 6, y: q.y, w: 20, h: q.height } : { x: q.x, y: q.y + q.height - 6, w: q.width, h: 20 }); }
   zeige() { this.klein = false; super.zeige(); } aktiviere(id, fokus) { const war = this.aktiv; super.aktiviere(id, fokus); if (war !== id) { this.zu = true; this.blatt = null; this.layout(); this.sende(true); } }
   oeffne(art, daten) { this.klein = false; if (art !== 'hinweis') ruf('tastaturWeg'); if (!['menue', 'dialog'].includes(art)) this.zu = true; this.blatt = null; super.oeffne(art, daten); } schliesseOverlay(f) { super.schliesseOverlay(f); this.layout(); }
   schrumpfe(an) { if (this.klein === an || an && (this.modus || !this.zu || this.blatt || this.peekDa || this.voll || this.tippt || this.fuell)) return; this.klein = an; this.layout(); this.sende(true); }

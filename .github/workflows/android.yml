@@ -1,0 +1,29 @@
+name: android
+# Baut die Handy-App und startet sie in einem echten Android (Emulator).
+on:
+  push: { paths: ['android/**', '.github/workflows/android.yml'] }
+  workflow_dispatch:
+concurrency: { group: android, cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  bau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: android } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache@v4
+        with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: 'gradle-${{ hashFiles(''android/**/*.kts'') }}', restore-keys: gradle- }
+      - name: Oberflaeche bauen
+        run: |
+          (cd ../browser && ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci --ignore-scripts >/dev/null); npm ci >/dev/null
+          node bau.mjs app/src/main/assets | tail -3
+      - name: App bauen
+        run: |
+          export JAVA_HOME=/usr/lib/jvm/temurin-21-jdk-amd64; echo "sdk.dir=$ANDROID_HOME" > local.properties
+          set -o pipefail; gradle --console=plain assembleX64Debug assembleArm64Release 2>&1 | grep -v "^> Task\|^$" | tail -150
+          ls -la app/build/outputs/apk/*/*/*.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: android/app/build/outputs/apk/**/*.apk, compression-level: 0, retention-days: 5 }

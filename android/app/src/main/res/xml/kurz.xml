@@ -1,0 +1,5 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+<shortcut android:shortcutId="neu" android:enabled="true" android:icon="@mipmap/symbol" android:shortcutShortLabel="@string/neu"><intent android:action="app.pr01ect.NEU" android:targetPackage="app.pr01ect" android:targetClass="app.pr01ect.Haupt"/></shortcut>
+<shortcut android:shortcutId="privat" android:enabled="true" android:icon="@mipmap/symbol" android:shortcutShortLabel="@string/privat"><intent android:action="app.pr01ect.PRIVAT" android:targetPackage="app.pr01ect" android:targetClass="app.pr01ect.Haupt"/></shortcut>
+<shortcut android:shortcutId="frag" android:enabled="true" android:icon="@mipmap/symbol" android:shortcutShortLabel="@string/frag"><intent android:action="app.pr01ect.FRAG" android:targetPackage="app.pr01ect" android:targetClass="app.pr01ect.Haupt"/></shortcut>
+</shortcuts>

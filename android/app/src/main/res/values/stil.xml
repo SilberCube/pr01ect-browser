@@ -1,0 +1,4 @@
+<resources>
+    <color name="grund">#F4EEFF</color><color name="lila">#7B00FF</color>
+    <style name="Thema" parent="@android:style/Theme.DeviceDefault.DayNight"><item name="android:windowActionBar">false</item><item name="android:windowNoTitle">true</item><item name="android:windowBackground">@drawable/grund</item><item name="android:statusBarColor">@android:color/transparent</item><item name="android:navigationBarColor">@android:color/transparent</item><item name="android:enforceNavigationBarContrast">false</item><item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item><item name="android:colorAccent">@color/lila</item><item name="android:forceDarkAllowed">false</item></style>
+</resources>

@@ -1,0 +1,5 @@
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keep class org.mozilla.** { *; }
+-keep class androidx.sqlite.** { *; }
+-dontwarn **
+-keepattributes SourceFile,LineNumberTable,*Annotation*
