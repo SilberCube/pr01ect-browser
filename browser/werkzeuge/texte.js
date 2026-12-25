@@ -5,7 +5,7 @@ const zeichenkette = /'((?:[^'\\\n]|\\.)*)'/g, vorlage = /`((?:[^`\\]|\\.)*)`/g,
 for (const d of ['haupt', 'ui']) for (const f of fs.readdirSync(path.join(w, d))) {
   if (!/\.js$/.test(f) || /preact|skripte/.test(f)) continue; let t = fs.readFileSync(path.join(w, d, f), 'utf8').replace(/^\s*\/\/.*$/gm, '').replace(/console\.error\([^\n;]*;/g, '').replace(/throw Error\([^\n;]*;/g, '').replace(/   \/\/ .*$/gm, '');
   if (d === 'ui') for (const m of t.matchAll(/(?:^|[>}])([^<>{}$`]*?)(?=<|\$\{)/gm)) { const s = m[1].replace(/\s+/g, ' ').trim(); if (deutsch(s) && !/[=;]|=>|\(\)|&&|\|\||\?|^\)|^[:,.]?\s*['`]/.test(s.replace(/\?$/, ''))) o.add(s); }
-  if (d === 'ui') for (const m of t.matchAll(/\b(?:l|p|title|aria-label|placeholder|alt)="([^"$]+)"/g)) if (deutsch(m[1])) o.add(m[1]);
+  if (d === 'ui') for (const m of t.matchAll(/\b(?:l|p|title|aria-label|aria-description|placeholder|alt)="([^"$]+)"/g)) if (deutsch(m[1])) o.add(m[1]);
   for (const m of t.matchAll(zeichenkette)) { const s = m[1].replace(/\\'/g, "'").replace(/\\n/g, '\n'); if (deutsch(s) && sicht(s)) o.add(s); }
   for (const m of t.matchAll(vorlage)) { if (/<\w|=>|:\/\/|;/.test(m[1].replace(/\$\{[^}]*\}/g, ''))) continue; const s = m[1].replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, '{}').replace(/\\n/g, '\n'); if (deutsch(s.replace(/\{\}/g, '')) && sicht(s.replace(/\{\}/g, 'X'))) o.add(s); }
 }

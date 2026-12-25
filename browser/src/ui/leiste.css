@@ -28,7 +28,7 @@
 .z{display:flex;align-items:center;gap:10px;height:36px;padding:0 5px 0 9px;border-radius:11px;position:relative;width:100%}
 .z{transition:background .12s}.z:hover{background:var(--hebe)}.z.an{background:var(--f);color:var(--auf);font-weight:550}.z.an .kn{color:inherit;opacity:.85}.z.an .kn:hover{background:#ffffff2e;color:inherit;opacity:1}.z.an .buchst{background:#ffffff33;color:inherit}.z.an .dreh{border-color:#ffffff55;border-top-color:currentColor}.z.an input{color:var(--t)}
 .z .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.z.schlaeft .n{color:var(--t2)}.z.schlaeft .fav{opacity:.65}
-.z .kn{width:24px;height:24px;flex:none}.z .kn .i{width:15px;height:15px}.z .zu{display:none}.z:hover .zu,.z.an .zu{display:inline-flex}
+.z .kn{width:24px;height:24px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}.z .kn .i{width:15px;height:15px}.z .zu{display:none}.z:hover .zu,.z.an .zu{display:inline-flex}
 .z input{flex:1;height:26px;border:0;border-radius:5px;background:var(--flaeche);padding:0 6px;user-select:text}
 .dreh{width:15px;height:15px;margin:1px;border-radius:50%;border:2px solid var(--linie);border-top-color:var(--a);animation:dreh .7s linear infinite;flex:none}@keyframes dreh{to{transform:rotate(1turn)}}
 .kinder{margin-left:16px;padding-left:4px;border-left:1.5px solid var(--linie)}
