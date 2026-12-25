@@ -36,7 +36,7 @@ import java.io.File
 const val ORT = "https://app.pr01ect.invalid"
 
 class Haupt : Activity() {
-    lateinit var web: WebView; lateinit var seiten: FrameLayout; lateinit var buehne: Buehne; lateinit var s: Seiten; lateinit var laden: Laden; lateinit var medien: Medien.Stand; lateinit var erweiterungen: Zusatz; lateinit var zieh: Zieh; private lateinit var bruecke: Bruecke
+    lateinit var web: WebView; lateinit var seiten: FrameLayout; lateinit var buehne: Buehne; lateinit var s: Seiten; lateinit var laden: Laden; lateinit var ki: Ki; lateinit var medien: Medien.Stand; lateinit var erweiterungen: Zusatz; lateinit var zieh: Zieh; private lateinit var bruecke: Bruecke
     val dichte get() = resources.displayMetrics.density
     @Volatile var masse = JSONObject(); @Volatile var test = false; private var bereit = false; private val wartet = ArrayList<JSONObject>(); private var vollbild = false; private var pip = false; private var laeuft = false
 
@@ -44,7 +44,7 @@ class Haupt : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(null); ich = this
         WindowCompat.setDecorFitsSystemWindows(window, false); if (Build.VERSION.SDK_INT >= 29) { window.isNavigationBarContrastEnforced = false }
-        test = BuildConfig.DEBUG && intent.getBooleanExtra("probe", false); Gecko.starte(this); medien = Medien.Stand(this); erweiterungen = Zusatz(this); laden = Laden(this); s = Seiten(this)
+        test = BuildConfig.DEBUG && intent.getBooleanExtra("probe", false); Gecko.starte(this); medien = Medien.Stand(this); erweiterungen = Zusatz(this); laden = Laden(this); ki = Ki(this); s = Seiten(this)
         seiten = FrameLayout(this); zieh = Zieh(this); web = WebView(this); buehne = Buehne(this)
         buehne.addView(seiten, -1, -1); buehne.addView(web, -1, -1); buehne.addView(zieh, -1, -1); setContentView(buehne)
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)

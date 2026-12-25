@@ -52,7 +52,7 @@ class Bruecke(val h: Haupt) {
     private inline fun ui(crossinline f: () -> Unit): Any? { vorn.post { if (!h.isDestroyed) f() }; return null }
 
     private fun los(n: String, d: JSONObject): Any? = when {
-        n.startsWith("fs.") -> Dateien.ruf(n.substring(3), d); n.startsWith("sql.") -> Sql.ruf(n.substring(4), d); n.startsWith("addon.") -> ui { h.erweiterungen.ruf(n.substring(6), d, { gib(d, it) }, { nein(d, it) }) }
+        n.startsWith("fs.") -> Dateien.ruf(n.substring(3), d); n.startsWith("sql.") -> Sql.ruf(n.substring(4), d); n.startsWith("ki.") -> h.ki.ruf(n.substring(3), d, { gib(d, it) }, { nein(d, it) }); n.startsWith("addon.") -> ui { h.erweiterungen.ruf(n.substring(6), d, { gib(d, it) }, { nein(d, it) }) }
         else -> when (n) {
             "info" -> info()
             "sitzung.neu" -> { val id = nr.incrementAndGet(); ui { h.s.neu(id, d) }; obj("id" to id) }
@@ -147,6 +147,3 @@ class Bruecke(val h: Haupt) {
         return gibt(TYP[p.substringAfterLast('.')] ?: "application/octet-stream", 200, h.assets.open(p.substring(1)), mapOf("content-security-policy" to CSP, "x-content-type-options" to "nosniff"))
     }
 }
-
-/** Lokale KI: folgt mit llama.cpp. */
-object Ki { val da = false }

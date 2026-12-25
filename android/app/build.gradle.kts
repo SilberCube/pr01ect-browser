@@ -8,12 +8,14 @@ android {
     defaultConfig {
         applicationId = "app.pr01ect"; minSdk = 26; targetSdk = 36; versionName = fassung
         versionCode = fassung.split(".").map { it.toInt() }.let { it[0] * 10000 + it[1] * 100 + it[2] }
+        if (rootDir.resolve("llama/CMakeLists.txt").exists()) externalNativeBuild { cmake { arguments += listOf("-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=ON", "-DLLAMA_BUILD_COMMON=OFF", "-DLLAMA_BUILD_APP=OFF", "-DLLAMA_OPENSSL=OFF", "-DGGML_NATIVE=OFF", "-DGGML_BACKEND_DL=ON", "-DGGML_LLAMAFILE=OFF", "-DGGML_OPENMP=OFF") } }
         buildConfigField("String", "GECKO", "\"${gecko.substringBeforeLast('.')}\"")
     }
+    if (rootDir.resolve("llama/CMakeLists.txt").exists()) { ndkVersion = System.getenv("NDK") ?: "29.0.14206865"; externalNativeBuild { cmake { path("src/main/cpp/CMakeLists.txt"); version = "3.31.5" } } }
     buildFeatures { buildConfig = true }
     flavorDimensions += "abi"
     productFlavors {
-        create("arm64") { dimension = "abi"; ndk { abiFilters += "arm64-v8a" } }
+        create("arm64") { dimension = "abi"; ndk { abiFilters += "arm64-v8a" }; if (rootDir.resolve("llama/CMakeLists.txt").exists()) externalNativeBuild { cmake { arguments += "-DGGML_CPU_ALL_VARIANTS=ON" } } }
         create("x64") { dimension = "abi"; ndk { abiFilters += "x86_64" } }
     }
     buildTypes {

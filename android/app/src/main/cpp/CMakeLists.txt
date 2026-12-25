@@ -1,0 +1,16 @@
+# llama.cpp aus android/llama (Quelle: github.com/ggml-org/llama.cpp, Fassung steht in .github/workflows/android.yml) und die Bruecke dazu.
+# Je Prozessor-Generation entsteht eine eigene Rechenbibliothek; beim Start nimmt ggml die passende.
+cmake_minimum_required(VERSION 3.22)
+project(pr01ectki LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    set(GGML_SYSTEM_ARCH "ARM")
+else()
+    set(GGML_SYSTEM_ARCH "x86")
+endif()
+set(QUELLE ${CMAKE_CURRENT_LIST_DIR}/../../../../llama)
+add_subdirectory(${QUELLE} llama)
+add_library(pr01ectki SHARED ki.cpp)
+target_include_directories(pr01ectki PRIVATE ${QUELLE}/include ${QUELLE}/ggml/include)
+target_link_libraries(pr01ectki llama ggml log)

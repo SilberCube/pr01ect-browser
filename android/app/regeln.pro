@@ -3,3 +3,4 @@
 -keep class androidx.sqlite.** { *; }
 -dontwarn **
 -keepattributes SourceFile,LineNumberTable,*Annotation*
+-keep class app.pr01ect.Ki { *; }

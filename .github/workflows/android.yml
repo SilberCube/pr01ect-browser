@@ -8,7 +8,7 @@ permissions: { contents: read }
 jobs:
   bau:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     defaults: { run: { working-directory: android } }
     steps:
       - uses: actions/checkout@v4
@@ -22,18 +22,20 @@ jobs:
           node bau.mjs app/src/main/assets | tail -3
       - name: App bauen
         run: |
+          git clone -q --depth 1 -b b13710 https://github.com/ggml-org/llama.cpp llama; [ "$(git -C llama rev-parse HEAD)" = 5090ef2882aa8c665218b633b840ef48afd186c0 ]
+          export NDK=$(ls $ANDROID_HOME/ndk | grep '^29' | tail -1); cp $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/lib/apksigner.jar /tmp/; ls $ANDROID_HOME/cmake
           export JAVA_HOME=/usr/lib/jvm/temurin-21-jdk-amd64; echo "sdk.dir=$ANDROID_HOME" > local.properties
           set -o pipefail; gradle --console=plain assembleX64Debug assembleArm64Release 2>&1 | grep -v "^> Task\|^$" | tail -150
           ls -la app/build/outputs/apk/*/*/*.apk
       - name: In echtem Android starten und bedienen
-        timeout-minutes: 22
+        timeout-minutes: 32
         run: |
           export JAVA_HOME=/usr/lib/jvm/temurin-21-jdk-amd64 PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; sleep 1
-          B="system-images;android-36;google_apis;x86_64"; yes | sdkmanager --install "$B" emulator platform-tools >/dev/null 2>&1; echo no | avdmanager create avd -n t -k "$B" -d pixel_7 >/dev/null 2>&1
-          (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -camera-back virtualscene >/tmp/emu.txt 2>&1 &); timeout 300 adb wait-for-device; timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null)" = 1 ]; do sleep 2; done'; sleep 5; adb shell settings put secure show_ime_with_hard_keyboard 1
+          B="system-images;android-36;google_apis;x86_64"; yes | sdkmanager --install "$B" emulator platform-tools 2>&1 | tail -3; export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME; echo no | avdmanager create avd -n t -k "$B" -d pixel_7 2>&1 | tail -3; emulator -list-avds; df -h / | tail -1; adb start-server
+          (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 6144 -cores 4 -camera-back virtualscene >/tmp/emu.txt 2>&1 &); timeout 120 adb wait-for-device || { tail -40 /tmp/emu.txt; exit 1; }; timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null)" = 1 ]; do sleep 2; done'; sleep 5; adb shell settings put secure show_ime_with_hard_keyboard 1
           node pruefung/geraet.mjs app/build/outputs/apk/x64/debug/app-x64-debug.apk || F=1
           tail -c 14000 aus-bilder/logcat.txt; cd aus-bilder; sudo apt-get install -y -qq imagemagick >/dev/null 2>&1; montage *.png -resize 360x -tile 6x -geometry +6+6 -quality 72 bogen.jpg; echo "BILD-ANFANG"; base64 -w 3000 bogen.jpg; echo "BILD-ENDE"; [ -z "$F" ]
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: apk, path: android/app/build/outputs/apk/**/*.apk, compression-level: 0, retention-days: 5 }
+        with: { name: apk, path: "android/app/build/outputs/apk/**/*.apk\n/tmp/apksigner.jar", compression-level: 0, retention-days: 5 }
