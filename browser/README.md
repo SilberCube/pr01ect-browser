@@ -26,7 +26,7 @@ Ein Browser mit Seitenleiste, getrennten Bereichen und Gedächtnis. Webseiten ze
 | Übersetzen | Ganze Seiten, auf dem eigenen Rechner (Modelle von Mozilla) |
 | PDF und Bilder | PDF markieren, ausfüllen, unterschreiben. Bildschirmfoto zuschneiden und beschriften |
 | Erweiterungen | Aus dem Chrome Web Store oder als Datei. Nicht jede läuft vollständig |
-| Übernehmen | Einstellungen: Lesezeichen, Verlauf und Passwörter aus Firefox, Lesezeichen und Verlauf aus Chrome, Edge, Brave, Vivaldi, Bereiche aus Arc |
+| Übernehmen | Einstellungen: Lesezeichen, Verlauf, offene Tabs samt Gruppen und Passwörter aus Firefox (mit echtem Firefox 162 geprüft), Lesezeichen und Verlauf aus Chrome, Edge, Brave, Vivaldi, Bereiche aus Arc |
 | Sprache | Deutsch oder Englisch |
 
 Alle Tasten stehen in den Einstellungen.

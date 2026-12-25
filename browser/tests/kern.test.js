@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { Modell } from '../src/kern/modell.js'; import { deute, alsUrl, rechne, mitWww } from '../src/kern/adresse.js'; import { Speicher } from '../src/kern/speicher.js'; import { lies, liesArc } from '../src/kern/import.js';
+import { Modell } from '../src/kern/modell.js'; import { deute, alsUrl, rechne, mitWww } from '../src/kern/adresse.js'; import { Speicher } from '../src/kern/speicher.js'; import { lies, liesArc, entpackeMozLz4, liesFirefoxTabs } from '../src/kern/import.js';
 const neu = () => { const m = new Modell(), b = m.z.bereiche[0]; const t = (u, o = {}) => m.tabNeu({ bereich: b.id, url: 'https://' + u + '/', ...o }); return { m, b, t }; };
 const konsistent = m => { const g = []; const l = x => { for (const k of x) { assert.ok(m.knoten(k), 'Verweis ins Leere ' + k); g.push(k); const n = m.knoten(k); if (n.kinder) l(n.kinder); if (n.art === 'split') { assert.ok(n.kinder.length >= 2 && n.kinder.length <= 4); assert.equal(n.anteile.length, n.kinder.length); } } }; for (const b of m.z.bereiche) { l(b.fest); l(b.heute); if (b.aktiv) assert.ok(m.tab(b.aktiv), 'aktiv zeigt ins Leere'); } for (const p in m.z.favoriten) l(m.z.favoriten[p]); assert.equal(new Set(g).size, g.length, 'doppelt'); assert.equal(g.length, Object.keys(m.z.knoten).length, 'verwaist'); };
 
@@ -32,4 +32,9 @@ test('Import Firefox, Chrome, Arc', () => {
 test('Zweiter Versuch mit www nur bei nackter Adresse und passendem Fehler', () => {
   assert.equal(mitWww('https://uni-trier.de/', -105), 'https://www.uni-trier.de/'); assert.equal(mitWww('http://a.de:81/', -102), 'http://www.a.de:81/');
   for (const [u, c] of [['https://www.uni-trier.de/', -105], ['https://uni-trier.de/x', -105], ['https://uni-trier.de/?t=1', -105], ['https://uni-trier.de/', -106], ['https://uni-trier.de/', -201], ['http://127.0.0.1/', -102], ['http://localhost/', -102], ['file:///x', -105], ['kaputt', -105]]) assert.equal(mitWww(u, c), null, u + c);
+});
+test('Firefox-Tabs: Entpacken mit Wiederholungen, kaputte Dateien stuerzen nicht ab, private Fenster und interne Seiten bleiben draussen', () => {
+  const kopf = (n, ...b) => Buffer.concat([Buffer.from('mozLz40\0', 'latin1'), Buffer.from([n, 0, 0, 0]), Buffer.from(b)]); assert.equal(entpackeMozLz4(kopf(12, 0x25, 97, 98, 2, 0, 0x10, 33)).toString(), 'abababababa!');
+  for (const x of [Buffer.from('x'), kopf(12, 0x25, 97), kopf(12, 0x25, 97, 98, 9, 0), kopf(3, 0x25, 97, 98, 2, 0), kopf(200, 0xf0, 255, 255)]) assert.throws(() => entpackeMozLz4(x));
+  const t = (url, o) => ({ entries: [{ url: 'https://alt.de/' }, { url, title: url }], index: 2, ...o }); assert.deepEqual(liesFirefoxTabs({ windows: [{ isPrivate: true, tabs: [t('https://geheim.de/')] }, { groups: [{ id: 1, name: 'Uni' }], tabs: [t('https://a.de/', { pinned: true }), t('https://b.de/', { groupId: 1 }), t('https://c.de/'), t('about:config'), { entries: [] }, {}] }] }), [{ name: 'Firefox', fest: [{ url: 'https://a.de/', titel: 'https://a.de/' }, { ordner: 'Uni', kinder: [{ url: 'https://b.de/', titel: 'https://b.de/' }] }], heute: [{ url: 'https://c.de/', titel: 'https://c.de/' }] }]); assert.deepEqual(liesFirefoxTabs({}), []);
 });

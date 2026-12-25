@@ -1026,5 +1026,7 @@
 "Skript auf dieser Website ausführen": "Run script on this website",
 "Das Skript kann alles sehen und ändern, was auf dieser Website steht. Füge nur ein, was du verstehst.": "The script can see and change everything on this website. Only paste what you understand.",
 "Eigenes Skript läuft": "Custom script is running",
-"Eigenes Skript ist aus": "Custom script is off"
+"Eigenes Skript ist aus": "Custom script is off",
+"Lesezeichen, Verlauf und offene Tabs": "Bookmarks, history and open tabs",
+"Gruppe": "Group"
 }

@@ -15,6 +15,21 @@ export function quellen(heim = os.homedir(), env = process.env) {
   for (const p of arc) if (da(path.join(p, 'StorableSidebar.json'))) o.push({ art: 'arc', name: 'Arc', pfad: p });
   return o;
 }
+// mozLz4: acht Zeichen Kennung, Laenge, dann ein LZ4-Block. Jede Laenge wird geprueft, die Datei kann kaputt sein.
+export function entpackeMozLz4(b) {
+  if (b.length < 12 || b.toString('latin1', 0, 8) !== 'mozLz40\0') throw Error('kein mozLz4'); const n = b.readUInt32LE(8); if (n > 300e6) throw Error('zu gross'); const o = Buffer.alloc(n); let i = 12, p = 0;
+  const lang = x => { if (x === 15) for (let c = 255; c === 255;) { if (i >= b.length) throw Error('kaputt'); c = b[i++]; x += c; } return x; };
+  while (i < b.length) { const t = b[i++], l = lang(t >> 4); if (i + l > b.length || p + l > n) throw Error('kaputt'); b.copy(o, p, i, i + l); i += l; p += l; if (i >= b.length) break; if (i + 2 > b.length) throw Error('kaputt'); const w = b.readUInt16LE(i); i += 2; const m = lang(t & 15) + 4; if (!w || w > p || p + m > n) throw Error('kaputt'); for (let k = 0; k < m; k++, p++) o[p] = o[p - w]; }
+  return o.subarray(0, p);
+}
+// Offene Tabs aus Firefox: angeheftete und Gruppen (als Ordner) bleiben oben, der Rest liegt unter „Heute“
+export function liesFirefoxTabs(j, name = 'Firefox') {
+  const fest = [], heute = []; let n = 0;
+  for (const w of j.windows ?? []) { if (w.isPrivate) continue; const g = new Map((w.groups ?? []).map(x => [x.id, { ordner: x.name || 'Gruppe', kinder: [] }]));
+    for (const t of w.tabs ?? []) { const e = t.entries?.[Math.min((t.index || t.entries.length), t.entries.length) - 1]; if (!e || !http(e.url) || t.hidden || ++n > 400) continue; const x = { url: e.url, titel: e.title ?? '' }; if (t.pinned) fest.push(x); else if (g.has(t.groupId)) g.get(t.groupId).kinder.push(x); else heute.push(x); }
+    fest.push(...[...g.values()].filter(x => x.kinder.length)); }
+  return fest.length || heute.length ? [{ name, fest, heute }] : [];
+}
 // Datenbanken laufender Browser sind gesperrt: immer auf einer Kopie arbeiten
 export function mitKopie(datei, f) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'pr01ect-')), k = path.join(d, 'x.sqlite');
@@ -31,6 +46,10 @@ export function lies(quelle) {
     for (const r of db.prepare('select b.title,b.parent,b.dateAdded z,p.url,p.id pid from moz_bookmarks b join moz_places p on p.id=b.fk where b.type=1').all()) { if (!http(r.url) || tags.has(eltern.get(r.parent)?.parent)) continue; o.lesezeichen.push({ url: r.url, titel: r.title ?? '', ordner: pfad(r.parent).join(' / '), schlagwort: worte.get(r.pid) ?? null, zeit: Math.round(r.z / 1000) }); }
     for (const r of db.prepare('select url,title,visit_count n,last_visit_date z from moz_places where visit_count>0 and hidden=0 order by z desc limit 50000').all()) if (http(r.url)) o.verlauf.push({ url: r.url, titel: r.title ?? '', besuche: r.n, zuletzt: Math.round((r.z ?? 0) / 1000) });
   });
+  if (quelle.art === 'firefox') try {
+    const da = ['sessionstore.jsonlz4', 'sessionstore-backups/recovery.jsonlz4', 'sessionstore-backups/previous.jsonlz4'].map(n => path.join(quelle.pfad, n)).filter(p => fs.existsSync(p)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
+    if (da) o.bereiche = liesFirefoxTabs(JSON.parse(entpackeMozLz4(fs.readFileSync(da)).toString('utf8')), !quelle.name || /default/.test(quelle.name) ? 'Firefox' : quelle.name);
+  } catch (e) { console.error('Firefox-Tabs:', e.message); }
   if (quelle.art === 'chrome') {
     const f = path.join(quelle.pfad, 'Bookmarks'), h = path.join(quelle.pfad, 'History'), zeit = t => Math.round(+t / 1000 - 11644473600000);
     if (fs.existsSync(f)) { const gehe = (n, p) => { if (n.type === 'url' && http(n.url)) o.lesezeichen.push({ url: n.url, titel: n.name, ordner: p.join(' / '), zeit: zeit(n.date_added) }); for (const c of n.children ?? []) gehe(c, c.type === 'folder' ? [...p, c.name] : p); }; for (const w of Object.values(JSON.parse(fs.readFileSync(f, 'utf8')).roots)) if (w?.children) gehe(w, []); }
