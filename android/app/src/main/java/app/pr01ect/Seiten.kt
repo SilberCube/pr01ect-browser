@@ -24,12 +24,12 @@ import kotlin.math.abs
 
 /** Eine Webseite: Sitzung in Gecko, dazu die Flaeche, wenn sie gerade zu sehen ist. */
 class Sitzung(val id: Int, val s: GeckoSession, val privat: Boolean, val kontext: String) {
-    var flaeche: Flaeche? = null; var url = ""; var gestartet = false; var stumm = false; var medien: MediaSession? = null; var auswahl: Selection? = null; var scrollY = 0; var scrollGenau = 0; var voll = false; var warteLage: (() -> Unit)? = null
+    var flaeche: Flaeche? = null; var url = ""; var gestartet = false; var wartet = false; var gemalt = false; var stumm = false; var medien: MediaSession? = null; var auswahl: Selection? = null; var scrollY = 0; var scrollGenau = 0; var voll = false; var warteLage: (() -> Unit)? = null
 }
 
 /** GeckoView mit runden Ecken; Beruehrungen verteilt Buehne. */
 class Flaeche(h: Haupt) : GeckoView(h) {
-    var ecke = 0f; var hoch = 0; var bereit = false; private var dann = ArrayList<() -> Unit>()
+    var ecke = 0f; var hoch = 0; var bereit = false; var gemalt = false; private var dann = ArrayList<() -> Unit>()
     private fun textur(v: ViewGroup): android.view.TextureView? { for (i in 0 until v.childCount) { val k = v.getChildAt(i); if (k is android.view.TextureView) return k; if (k is ViewGroup) textur(k)?.let { return it } }; return null }
     fun wennBereit(f: () -> Unit) { if (bereit) f() else dann += f }
     private val klein = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888); private val punkte = IntArray(64)
@@ -43,6 +43,7 @@ class Flaeche(h: Haupt) : GeckoView(h) {
     fun wache() { val t = textur(this) ?: return; val alt = t.surfaceTextureListener; if (alt != null && alt !is Lauscher) t.surfaceTextureListener = Lauscher(alt); spaeter(260) }
     private fun spaeter(ms: Long) { removeCallbacks(pruefer); postDelayed(pruefer, ms) }
     private fun pruefe() { if (!isAttachedToWindow) return; if (!leer()) { if (stoss > 0) android.util.Log.w("pr01ect", "Flaeche hell nach $stoss Stoessen"); stoss = 0; return }
+        if (!gemalt) return
         if (stoss >= 9) { if (stoss == 9) android.util.Log.w("pr01ect", "Flaeche bleibt schwarz"); stoss = 10; return }
         stoss++; if (stoss % 5 == 0) session?.let { x -> releaseSession(); setSession(x) } else textur(this)?.let { k -> val lp = k.layoutParams; val h = lp.height; lp.height = k.height - 1; k.layoutParams = lp; postDelayed({ lp.height = h; k.layoutParams = lp }, 50) }
         spaeter(260L + 60 * stoss) }
@@ -84,9 +85,9 @@ class Seiten(val h: Haupt) {
     fun neu(id: Int, d: JSONObject) {
         val privat = d.optBoolean("privat"); val kontext = d.optString("kontext", "standard"); val gross = d.optBoolean("desktop")
         val g = GeckoSession(GeckoSessionSettings.Builder().usePrivateMode(privat).apply { if (kontext != "standard") contextId(kontext) }.useTrackingProtection(true).suspendMediaWhenInactive(false).userAgentMode(if (gross) 1 else 0).viewportMode(if (gross) 1 else 0).build())
-        val s = Sitzung(id, g, privat, kontext); alle[id] = s; nachS[g] = s; haenge(s); verbinde(s); h.erweiterungen.an(s); if (!d.optBoolean("wartet")) auf(s)
+        val s = Sitzung(id, g, privat, kontext); alle[id] = s; nachS[g] = s; haenge(s); verbinde(s); h.erweiterungen.an(s); if (d.optBoolean("wartet")) s.wartet = true else auf(s)
     }
-    private fun auf(s: Sitzung) { if (!s.s.isOpen) { s.s.open(rt); rt.webExtensionController.setTabActive(s.s, s.flaeche != null) } }
+    private fun auf(s: Sitzung) { if (!s.s.isOpen && !s.wartet) { s.s.open(rt); rt.webExtensionController.setTabActive(s.s, s.flaeche != null) } }
     fun lade(id: Int, url: String, von: String?) = wennErw { alle[id]?.let { s -> auf(s); s.url = url; s.s.load(GeckoSession.Loader().uri(url).apply { if (von != null) referrer(von) }.flags(if (url.startsWith("data:")) GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI else GeckoSession.LOAD_FLAGS_NONE)) } }
     fun zustand(id: Int, l: JSONArray, i: Int) = wennErw { alle[id]?.let { s -> auf(s)
         val e = (0 until l.length()).map { l.getJSONObject(it) }.map { obj("url" to it.getString("url"), "title" to it.optString("title"), "triggeringPrincipal_base64" to "eyIzIjp7fX0=", "hasUserInteraction" to true, "persist" to true, "ID" to ++nr, "docshellUUID" to "{${java.util.UUID.randomUUID()}}") }
@@ -105,17 +106,21 @@ class Seiten(val h: Haupt) {
     class Platz(val x: Float, val y: Float, val w: Float, val h: Float, val z: Int, val s: Sitzung?) { fun hat(a: Float, b: Float) = a >= x && a < x + w && b >= y && b < y + h }
     private var gebraucht = setOf<Int>(); private var plaetze = listOf<Platz>(); private var alles = true
     fun trifft(x: Float, y: Float): Sitzung? = if (alles) null else plaetze.filter { it.hat(x, y) }.maxByOrNull { it.z }?.s
+    private var letzte: JSONObject? = null
+    /** Neue Fenster einer Seite oeffnet Gecko selbst. Wer ihm zuvorkommt, bringt die App zum Absturz; also erst danach anhaengen. */
+    private fun bisOffen(s: Sitzung, n: Int) { if (alle[s.id] !== s) return; if (s.s.isOpen || n > 400) { s.wartet = false; letzte?.let { lage(it) } } else vorn.postDelayed({ bisOffen(s, n + 1) }, 16) }
     fun lage(d: JSONObject) {
+        letzte = d; var offen = false
         val f = h.dichte; alles = d.optBoolean("alles"); val l = d.getJSONArray("l"); val neu = ArrayList<Platz>(); val da = HashSet<Int>(); val frisch = ArrayList<Flaeche>()
-        for (i in 0 until l.length()) { val e = l.getJSONObject(i); val s = alle[e.getInt("id")] ?: continue; if (s.s.isOpen || erwDa) auf(s); da += s.id
+        for (i in 0 until l.length()) { val e = l.getJSONObject(i); val s = alle[e.getInt("id")] ?: continue; if (s.wartet) { if (!s.s.isOpen) { offen = true; continue }; s.wartet = false }; if (s.s.isOpen || erwDa) auf(s); da += s.id
             val x = (e.getDouble("x") * f).toFloat(); val y = (e.getDouble("y") * f).toFloat(); val w = Math.round(e.getDouble("w") * f).toInt(); val hh = Math.round(e.getDouble("h") * f).toInt()
-            val v = s.flaeche ?: Flaeche(h).also { v -> s.flaeche = v; h.seiten.addView(v, android.widget.FrameLayout.LayoutParams(w, hh).apply { leftMargin = x.toInt(); topMargin = y.toInt() }); v.setSession(s.s); frisch += v; s.s.setActive(true); s.s.setPriorityHint(1); rt.webExtensionController.setTabActive(s.s, true); s.s.selectionActionDelegate = Auswahl(s) }; val lp = v.layoutParams as ViewGroup.MarginLayoutParams
+            val v = s.flaeche ?: Flaeche(h).also { v -> s.flaeche = v; v.gemalt = s.gemalt; h.seiten.addView(v, android.widget.FrameLayout.LayoutParams(w, hh).apply { leftMargin = x.toInt(); topMargin = y.toInt() }); v.setSession(s.s); frisch += v; s.s.setActive(true); s.s.setPriorityHint(1); rt.webExtensionController.setTabActive(s.s, true); s.s.selectionActionDelegate = Auswahl(s) }; val lp = v.layoutParams as ViewGroup.MarginLayoutParams
             if (lp.width != w || lp.height != hh || lp.leftMargin != x.toInt() || lp.topMargin != y.toInt()) { lp.width = w; lp.height = hh; lp.leftMargin = x.toInt(); lp.topMargin = y.toInt(); v.layoutParams = lp }
             val r = (e.optDouble("r", 0.0) * f).toFloat(); if (v.ecke != r) { v.ecke = r; v.clipToOutline = r > 0; v.invalidateOutline() }; if (v.hoch != e.getInt("z")) { v.hoch = e.getInt("z"); v.z = v.hoch.toFloat() }
             neu += Platz(x, y, w.toFloat(), hh.toFloat(), e.getInt("z"), s) }
         val k = d.getJSONArray("d"); for (i in 0 until k.length()) { val e = k.getJSONObject(i); neu += Platz((e.getDouble("x") * f).toFloat(), (e.getDouble("y") * f).toFloat(), (e.getDouble("w") * f).toFloat(), (e.getDouble("h") * f).toFloat(), e.optInt("z", 999), null) }
         plaetze = neu; gebraucht = da; val alt = alle.values.filter { it.flaeche != null && it.id !in da }; val n = frisch.lastOrNull(); for (v in frisch) v.warte(alt.isEmpty())   // die alte Seite bleibt stehen, bis die neue gezeichnet ist
-        if (n == null) for (s in alt) weg(s) else { for (s in alt) s.flaeche?.let { it.hoch = 0; it.z = 0f }; n.wennBereit { for (s in alt) if (s.id !in gebraucht) weg(s) } }
+        if (offen) return; if (n == null) for (s in alt) weg(s) else { for (s in alt) s.flaeche?.let { it.hoch = 0; it.z = 0f }; n.wennBereit { for (s in alt) if (s.id !in gebraucht) weg(s) } }
     }
     private fun weg(s: Sitzung) { val v = s.flaeche ?: return; s.flaeche = null; v.releaseSession(); h.seiten.removeView(v); s.s.setActive(false); s.s.setPriorityHint(0); if (s.s.isOpen) rt.webExtensionController.setTabActive(s.s, false) }
     fun probe(d: JSONObject) { val s = alle[d.getInt("id")] ?: return; val v = s.flaeche ?: return; when (d.getString("was")) {
@@ -134,7 +139,7 @@ class Seiten(val h: Haupt) {
                 if (r.uri == "about:blank" || r.target == GeckoSession.NavigationDelegate.TARGET_WINDOW_NEW && r.uri.startsWith("http")) return GeckoResult.allow()
                 val g2 = GeckoResult<AllowOrDeny>(); frage(s, "laden", "url" to r.uri, "von" to r.triggerUri, "direkt" to r.isDirectNavigation, "um" to r.isRedirect) { g2.complete(if (it.optBoolean("ja")) AllowOrDeny.ALLOW else AllowOrDeny.DENY) }; return g2 }
             override fun onSubframeLoadRequest(x: GeckoSession, r: GeckoSession.NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny>? { if (Regex("^(https?|about|data|blob|javascript|moz-extension|resource):", RegexOption.IGNORE_CASE).containsMatchIn(r.uri)) return GeckoResult.allow(); if (r.hasUserGesture) sag(s, "laden", "nr" to merkeAntwort {}, "url" to r.uri, "von" to r.triggerUri, "direkt" to false); return GeckoResult.deny() }
-            override fun onNewSession(x: GeckoSession, uri: String): GeckoResult<GeckoSession>? { val g2 = GeckoResult<GeckoSession>(); frage(s, "neu", "url" to uri) { a -> val n = if (a.isNull("id")) null else alle[a.getInt("id")]; n?.gestartet = true; g2.complete(n?.s) }; return g2 }
+            override fun onNewSession(x: GeckoSession, uri: String): GeckoResult<GeckoSession>? { val g2 = GeckoResult<GeckoSession>(); frage(s, "neu", "url" to uri) { a -> val n = if (a.isNull("id")) null else alle[a.getInt("id")]; n?.gestartet = true; g2.complete(n?.s); if (n != null) bisOffen(n, 0) }; return g2 }
             override fun onLoadError(x: GeckoSession, uri: String?, e: WebRequestError): GeckoResult<String>? { sag(s, "fehler", "url" to (uri ?: s.url), "code" to fehlName(e), "text" to ""); return GeckoResult.fromValue("data:text/html,%3Ctitle%3E%3C/title%3E") }
         }
         g.progressDelegate = object : GeckoSession.ProgressDelegate {
@@ -152,7 +157,7 @@ class Seiten(val h: Haupt) {
             override fun onCrash(x: GeckoSession) = sag(s, "absturz", "grund" to "crashed")
             override fun onKill(x: GeckoSession) = sag(s, "absturz", "grund" to "killed")
             override fun onCloseRequest(x: GeckoSession) = sag(s, "schliessen")
-            override fun onFirstContentfulPaint(x: GeckoSession) { sag(s, "bild"); s.flaeche?.wache() }
+            override fun onFirstContentfulPaint(x: GeckoSession) { s.gemalt = true; sag(s, "bild"); s.flaeche?.let { it.gemalt = true; it.wache() } }
             override fun onSlowScript(x: GeckoSession, d: String): GeckoResult<SlowScriptResponse>? { sag(s, "haengt", "an" to true); return GeckoResult.fromValue(SlowScriptResponse.CONTINUE) }
         }
         g.scrollDelegate = object : GeckoSession.ScrollDelegate { override fun onScrollChanged(x: GeckoSession, a: Int, y: Int) { s.scrollGenau = y; if (abs(y - s.scrollY) > 30 * h.dichte) { h.sag("leiste", obj("id" to s.id, "runter" to (y > s.scrollY && y > 60 * h.dichte))); s.scrollY = y } } }
