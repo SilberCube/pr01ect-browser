@@ -47,14 +47,14 @@ class Seiten(val h: Haupt) {
     // --- Eingebaute Erweiterung
     init {
         rt.webExtensionController.ensureBuiltIn("resource://android/assets/erw/", "kern@pr01ect.app").accept({ e -> erw = e
-            e?.setMessageDelegate(object : WebExtension.MessageDelegate { override fun onConnect(p: WebExtension.Port) { hinten = p; p.setDelegate(object : WebExtension.PortDelegate { override fun onPortMessage(m: Any, p: WebExtension.Port) { (m as? JSONObject)?.let { h.sag("erw", it) } }; override fun onDisconnect(p: WebExtension.Port) { if (hinten === p) hinten = null } }) } }, "pr01ect")
+            e?.setMessageDelegate(object : WebExtension.MessageDelegate { override fun onConnect(p: WebExtension.Port) { hinten = p; p.setDelegate(object : WebExtension.PortDelegate { override fun onPortMessage(m: Any, p: WebExtension.Port) { (m as? JSONObject)?.let { h.sag("erw", JSONObject(it.getString("j"))) } }; override fun onDisconnect(p: WebExtension.Port) { if (hinten === p) hinten = null } }) } }, "pr01ect")
             for (s in alle.values) verbinde(s); erwFertig() }, { x -> android.util.Log.e("pr01ect", "Erweiterung", x); erwFertig() }); vorn.postDelayed({ erwFertig() }, 6000)
     }
     private fun erwFertig() { if (erwDa) return; erwDa = true; for (f in wenn) f(); wenn.clear() }
     private fun wennErw(f: () -> Unit) { if (erwDa) f() else wenn += f }
-    fun anErw(d: JSONObject) { hinten?.postMessage(d) }
+    fun anErw(d: JSONObject) { hinten?.postMessage(obj("j" to d.toString())) }
     private fun verbinde(s: Sitzung) { val e = erw ?: return; s.s.webExtensionController.setMessageDelegate(e, object : WebExtension.MessageDelegate { override fun onConnect(p: WebExtension.Port) {
-        val n = ++portNr; ports[n] = s.id to p; p.setDelegate(object : WebExtension.PortDelegate { override fun onPortMessage(m: Any, p: WebExtension.Port) { h.sag("r", obj("id" to s.id, "fr" to n, "d" to m)) }; override fun onDisconnect(p: WebExtension.Port) { ports.remove(n); h.sag("r", obj("id" to s.id, "fr" to n, "weg" to true)) } })
+        val n = ++portNr; ports[n] = s.id to p; p.setDelegate(object : WebExtension.PortDelegate { override fun onPortMessage(m: Any, p: WebExtension.Port) { h.sag("r", obj("id" to s.id, "fr" to n, "d" to JSONObject((m as JSONObject).getString("j")))) }; override fun onDisconnect(p: WebExtension.Port) { ports.remove(n); h.sag("r", obj("id" to s.id, "fr" to n, "weg" to true)) } })
     } }, "pr01ect") }
 
     // --- Leben einer Sitzung
@@ -94,6 +94,8 @@ class Seiten(val h: Haupt) {
         plaetze = neu; for (s in alle.values) if (s.flaeche != null && s.id !in da) weg(s)
     }
     private fun weg(s: Sitzung) { val v = s.flaeche ?: return; s.flaeche = null; v.releaseSession(); h.seiten.removeView(v); s.s.setActive(false); s.s.setPriorityHint(0); if (s.s.isOpen) rt.webExtensionController.setTabActive(s.s, false) }
+    fun probe(d: JSONObject) { val s = alle[d.getInt("id")] ?: return; val v = s.flaeche ?: return; when (d.getString("was")) {
+        "aktiv" -> { s.s.setActive(false); s.s.setActive(true) }; "groesse" -> { v.layoutParams = v.layoutParams.apply { height -= 1 } }; "neu" -> { v.releaseSession(); v.setSession(s.s) } } }
     fun sichtbar(an: Boolean) { for (s in alle.values) if (s.flaeche != null) s.s.setActive(an || s.medien?.isActive == true) }
     fun gleite(d: JSONObject) { val v = alle[d.getInt("id")]?.flaeche ?: return; val f = h.dichte; val dx = (d.optDouble("dx", 0.0) * f).toFloat(); val dy = (d.optDouble("dy", 0.0) * f).toFloat(); val rein = d.optString("art") == "rein"; v.animate().cancel(); if (rein) { v.translationX = dx; v.translationY = dy }; v.animate().translationX(if (rein) 0f else dx).translationY(if (rein) 0f else dy).setStartDelay(d.optLong("warte")).setDuration(d.optLong("ms", 200)).setInterpolator(if (rein) android.view.animation.PathInterpolator(.2f, .8f, .2f, 1f) else android.view.animation.PathInterpolator(.4f, 0f, 1f, 1f)).start() }
 

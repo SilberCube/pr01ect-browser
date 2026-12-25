@@ -67,6 +67,11 @@ test('M5 Mini- und Hauptfenster fragen vor dem Schliessen nach', async () => {
   await g.app.evaluate(() => { globalThis.antwort = 0; }); await g.L("L => L.a.schliessen(L.fenster.find(f => f.art === 'mini'))"); await bis(() => g.L('L => L.fenster.length === 1'), 'zu'); await g.L('L => { L.letztes = L.fenster[0]; }');
   const id = await g.oeffne(s.url('haupt', '/warnt')); await klick(id); await schreib(id, 'a', 'wichtig'); await g.app.evaluate(() => { globalThis.antwort = 1; globalThis.fragen = 0; }); await g.L('(L, a, e) => { setTimeout(() => e.app.quit(), 0); }'); await bis(() => g.app.evaluate(() => globalThis.fragen === 1), 'Beenden gefragt'); await pause(200); assert.equal(await titel(id), 'Warnt'); await g.app.evaluate(() => { globalThis.antwort = 0; });
 });
+test('alert und confirm einer Seite erscheinen und antworten', async () => {
+  const id = await g.oeffne(s.url('meldet', '/')); await g.app.evaluate(({ dialog }) => { globalThis.boxen = []; dialog.showMessageBox = async (w, o) => { globalThis.boxen.push(o); return { response: 0, checkboxChecked: false }; }; });
+  const r = await g.L("(L, i) => new Promise(ok => { const l = L.ansichten.lauf(i), w = L.ansichten.wc(i); L.ansichten.seitendialog(l, w, { frame: { url: w.getURL() }, dialogType: 'confirm', messageText: 'Alles gut?' }, ok).catch(e => ok(e.message)); })", id);
+  assert.equal(r, true); const b = await g.app.evaluate(() => globalThis.boxen[0]); assert.equal(b.detail, 'Alles gut?'); assert.equal(b.buttons.length, 2);
+});
 // M11 (confirm aus dem Hintergrund) prueft werkzeuge/dialog.js: Playwright faengt Seitendialoge selbst ab
 test('Sofort lostippen nach Strg+T verliert keinen Buchstaben', async () => { await g.L("L => { const f = L.letztes; L.a.neu(f); for (const c of 'schnell') for (const type of ['keyDown', 'char', 'keyUp']) f.overlay.webContents.sendInputEvent({ type, keyCode: c }); }"); await bis(async () => await g.ov("document.querySelector('#eingabe')?.value") === 'schnell', 'Text'); await g.L('L => L.letztes.schliesseOverlay()'); });
 test('keine Fehler im Protokoll', () => assert.deepEqual(g.fehler, []));

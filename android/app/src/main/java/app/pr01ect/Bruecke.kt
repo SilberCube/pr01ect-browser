@@ -59,7 +59,8 @@ class Bruecke(val h: Haupt) {
             "sitzung.lade" -> ui { h.s.lade(d.getInt("id"), d.getString("url"), d.text("von")?.takeIf { it.isNotEmpty() }) }
             "sitzung.tu" -> ui { if (!d.isNull("id")) h.s.tu(d.getInt("id"), d) }; "sitzung.zu" -> ui { h.s.zu(d.getInt("id")) }; "sitzung.zustand" -> ui { h.s.zustand(d.getInt("id"), d.getJSONArray("eintraege"), d.getInt("i")) }
             "ladeAntwort", "neuAntwort", "rechtAntwort", "frageAntwort" -> ui { h.s.antwort(d) }
-            "rahmen" -> ui { h.s.ports[d.getInt("fr")]?.second?.postMessage(d.getJSONObject("d")) }; "erw" -> ui { h.s.anErw(d) }
+            "rahmen" -> ui { h.s.ports[d.getInt("fr")]?.second?.postMessage(obj("j" to d.getJSONObject("d").toString())) }; "erw" -> ui { h.s.anErw(d) }
+            "probe" -> ui { if (BuildConfig.DEBUG) h.s.probe(d) }
             "lage" -> ui { h.s.lage(d); if (d.optBoolean("da")) h.da() }; "gleite" -> ui { h.s.gleite(d) }
             "fokus" -> ui { val v = if (d.isNull("id")) null else h.s.alle[d.getInt("id")]?.flaeche; if (v != null) v.requestFocus() else if (d.isNull("id")) h.web.requestFocus() }
             "suche" -> ui { h.s.suche(d.getInt("id"), d) { gib(d, it) } }

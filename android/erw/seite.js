@@ -3,8 +3,8 @@ import { zustand, sag, setzePort, empfang } from './electron.js'; import '@brows
 const oben = window === top, web = /^(https?|file):$/.test(location.protocol); let port = null;
 if (web) {
   const an = () => {
-    port = browser.runtime.connectNative('pr01ect'); port.onMessage.addListener(d => { if (d.js !== undefined) return lauf(d); if (d.css) return void browser.runtime.sendMessage({ css: d.css }).catch(() => {}); if (d.cssWeg) return void browser.runtime.sendMessage({ cssWeg: d.cssWeg }).catch(() => {}); if (d.politik) { zustand.politik = d.politik; return; } empfang(d); });
-    port.onDisconnect.addListener(() => { setzePort(null); port = null; }); port.postMessage({ da: true, url: location.href, oben }); setzePort(port);
+    port = browser.runtime.connectNative('pr01ect'); port.onMessage.addListener(({ j }) => { const d = JSON.parse(j); if (d.js !== undefined) return lauf(d); if (d.css) return void browser.runtime.sendMessage({ css: d.css }).catch(() => {}); if (d.cssWeg) return void browser.runtime.sendMessage({ cssWeg: d.cssWeg }).catch(() => {}); if (d.politik) { zustand.politik = d.politik; return; } empfang(d); });
+    const p = port; p.onDisconnect.addListener(() => { if (port === p) { setzePort(null); port = null; } }); port.postMessage({ j: JSON.stringify({ da: true, url: location.href, oben }) }); setzePort(port);
     if (oben) browser.runtime.sendMessage({ wer: true }).then(tab => sag({ tab }), () => {});
   };
   async function lauf({ js, nr }) { let r; try { const w = await (0, eval)(js); r = { jsNr: nr, wert: w === undefined ? null : JSON.parse(JSON.stringify(w)) }; } catch (e) { r = { jsNr: nr, fehler: String(e?.message ?? e) }; } sag(r); }

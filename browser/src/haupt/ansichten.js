@@ -113,7 +113,7 @@ export class Ansichten {
     let w = 'Diese Seite'; try { w = new URL(info.frame.url).host || w; } catch { /* Rahmen ohne Adresse */ } if (l.stille || !['alert', 'confirm'].includes(info.dialogType)) return cb(false, '');
     if (!this.L.fensterVon(l.id)?.zeigtTab(l.id)) await new Promise(ok => { const alt = l.wartet; l.wartet = () => { alt?.(); ok(); }; this.L.sende(); });
     if (wc.isDestroyed()) return; const f = this.L.fensterVon(l.id), frage = info.dialogType === 'confirm'; l.dialoge = (l.dialoge ?? 0) + 1; if (!f) return cb(false, '');
-    const r = await dialog.showMessageBox(f.win, BOX(L, { message: `${w} meldet:`, detail: String(info.messageText).slice(0, 2000), buttons: frage ? ['OK', 'Abbrechen'] : ['OK'], defaultId: 0, cancelId: frage ? 1 : 0, noLink: true, ...(l.dialoge > 1 && { checkboxLabel: 'Keine weiteren Meldungen dieser Seite' }) })); if (r.checkboxChecked) l.stille = true; if (!wc.isDestroyed()) cb(r.response === 0, '');
+    const r = await dialog.showMessageBox(f.win, BOX(this.L, { message: `${w} meldet:`, detail: String(info.messageText).slice(0, 2000), buttons: frage ? ['OK', 'Abbrechen'] : ['OK'], defaultId: 0, cancelId: frage ? 1 : 0, noLink: true, ...(l.dialoge > 1 && { checkboxLabel: 'Keine weiteren Meldungen dieser Seite' }) })); if (r.checkboxChecked) l.stille = true; if (!wc.isDestroyed()) cb(r.response === 0, '');
   }
   async nachbereiten(l, wc) {
     if (/^file:.*\.pdf([?#]|$)/i.test(l.url) && !l.fehler) { l.pdf = true; this.L.sende(); }
