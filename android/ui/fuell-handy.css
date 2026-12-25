@@ -1,2 +1,5 @@
 /* Vorschlaege als Streifen ueber der Tastatur */
 ul{display:flex;gap:8px;overflow:auto hidden;margin:0;padding:8px 10px;border-radius:0;box-shadow:none;background:transparent;scrollbar-width:none}li{flex:none;max-width:78vw;height:50px;border-radius:17px;background:var(--flaeche);box-shadow:0 0 0 1px var(--linie),0 4px 14px #0002;padding:0 16px 0 13px}li:hover{background:var(--flaeche);color:inherit}li:hover small{color:var(--t2)}li:hover .i{color:var(--a)}li:active{background:var(--hebe)}li b{font-size:15px}li small{font-size:13px}
+
+/* Ein Rahmen mit anderem Farbschema als die Huelle bekaeme einen deckenden Hintergrund und verdeckte die Seite */
+:root.dunkel{color-scheme:normal}:root.dunkel body{color-scheme:dark}

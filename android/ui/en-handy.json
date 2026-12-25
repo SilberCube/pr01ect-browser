@@ -103,5 +103,15 @@
  "Lange drücken": "Long-press",
  "Sprechen": "Speak",
  "Verbinde dieses Handy mit pr01ect am Rechner: Dort „Geräte“ öffnen, „Handy verbinden“ wählen und den Code scannen.": "Connect this phone to pr01ect on your computer: open “Devices” there, choose “Connect phone” and scan the code.",
- "Lesezeichen, Passwörter und offene Tabs vom Rechner kommen verschlüsselt aufs Handy.": "Bookmarks, passwords and open tabs from the computer arrive on the phone encrypted."
+ "Lesezeichen, Passwörter und offene Tabs vom Rechner kommen verschlüsselt aufs Handy.": "Bookmarks, passwords and open tabs from the computer arrive on the phone encrypted.",
+ "Hier laufen Firefox-Erweiterungen von addons.mozilla.org. Werbeblocker und Passwortspeicher sind schon eingebaut.": "Firefox extensions from addons.mozilla.org run here. An ad blocker and a password vault are already built in.",
+ "Name oder Adresse der Erweiterung": "Name or address of the extension",
+ "Diese Erweiterung kenne ich nicht.": "I don’t know this extension.",
+ "Mozilla hat die Erweiterung nicht herausgegeben.": "Mozilla didn’t provide this extension.",
+ "Aus Datei (XPI)": "From file (XPI)",
+ "Bewährt": "Recommended",
+ "Privat surfen": "Browse privately",
+ "Adresse: {}": "Address: {}",
+ "Mit dem Rechner verbinden": "Connect to your computer",
+ "Öffne pr01ect am Rechner, dort „Geräte“, und tippe auf „Handy verbinden“. Dann scanne den Code. Offene Tabs, Lesezeichen und Passwörter gehen verschlüsselt durch dein WLAN, ohne Umweg über einen Server.": "Open pr01ect on your computer, go to “Devices” and choose “Connect phone”. Then scan the code. Open tabs, bookmarks and passwords travel encrypted over your Wi-Fi, without a server in between."
 }

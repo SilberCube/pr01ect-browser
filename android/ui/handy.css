@@ -26,3 +26,6 @@ html{background:transparent;--ecke:24px}body{background:transparent!important;fo
 .start{max-height:100%;overflow:auto}.start .stoffe{grid-template-columns:repeat(3,1fr)}.start .ball{height:120px}.start .kn2{position:sticky;bottom:0;padding:10px 0;background:var(--flaeche)}
 @media (min-width:700px){.balken2{max-width:720px;margin:0 auto}}
 @media (hover:none){.kn:hover:not(:disabled){background:none}.br>.kn:active,.mzoom .kn:active{background:var(--hebe)!important}}
+
+/* Ein Rahmen mit anderem Farbschema als die Huelle bekaeme einen deckenden Hintergrund und verdeckte die Seite */
+:root.dunkel{color-scheme:normal}:root.dunkel body{color-scheme:dark}
