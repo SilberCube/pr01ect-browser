@@ -11,7 +11,8 @@ jobs:
       matrix:
         include:
           - { name: 'Faelle einzeln', befehl: 'beenden.js' }
-          - { name: 'Seiten, Abbau durch Chromium', befehl: 'webseiten.js', teil: '2/3', nur: '1', abbau: '1' }
+          - { name: 'Seiten 2/3', befehl: 'webseiten.js', teil: '2/3', nur: '1' }
+          - { name: 'Seiten 3/3', befehl: 'webseiten.js', teil: '3/3', nur: '1' }
           - { name: 'Startzeit und Speicher', befehl: 'tempo.js' }
     name: ${{ matrix.name }}
     runs-on: windows-latest

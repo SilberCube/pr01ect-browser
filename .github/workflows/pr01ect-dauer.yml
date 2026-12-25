@@ -4,7 +4,7 @@ on:
   push:
     paths: ['.github/workflows/pr01ect-dauer.yml']
   workflow_dispatch:
-concurrency: { group: pr01ect-dauer, cancel-in-progress: true }
+concurrency: { group: "pr01ect-dauer-${{ github.sha }}", cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
   lauf:
