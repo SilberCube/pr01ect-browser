@@ -1,1 +1,4 @@
-{"name": "Qwen3.5 2B", "datei": "Qwen3.5-2B-Q4_K_M.gguf", "url": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf", "bytes": 0, "sha256": ""}
+[
+  {"name": "Gemma 4 E2B", "ab": 12e9, "datei": "gemma-4-E2B-it-Q4_K_M.gguf", "url": "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/0314792d7f1f7e229411f620751375812bb9faf2/gemma-4-E2B-it-Q4_K_M.gguf", "bytes": 3106738272, "sha256": "740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8"},
+  {"name": "Qwen3.5 2B", "ab": 7e9, "datei": "Qwen3.5-2B-Q4_K_M.gguf", "url": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf", "bytes": 1280835840, "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"}
+]

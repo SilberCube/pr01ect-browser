@@ -54,3 +54,10 @@ Ziel „Wer von Arc kommt, vermisst nichts“. Nachweise auf Windows-Prüfrechne
 Nicht geprüft: Druck auf Papier, echte Kamera und Bildschirmfreigabe, echte Anmeldungen (Google, Bank), Windows Hello, mehrere Monitore,
 Berührung, ein echter Bildschirmleser. Bekannt: kein Kopierschutz (Netflix), keine Signatur (Windows warnt beim ersten Start),
 Erweiterungen laufen nur teilweise.
+
+## Stand 25.12.2026, Versionen 1.1.0 und 1.2.0
+17 neue Funktionen. 1.1.0: Tastatur-Klicks, Druckvorschau, Zeitreise, Faden, Markierungen, Beobachter, Fokus, Live-Kacheln, Abläufe, Quellen,
+Einheiten, lebendige Farbwelten (abschaltbar). 1.2.0: Passkeys im eigenen Tresor, Sperrregeln der neuen Erweiterungen (declarativeNetRequest),
+Frag dein Logbuch und Zusammenfassung in fünf Sätzen mit einem Sprachmodell auf dem eigenen Rechner.
+Die beiden Sprachmodelle wurden auf einem Windows-Prüfrechner mit `werkzeuge/ki.js` unter vier Kandidaten ausgesucht (Deutsch, Treue zum Text, Tempo).
+Nicht geprüft: Passkeys mit echten Konten, Sprachmodell auf einer echten Grafikkarte. Tampermonkey läuft nicht.
