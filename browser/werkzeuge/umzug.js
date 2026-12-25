@@ -2,7 +2,7 @@
 // waehrend Firefox laeuft, danach geschlossen und mit Hauptpasswort. FIREFOX=Pfad node werkzeuge/umzug.js
 import fs from 'node:fs'; import os from 'node:os'; import net from 'node:net'; import path from 'node:path'; import { spawn } from 'node:child_process'; import assert from 'node:assert/strict'; import { bis, pause } from './start.js';
 const exe = process.env.FIREFOX ?? ['C:\\Program Files\\Mozilla Firefox\\firefox.exe', '/usr/bin/firefox'].find(p => fs.existsSync(p)); if (!exe) { console.log('UMZUG kein Firefox da'); process.exit(1); }
-const heim = fs.mkdtempSync(path.join(os.tmpdir(), 'umzug-')), win = process.platform === 'win32', basis = win ? path.join(heim, 'AppData/Roaming/Mozilla/Firefox/Profiles') : path.join(heim, '.mozilla/firefox'); fs.mkdirSync(basis, { recursive: true }); Object.assign(process.env, { HOME: heim, USERPROFILE: heim, APPDATA: path.join(heim, 'AppData/Roaming') });
+const heim = fs.mkdtempSync(path.join(os.tmpdir(), 'umzug-')), win = process.platform === 'win32', basis = win ? path.join(heim, 'AppData/Roaming/Mozilla/Firefox/Profiles') : path.join(heim, '.mozilla/firefox'); fs.mkdirSync(basis, { recursive: true }); Object.assign(process.env, { MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1', HOME: heim, USERPROFILE: heim, APPDATA: path.join(heim, 'AppData/Roaming') });
 const { quellen, lies } = await import('../src/kern/import.js'), { liesLogins } = await import('../src/kern/firefoxlogins.js');
 // Marionette, die Fernsteuerung von Firefox: Laenge:JSON ueber TCP
 async function firefox(profil, port) {
