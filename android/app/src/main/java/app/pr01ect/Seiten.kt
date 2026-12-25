@@ -28,7 +28,13 @@ class Sitzung(val id: Int, val s: GeckoSession, val privat: Boolean, val kontext
 
 /** GeckoView mit runden Ecken; Beruehrungen verteilt Buehne. */
 class Flaeche(h: Haupt) : GeckoView(h) {
-    var ecke = 0f; var hoch = 0
+    var ecke = 0f; var hoch = 0; var bereit = false; private var dann = ArrayList<() -> Unit>()
+    private fun textur(v: ViewGroup): android.view.TextureView? { for (i in 0 until v.childCount) { val k = v.getChildAt(i); if (k is android.view.TextureView) return k; if (k is ViewGroup) textur(k)?.let { return it } }; return null }
+    fun wennBereit(f: () -> Unit) { if (bereit) f() else dann += f }
+    /** Eine frisch angehaengte Flaeche ist erst schwarz. Fast unsichtbar warten, bis Gecko etwas gezeichnet hat. */
+    fun warte() { alpha = .01f; val bis = android.os.SystemClock.uptimeMillis() + 900; val b = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888); val p = IntArray(64)
+        fun schau() { if (bereit) return; val t = textur(this); val da = t != null && t.isAvailable && runCatching { t.getBitmap(b); b.getPixels(p, 0, 8, 0, 0, 8, 8); p.any { it and 0xffffff != 0 } }.getOrDefault(true)
+            if (da || android.os.SystemClock.uptimeMillis() > bis) { bereit = true; animate().alpha(1f).setDuration(110).withEndAction { for (f in dann) f(); dann.clear() }.start() } else postDelayed({ schau() }, 24) }; post { schau() } }
     init { setViewBackend(BACKEND_TEXTURE_VIEW); coverUntilFirstPaint(Color.TRANSPARENT); setAutofillEnabled(false); if (android.os.Build.VERSION.SDK_INT >= 28) { outlineAmbientShadowColor = 0; outlineSpotShadowColor = 0 }; clipToOutline = true; outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, ecke) } } }
 }
 
@@ -80,18 +86,19 @@ class Seiten(val h: Haupt) {
 
     // --- Flaechen: Der Hauptteil sagt, welche Seiten wo liegen
     class Platz(val x: Float, val y: Float, val w: Float, val h: Float, val z: Int, val s: Sitzung?) { fun hat(a: Float, b: Float) = a >= x && a < x + w && b >= y && b < y + h }
-    private var plaetze = listOf<Platz>(); private var alles = true
+    private var gebraucht = setOf<Int>(); private var plaetze = listOf<Platz>(); private var alles = true
     fun trifft(x: Float, y: Float): Sitzung? = if (alles) null else plaetze.filter { it.hat(x, y) }.maxByOrNull { it.z }?.s
     fun lage(d: JSONObject) {
-        val f = h.dichte; alles = d.optBoolean("alles"); val l = d.getJSONArray("l"); val neu = ArrayList<Platz>(); val da = HashSet<Int>()
+        val f = h.dichte; alles = d.optBoolean("alles"); val l = d.getJSONArray("l"); val neu = ArrayList<Platz>(); val da = HashSet<Int>(); var frisch: Flaeche? = null
         for (i in 0 until l.length()) { val e = l.getJSONObject(i); val s = alle[e.getInt("id")] ?: continue; if (s.s.isOpen || erwDa) auf(s); da += s.id
-            val v = s.flaeche ?: Flaeche(h).also { v -> s.flaeche = v; h.seiten.addView(v); v.setSession(s.s); s.s.setActive(true); s.s.setPriorityHint(1); rt.webExtensionController.setTabActive(s.s, true); s.s.selectionActionDelegate = Auswahl(s) }
+            val v = s.flaeche ?: Flaeche(h).also { v -> s.flaeche = v; h.seiten.addView(v); v.setSession(s.s); v.warte(); frisch = v; s.s.setActive(true); s.s.setPriorityHint(1); rt.webExtensionController.setTabActive(s.s, true); s.s.selectionActionDelegate = Auswahl(s) }
             val x = (e.getDouble("x") * f).toFloat(); val y = (e.getDouble("y") * f).toFloat(); val w = Math.round(e.getDouble("w") * f).toInt(); val hh = Math.round(e.getDouble("h") * f).toInt(); val lp = v.layoutParams as ViewGroup.MarginLayoutParams
             if (lp.width != w || lp.height != hh || lp.leftMargin != x.toInt() || lp.topMargin != y.toInt()) { lp.width = w; lp.height = hh; lp.leftMargin = x.toInt(); lp.topMargin = y.toInt(); v.layoutParams = lp }
             val r = (e.optDouble("r", 0.0) * f).toFloat(); if (v.ecke != r) { v.ecke = r; v.clipToOutline = r > 0; v.invalidateOutline() }; if (v.hoch != e.getInt("z")) { v.hoch = e.getInt("z"); v.z = v.hoch.toFloat() }
             neu += Platz(x, y, w.toFloat(), hh.toFloat(), e.getInt("z"), s) }
         val k = d.getJSONArray("d"); for (i in 0 until k.length()) { val e = k.getJSONObject(i); neu += Platz((e.getDouble("x") * f).toFloat(), (e.getDouble("y") * f).toFloat(), (e.getDouble("w") * f).toFloat(), (e.getDouble("h") * f).toFloat(), e.optInt("z", 999), null) }
-        plaetze = neu; for (s in alle.values) if (s.flaeche != null && s.id !in da) weg(s)
+        plaetze = neu; gebraucht = da; val alt = alle.values.filter { it.flaeche != null && it.id !in da }; val n = frisch   // die alte Seite bleibt stehen, bis die neue gezeichnet ist
+        if (n == null) for (s in alt) weg(s) else { for (s in alt) s.flaeche?.let { it.hoch = 0; it.z = 0f }; n.wennBereit { for (s in alt) if (s.id !in gebraucht) weg(s) } }
     }
     private fun weg(s: Sitzung) { val v = s.flaeche ?: return; s.flaeche = null; v.releaseSession(); h.seiten.removeView(v); s.s.setActive(false); s.s.setPriorityHint(0); if (s.s.isOpen) rt.webExtensionController.setTabActive(s.s, false) }
     fun probe(d: JSONObject) { val s = alle[d.getInt("id")] ?: return; val v = s.flaeche ?: return; when (d.getString("was")) {
