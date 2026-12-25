@@ -67,3 +67,11 @@ Nicht geprüft: Passkeys mit echten Konten, Sprachmodell auf einer echten Grafik
 Die App für Android (Kern: Firefox, GeckoView) und die Handy-Anbindung: per QR-Code koppeln, danach gleichen Lesezeichen, Passwörter und
 offene Tabs im eigenen WLAN ab. Am Rechner erscheinen `alert()` und `confirm()` von Webseiten wieder, lebendige Farben bleiben im Farbraum.
 Nicht geprüft: echtes Handy, Kopplung im echten WLAN, Kamera und Videoanruf, Passkeys mit echten Konten.
+
+## Version 1.3.1
+
+Fehler aus dem ersten Test auf einem echten Handy: Körnung lag über den Webseiten, der erste Start war abgeschnitten, lange Namen ragten
+aus mehreren Ansichten, einzelne Texte blieben in der englischen Fassung deutsch (auch am Rechner).
+Neu: `android/pruefung/ansichten.mjs` misst 32 Ansichten in fünf Größen, zusammen mit `schnell.mjs` und der Suche nach fehlenden
+Übersetzungen vor jedem App-Bau.
+Nicht geprüft: diese Korrekturen auf einem echten Handy, Kopplung im echten WLAN, Listen mit sehr vielen Einträgen.
