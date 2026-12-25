@@ -44,10 +44,10 @@ class Haupt : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(null); ich = this
         WindowCompat.setDecorFitsSystemWindows(window, false); if (Build.VERSION.SDK_INT >= 29) { window.isNavigationBarContrastEnforced = false }
-        test = BuildConfig.DEBUG && intent.getBooleanExtra("probe", false); Gecko.starte(this); medien = Medien.Stand(this); erweiterungen = Zusatz(this); laden = Laden(this); ki = Ki(this); s = Seiten(this)
+        test = BuildConfig.PROBE && intent.getBooleanExtra("probe", false); Gecko.starte(this); medien = Medien.Stand(this); erweiterungen = Zusatz(this); laden = Laden(this); ki = Ki(this); s = Seiten(this)
         seiten = FrameLayout(this); zieh = Zieh(this); web = WebView(this); buehne = Buehne(this)
         buehne.addView(seiten, -1, -1); buehne.addView(web, -1, -1); buehne.addView(zieh, -1, -1); setContentView(buehne)
-        if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
+        if (BuildConfig.PROBE) WebView.setWebContentsDebuggingEnabled(true)
         bruecke = Bruecke(this); web.setBackgroundColor(Color.TRANSPARENT); web.isVerticalScrollBarEnabled = false; web.isHorizontalScrollBarEnabled = false; web.overScrollMode = View.OVER_SCROLL_NEVER; web.isHapticFeedbackEnabled = false; web.setOnLongClickListener { false }
         web.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; allowFileAccess = false; allowContentAccess = false; mediaPlaybackRequiresUserGesture = false; textZoom = 100; setSupportZoom(false); setSupportMultipleWindows(false); setGeolocationEnabled(false); cacheMode = WebSettings.LOAD_NO_CACHE }
         web.addJavascriptInterface(bruecke, "pr01ectP"); web.webViewClient = bruecke.klient

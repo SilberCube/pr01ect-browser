@@ -60,7 +60,7 @@ class Bruecke(val h: Haupt) {
             "sitzung.tu" -> ui { if (!d.isNull("id")) h.s.tu(d.getInt("id"), d) }; "sitzung.zu" -> ui { h.s.zu(d.getInt("id")) }; "sitzung.zustand" -> ui { h.s.zustand(d.getInt("id"), d.getJSONArray("eintraege"), d.getInt("i")) }
             "ladeAntwort", "neuAntwort", "rechtAntwort", "frageAntwort" -> ui { h.s.antwort(d) }
             "rahmen" -> ui { h.s.ports[d.getInt("fr")]?.second?.postMessage(obj("j" to d.getJSONObject("d").toString())) }; "erw" -> ui { h.s.anErw(d) }
-            "probe" -> ui { if (BuildConfig.DEBUG) h.s.probe(d) }
+            "probe" -> ui { if (BuildConfig.PROBE) h.s.probe(d) }
             "lage" -> ui { h.s.lage(d); if (d.optBoolean("da")) h.da() }; "gleite" -> ui { h.s.gleite(d) }
             "fokus" -> ui { val v = if (d.isNull("id")) null else h.s.alle[d.getInt("id")]?.flaeche; if (v != null) v.requestFocus() else if (d.isNull("id")) h.web.requestFocus() }
             "suche" -> ui { h.s.suche(d.getInt("id"), d) { gib(d, it) } }
@@ -95,7 +95,7 @@ class Bruecke(val h: Haupt) {
     }
 
     private fun info() = obj("version" to BuildConfig.VERSION_NAME, "gecko" to BuildConfig.GECKO, "android" to Build.VERSION.RELEASE, "geraet" to (Settings.Global.getString(h.contentResolver, "device_name") ?: Build.MODEL), "sprache" to h.resources.configuration.locales[0].toLanguageTag(), "daten" to h.filesDir.path, "downloads" to downloads.path, "cache" to h.cacheDir.path,
-        "ram" to ActivityManager.MemoryInfo().also { h.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }.totalMem, "dunkel" to (h.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES), "akku" to !(h.getSystemService(android.os.BatteryManager::class.java).isCharging), "test" to h.test, "debug" to BuildConfig.DEBUG, "abi" to Build.SUPPORTED_ABIS[0], "ki" to Ki.da, "masse" to h.masse)
+        "ram" to ActivityManager.MemoryInfo().also { h.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }.totalMem, "dunkel" to (h.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES), "akku" to !(h.getSystemService(android.os.BatteryManager::class.java).isCharging), "test" to h.test, "debug" to BuildConfig.PROBE, "abi" to Build.SUPPORTED_ABIS[0], "ki" to Ki.da, "masse" to h.masse)
 
     private fun foto(d: JSONObject) {
         val fertig: (Bitmap?) -> Unit = { b -> if (b == null) gib(d, obj("b" to "")) else spaeter(d) { obj("b" to png(b)) } }
