@@ -102,6 +102,6 @@ export class Speicher {
   rechtSpeichern(host, profil, recht, wert) { if (wert === null) this.q('delete from rechte where host=? and profil=? and recht=?').run(host, profil, recht); else this.q('insert or replace into rechte values(?,?,?,?)').run(host, profil, recht, +wert); }
   rechte() { return this.q('select * from rechte order by host').all(); }
   downloadSpeichern(d) { this.q('insert or replace into downloads(id,url,datei,groesse,stand,zeit,rest) values(?,?,?,?,?,?,?)').run(d.id, d.url, d.datei, d.groesse, d.stand, d.zeit, d.rest ? JSON.stringify(d.rest) : null); }
-  downloads() { return this.q('select * from downloads order by zeit desc limit 200').all().map(d => ({ ...d, rest: d.rest ? JSON.parse(d.rest) : null })); }
+  downloads(anzahl = 200) { return this.q('select * from downloads order by zeit desc limit ?').all(anzahl).map(d => ({ ...d, rest: d.rest ? JSON.parse(d.rest) : null })); }
   downloadsLeeren() { this.db.exec("delete from downloads where stand<>'laeuft'"); }
 }

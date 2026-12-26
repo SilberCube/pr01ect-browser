@@ -1,3 +1,3 @@
-# Bilder vom Browser in Benutzung
-werkzeuge/schaubilder.js
-# Lauf 3: Logos und Seitenfarben
+# Vergleich mit Firefox und Chrome auf echtem Windows
+werkzeuge/duell.js start laden speicher speedo
+werkzeuge/viel.js
