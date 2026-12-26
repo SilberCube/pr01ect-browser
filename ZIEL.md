@@ -85,3 +85,15 @@ Downloads, Passwörtern, Archiv und Einstellungen ganz oben. Enter in der leeren
 Behoben: Beim Laden einer Seite lag der Farbgrund kurz über der unteren Leiste des Handys. Schwarze Logos werden im Dunkeln hell,
 eigene Seiten tragen die Farbe des Bereichs.
 Nicht geprüft: diese Änderungen auf einem echten Handy.
+
+## Version 1.3.3
+
+Bedienung: Bereiche am Handy stehen mit Namen über den Tabs, Wischen wechselt sie (rief vorher einen Befehl, den es nicht gab).
+Leseansicht und geteilte Ansicht haben einen sichtbaren Ausgang, „Rückgängig“ nach dem Löschen eines Lesezeichens und dem Schließen
+eines Tabs am Handy. Easel passt auf schmale Bildschirme. Alle Bewegungen nutzen vier feste Tempi. 4.000 Lesezeichen öffnen in 0,25 s.
+
+Vergleich mit Firefox 162 auf einem Windows-Prüfrechner (`werkzeuge/duell.js`), pr01ect gegen Firefox: Start 601/1198 ms, Textseite
+126/191 ms, Fotoseite 85/121 ms, Seite mit viel JavaScript 128/120 ms, Speicher bei 8 Seiten 612/926 MB, Speedometer 14,5/13,5.
+Im Android-Emulator (`android/pruefung/duell.mjs`): Kaltstart 4,3/2,4 s, Text 0,52/0,67 s, Fotos 0,76/0,65 s, JavaScript 0,60/0,57 s,
+Speedometer 7,4/7,4. Offen: Der Kaltstart am Handy. Seiten mit sehr vielen SVG-Bildern sind am Rechner langsamer als in Firefox.
+Nicht geprüft: diese Änderungen auf einem echten Handy.

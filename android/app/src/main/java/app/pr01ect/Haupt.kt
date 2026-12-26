@@ -42,10 +42,10 @@ class Haupt : Activity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(b: Bundle?) {
-        super.onCreate(null); ich = this
+        super.onCreate(null); ich = this; marke("Fenster")
         WindowCompat.setDecorFitsSystemWindows(window, false); if (Build.VERSION.SDK_INT >= 29) { window.isNavigationBarContrastEnforced = false }
-        test = BuildConfig.PROBE && intent.getBooleanExtra("probe", false); Gecko.starte(this); medien = Medien.Stand(this); erweiterungen = Zusatz(this); laden = Laden(this); ki = Ki(this); s = Seiten(this)
-        seiten = FrameLayout(this); zieh = Zieh(this); web = WebView(this); buehne = Buehne(this)
+        test = BuildConfig.PROBE && intent.getBooleanExtra("probe", false); Gecko.starte(this); marke("Gecko angelegt"); medien = Medien.Stand(this); erweiterungen = Zusatz(this); laden = Laden(this); ki = Ki(this); s = Seiten(this)
+        seiten = FrameLayout(this); zieh = Zieh(this); marke("vor WebView"); web = WebView(this); marke("WebView da"); buehne = Buehne(this)
         buehne.addView(seiten, -1, -1); buehne.addView(web, -1, -1); buehne.addView(zieh, -1, -1); setContentView(buehne)
         if (BuildConfig.PROBE) WebView.setWebContentsDebuggingEnabled(true)
         bruecke = Bruecke(this); web.setBackgroundColor(Color.TRANSPARENT); web.isVerticalScrollBarEnabled = false; web.isHorizontalScrollBarEnabled = false; web.overScrollMode = View.OVER_SCROLL_NEVER; web.isHapticFeedbackEnabled = false; web.setOnLongClickListener { false }
@@ -69,12 +69,12 @@ class Haupt : Activity() {
         val f = dichte; val l = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()); val t = i.getInsets(WindowInsetsCompat.Type.ime()).bottom; val w = buehne.width; val h = buehne.height; if (w == 0 || h == 0 || pip) return
         val m = obj("w" to w / f, "h" to h / f, "oben" to l.top / f, "unten" to l.bottom / f, "links" to l.left / f, "rechts" to l.right / f, "tastatur" to t / f)
         if (m.toString() != masse.toString()) { masse = m; if (gestartet) sag("masse", m) }
-        if (!gestartet) { gestartet = true; web.loadUrl("$ORT/") }
+        if (!gestartet) { gestartet = true; marke("Oberflaeche laedt"); web.loadUrl("$ORT/") }
     }
     // --- Weg zum Hauptteil
     fun sag(art: String, d: Any) = aufVorn { if (!isDestroyed) web.evaluateJavascript("window.pr01ectNativ&&pr01ectNativ(\"$art\",$d)", null) }
     /** Die Oberflaeche steht: Was von aussen kam, jetzt hineingeben. */
-    fun da() { if (bereit) return; bereit = true; for (d in wartet) sag("adresse", d); wartet.clear(); reportFullyDrawn() }
+    fun da() { if (bereit) return; bereit = true; marke("Oberflaeche steht"); for (d in wartet) sag("adresse", d); wartet.clear(); reportFullyDrawn() }
     private fun vonAussen(d: JSONObject) { if (bereit) sag("adresse", d) else wartet += d }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); absichtLesen(i) }
     private fun absichtLesen(i: Intent) {

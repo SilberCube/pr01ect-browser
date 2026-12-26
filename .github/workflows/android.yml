@@ -39,7 +39,9 @@ jobs:
           (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 6144 -cores 4 -camera-back virtualscene >/tmp/emu.txt 2>&1 &); timeout 120 adb wait-for-device || { tail -40 /tmp/emu.txt; exit 1; }; timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null)" = 1 ]; do sleep 2; done'; sleep 5; adb shell settings put secure show_ime_with_hard_keyboard 1
           node pruefung/geraet.mjs app/build/outputs/apk/x64/probe/app-x64-probe.apk || F=1
           tail -c 14000 aus-bilder/logcat.txt; cd aus-bilder; sudo apt-get install -y -qq imagemagick >/dev/null 2>&1; montage *.png -resize 360x -tile 6x -geometry +6+6 -quality 72 bogen.jpg; echo "BILD-ANFANG"; base64 -w 3000 bogen.jpg; echo "BILD-ENDE"; [ -z "$F" ]
+      # „[kein Entwurf]“ in der Commit-Nachricht: Messbau, der Entwurf bleibt, wie er ist (dort liegt evtl. schon Unterschriebenes)
       - name: Unsigniert in einen Entwurf legen          # Entwuerfe sieht nur, wer am Projekt arbeitet; ausgabe.sh signiert von dort
+        if: ${{ !contains(github.event.head_commit.message, '[kein Entwurf]') }}
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release view android-bau >/dev/null 2>&1 || gh release create android-bau --draft --title "Android, unsignierter Bau" --notes "Zwischenablage fuer android/ausgabe.sh"

@@ -23,6 +23,9 @@ class Fehl(val code: String, text: String) : Exception(text)
 val vorn = Handler(Looper.getMainLooper())
 /** Alles, was dauern darf: Dateien, Bilder, Netz. */
 val werk = Executors.newCachedThreadPool { r -> Thread(r, "werk").apply { priority = Thread.NORM_PRIORITY - 1 } }
+/** Zeitmarken vom Start der App an, nur in der Prueffassung. Jede Marke zaehlt einmal. */
+private val marken = java.util.Collections.synchronizedSet(HashSet<String>())
+fun marke(n: String) { if (BuildConfig.PROBE && Build.VERSION.SDK_INT >= 24 && marken.add(n)) android.util.Log.i("pr01ect", "ZEIT ${android.os.SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis()} $n") }
 fun aufVorn(f: () -> Unit) { if (Looper.myLooper() == Looper.getMainLooper()) f() else vorn.post(f) }
 fun obj(vararg p: Pair<String, Any?>) = JSONObject().apply { for ((k, v) in p) put(k, v ?: JSONObject.NULL) }
 fun <T> Iterable<T>.json() = JSONArray().also { a -> for (x in this) a.put(x) }

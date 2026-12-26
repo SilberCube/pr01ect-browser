@@ -144,7 +144,7 @@ class Bruecke(val h: Haupt) {
         if (p.startsWith("/netz/")) return h.laden.netz(netz.remove(p.substring(6).toInt()) ?: return gibt("text/plain", 404, leer)) { t, c, b, k -> gibt(t, c, b, k) }
         if (p.startsWith("/lokal/")) { val f = File(p.substring(6)).canonicalFile; if (!f.path.startsWith(h.filesDir.canonicalPath + "/") || !f.isFile) return gibt("text/plain", 404, leer); return gibt("application/octet-stream", 200, f.inputStream()) }
         if (p == "/icon/" || p == "/easelbild/") { val n = nr.incrementAndGet(); val w = Warte(); dyn[n] = w; h.sag("dyn", obj("nr" to n, "url" to "pr01ect:/$p?${u.encodedQuery ?: ""}")); w.da.await(8, TimeUnit.SECONDS); dyn.remove(n); val b = w.b ?: return gibt("text/plain", 404, leer); return gibt(w.art.substringBefore(';').ifEmpty { "image/png" }, 200, ByteArrayInputStream(un64(b))) }
-        if (p == "/") p = "/index.html"; Regex("^/s/([a-z]+)/(.*)$").find(p)?.let { p = "/s/" + it.groupValues[2].ifEmpty { it.groupValues[1] + ".html" } }; if (p.endsWith("/sprache.js")) p = "/s/sprache-$sprache.js"; if (p.contains("..")) throw java.io.FileNotFoundException(p)
+        if (p == "/") p = "/index.html"; Regex("^/s/([a-z]+)/(.*)$").find(p)?.let { p = "/s/" + it.groupValues[2].ifEmpty { it.groupValues[1] + ".html" } }; if (p.endsWith("/sprache.js")) p = "/s/sprache-$sprache.js"; if (p.contains("..")) throw java.io.FileNotFoundException(p); if (BuildConfig.PROBE && Regex("^/(index.html|haupt.js|s/(leiste|ueber).html|s/handy.js)$").matches(p)) marke(p)
         return gibt(TYP[p.substringAfterLast('.')] ?: "application/octet-stream", 200, h.assets.open(p.substring(1)), mapOf("content-security-policy" to CSP, "x-content-type-options" to "nosniff"))
     }
 }

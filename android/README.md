@@ -11,6 +11,8 @@ Dieselbe Logik wie am Rechner, dieselbe Oberfläche, neu angeordnet für den Dau
 
 Bauen: `node bau.mjs app/src/main/assets`, dann `gradle assembleArm64Release`. Für die lokale KI muss `llama/` daneben liegen, die Fassung steht in `.github/workflows/android.yml`. `ausgabe.sh` signiert auf dem eigenen Rechner und schreibt nur die Unterschrift nach `werkstatt/unterschrift`. Sobald sie eingecheckt ist, legt `android-ausgabe.yml` die fertige App ins Release.
 
+Signieren ohne Rechner: `handy-signieren.sh` macht dasselbe in Termux auf dem Handy. Es vergleicht den Schlüssel mit dem von 1.3.0 und legt die fertige App samt Unterschrift in Download ab.
+
 Test-App: Jeder Bau legt `pr01ect-Test.apk` in den Entwurf `android-bau`. Sie heißt „pr01ect Test“, installiert sich neben die richtige App, hat eigene Daten und braucht keine Unterschrift. Jeder Bau hat einen anderen Schlüssel, deshalb die alte Test-App vorher deinstallieren.
 
 ## Grenzen

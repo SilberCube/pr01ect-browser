@@ -78,7 +78,7 @@ class Seiten(val h: Haupt) {
             e?.setMessageDelegate(object : WebExtension.MessageDelegate { override fun onConnect(p: WebExtension.Port) { hinten = p; p.setDelegate(object : WebExtension.PortDelegate { override fun onPortMessage(m: Any, p: WebExtension.Port) { (m as? JSONObject)?.let { h.sag("erw", JSONObject(it.getString("j"))) } }; override fun onDisconnect(p: WebExtension.Port) { if (hinten === p) hinten = null } }) } }, "pr01ect")
             for (s in alle.values) verbinde(s); erwFertig() }, { x -> android.util.Log.e("pr01ect", "Erweiterung", x); erwFertig() }); vorn.postDelayed({ erwFertig() }, 6000)
     }
-    private fun erwFertig() { if (erwDa) return; erwDa = true; for (f in wenn) f(); wenn.clear() }
+    private fun erwFertig() { if (erwDa) return; erwDa = true; marke("Erweiterung da"); for (f in wenn) f(); wenn.clear() }
     private fun wennErw(f: () -> Unit) { if (erwDa) f() else wenn += f }
     fun anErw(d: JSONObject) { hinten?.postMessage(obj("j" to d.toString())) }
     private fun verbinde(s: Sitzung) { val e = erw ?: return; s.s.webExtensionController.setMessageDelegate(e, object : WebExtension.MessageDelegate { override fun onConnect(p: WebExtension.Port) {
@@ -89,10 +89,10 @@ class Seiten(val h: Haupt) {
     fun neu(id: Int, d: JSONObject) {
         val privat = d.optBoolean("privat"); val kontext = d.optString("kontext", "standard"); val gross = d.optBoolean("desktop")
         val g = GeckoSession(GeckoSessionSettings.Builder().usePrivateMode(privat).apply { if (kontext != "standard") contextId(kontext) }.useTrackingProtection(true).suspendMediaWhenInactive(false).userAgentMode(if (gross) 1 else 0).viewportMode(if (gross) 1 else 0).build())
-        val s = Sitzung(id, g, privat, kontext); alle[id] = s; nachS[g] = s; haenge(s); verbinde(s); h.erweiterungen.an(s); if (d.optBoolean("wartet")) s.wartet = true else auf(s)
+        val s = Sitzung(id, g, privat, kontext); alle[id] = s; nachS[g] = s; haenge(s); verbinde(s); h.erweiterungen.an(s); marke("Sitzung angelegt"); if (d.optBoolean("wartet")) s.wartet = true else auf(s); marke("Sitzung offen")
     }
     private fun auf(s: Sitzung) { if (!s.s.isOpen && !s.wartet) { s.s.open(rt); rt.webExtensionController.setTabActive(s.s, s.flaeche != null) } }
-    fun lade(id: Int, url: String, von: String?) = wennErw { alle[id]?.let { s -> auf(s); s.url = url; s.s.load(GeckoSession.Loader().uri(url).apply { if (von != null) referrer(von) }.flags(if (url.startsWith("data:")) GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI else GeckoSession.LOAD_FLAGS_NONE)) } }
+    fun lade(id: Int, url: String, von: String?) { marke("Seite verlangt"); wennErw { marke("Seite laedt"); alle[id]?.let { s -> auf(s); s.url = url; s.s.load(GeckoSession.Loader().uri(url).apply { if (von != null) referrer(von) }.flags(if (url.startsWith("data:")) GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI else GeckoSession.LOAD_FLAGS_NONE)) } } }
     fun zustand(id: Int, l: JSONArray, i: Int) = wennErw { alle[id]?.let { s -> auf(s)
         val e = (0 until l.length()).map { l.getJSONObject(it) }.map { obj("url" to it.getString("url"), "title" to it.optString("title"), "triggeringPrincipal_base64" to "eyIzIjp7fX0=", "hasUserInteraction" to true, "persist" to true, "ID" to ++nr, "docshellUUID" to "{${java.util.UUID.randomUUID()}}") }
         val z = GeckoSession.SessionState.fromString(obj("history" to obj("entries" to e.json(), "index" to i + 1, "requestedIndex" to 0, "fromIdx" to -1)).toString()); s.url = e[i].getString("url"); if (z != null) s.s.restoreState(z) else s.s.loadUri(s.url) } }
