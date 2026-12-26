@@ -21,7 +21,6 @@ import java.util.concurrent.Executors
 class Fehl(val code: String, text: String) : Exception(text)
 
 val vorn = Handler(Looper.getMainLooper())
-var schalter = 0   // nur im Pruefbau: schaltet Teile der Seitenflaeche ab, um Fehler einzugrenzen
 /** Alles, was dauern darf: Dateien, Bilder, Netz. */
 val werk = Executors.newCachedThreadPool { r -> Thread(r, "werk").apply { priority = Thread.NORM_PRIORITY - 1 } }
 /** Zeitmarken vom Start der App an, nur in der Prueffassung. Jede Marke zaehlt einmal. */
