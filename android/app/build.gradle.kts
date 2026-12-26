@@ -6,7 +6,7 @@ android {
     namespace = "app.pr01ect"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
-        applicationId = "app.pr01ect"; minSdk = 26; targetSdk = 36; versionName = fassung
+        applicationId = "app.pr01ect"; minSdk = 26; targetSdk = 36; versionName = fassung; manifestPlaceholders["name"] = "pr01ect"
         versionCode = fassung.split(".").map { it.toInt() }.let { it[0] * 10000 + it[1] * 100 + it[2] }
         if (rootDir.resolve("llama/CMakeLists.txt").exists()) externalNativeBuild { cmake { arguments += listOf("-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=ON", "-DLLAMA_BUILD_COMMON=OFF", "-DLLAMA_BUILD_APP=OFF", "-DLLAMA_OPENSSL=OFF", "-DGGML_NATIVE=OFF", "-DGGML_BACKEND_DL=ON", "-DGGML_LLAMAFILE=OFF", "-DGGML_OPENMP=OFF") } }
         buildConfigField("boolean", "PROBE", "false"); buildConfigField("String", "GECKO", "\"${gecko.substringBeforeLast('.')}\"")
@@ -23,6 +23,8 @@ android {
         debug { applicationIdSuffix = "" }
         // Genau die veroeffentlichte Fassung, nur mit Zugang fuer die Pruefung
         create("probe") { initWith(getByName("release")); signingConfig = signingConfigs.getByName("debug"); matchingFallbacks += "release"; buildConfigField("boolean", "PROBE", "true") }
+        // Zum Ausprobieren: eigene Kennung, installiert sich neben die richtige App und hat eigene Daten. Kein Pruefzugang
+        create("neben") { initWith(getByName("release")); applicationIdSuffix = ".neben"; signingConfig = signingConfigs.getByName("debug"); matchingFallbacks += "release"; manifestPlaceholders["name"] = "pr01ect Test" }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     packaging { jniLibs { useLegacyPackaging = true }; resources { excludes += listOf("META-INF/*.kotlin_module", "META-INF/{AL2.0,LGPL2.1}") } }

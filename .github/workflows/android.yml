@@ -28,7 +28,7 @@ jobs:
           git clone -q --depth 1 -b b13710 https://github.com/ggml-org/llama.cpp llama; [ "$(git -C llama rev-parse HEAD)" = 5090ef2882aa8c665218b633b840ef48afd186c0 ]
           export NDK=$(ls $ANDROID_HOME/ndk | grep '^29' | tail -1); cp $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/lib/apksigner.jar /tmp/; ls $ANDROID_HOME/cmake
           export JAVA_HOME=/usr/lib/jvm/temurin-21-jdk-amd64; echo "sdk.dir=$ANDROID_HOME" > local.properties
-          set -o pipefail; gradle --console=plain assembleX64Probe assembleArm64Release 2>&1 | grep -v "^> Task\|^$" | tail -150
+          set -o pipefail; gradle --console=plain assembleX64Probe assembleArm64Release assembleArm64Neben 2>&1 | grep -v "^> Task\|^$" | tail -150
           ls -la app/build/outputs/apk/*/*/*.apk
       - name: In echtem Android starten und bedienen
         timeout-minutes: 32
@@ -43,6 +43,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release view android-bau >/dev/null 2>&1 || gh release create android-bau --draft --title "Android, unsignierter Bau" --notes "Zwischenablage fuer android/ausgabe.sh"
+          cp app/build/outputs/apk/arm64/neben/app-arm64-neben.apk /tmp/pr01ect-Test.apk; gh release upload android-bau /tmp/pr01ect-Test.apk --clobber
           cp app/build/outputs/apk/arm64/release/app-arm64-release-unsigned.apk /tmp/; gh release upload android-bau /tmp/app-arm64-release-unsigned.apk /tmp/apksigner.jar --clobber
       - uses: actions/upload-artifact@v4
         if: always()

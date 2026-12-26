@@ -109,7 +109,7 @@ class Haupt : Activity() {
         val i = if (ordner) Intent(Intent.ACTION_OPEN_DOCUMENT_TREE) else Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(if (m.size == 1) m[0] else "*/*").apply { if (m.size > 1) putExtra(Intent.EXTRA_MIME_TYPES, m.toTypedArray()); if (mehrere) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true) }
         starte(i) { r, d -> dann(if (r != RESULT_OK || d == null) emptyList() else d.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(d.data)) }
     }
-    fun datei(f: File): Uri = androidx.core.content.FileProvider.getUriForFile(this, "app.pr01ect.dateien", f)
+    fun datei(f: File): Uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.dateien", f)
     fun teile(url: String?, text: String?) { val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url ?: text ?: "").apply { if (url != null && !text.isNullOrBlank()) putExtra(Intent.EXTRA_SUBJECT, text) }; try { startActivity(Intent.createChooser(i, null)) } catch (e: Exception) { Log.e("pr01ect", "Teilen", e) } }
 
     // --- Fenster

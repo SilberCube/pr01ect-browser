@@ -28,6 +28,12 @@ jobs:
       - name: Alle Ansichten in fuenf Groessen
         if: '!cancelled()'
         run: node pruefung/ansichten.mjs --bilder /tmp/ansichten
+      - name: Bewegungen ohne Spruenge
+        if: '!cancelled()'
+        run: node pruefung/spruenge.mjs
+      - name: Sehr viele Eintraege
+        if: '!cancelled()'
+        run: node pruefung/viel.mjs
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: ansichten, path: /tmp/ansichten, retention-days: 5, if-no-files-found: ignore }
