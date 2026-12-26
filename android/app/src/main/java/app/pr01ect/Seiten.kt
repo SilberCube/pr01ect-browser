@@ -86,10 +86,16 @@ class Seiten(val h: Haupt) {
     } }, "pr01ect") }
 
     // --- Leben einer Sitzung
+    private fun bau(privat: Boolean, kontext: String, gross: Boolean) = GeckoSession(GeckoSessionSettings.Builder().usePrivateMode(privat).apply { if (kontext != "standard") contextId(kontext) }.useTrackingProtection(true).suspendMediaWhenInactive(false).userAgentMode(if (gross) 1 else 0).viewportMode(if (gross) 1 else 0).build())
+    /** Beim Start schon eine leere Sitzung oeffnen: Ihr Prozess faehrt hoch, waehrend die Oberflaeche noch laedt. Geladen wird erst, wenn der Hauptteil es verlangt, also mit allem Schutz. */
+    private val zuletzt = h.getSharedPreferences("start", 0); private var vorrat: Triple<String, Boolean, GeckoSession>? = null
+    fun vorwaermen() { val k = zuletzt.getString("kontext", "standard")!!; val gross = zuletzt.getBoolean("gross", false); vorrat = Triple(k, gross, bau(false, k, gross).also { it.open(rt) }); marke("Vorrat offen"); vorn.postDelayed({ vorrat?.third?.close(); vorrat = null }, 20000) }
     fun neu(id: Int, d: JSONObject) {
-        val privat = d.optBoolean("privat"); val kontext = d.optString("kontext", "standard"); val gross = d.optBoolean("desktop")
-        val g = GeckoSession(GeckoSessionSettings.Builder().usePrivateMode(privat).apply { if (kontext != "standard") contextId(kontext) }.useTrackingProtection(true).suspendMediaWhenInactive(false).userAgentMode(if (gross) 1 else 0).viewportMode(if (gross) 1 else 0).build())
-        val s = Sitzung(id, g, privat, kontext); alle[id] = s; nachS[g] = s; haenge(s); verbinde(s); h.erweiterungen.an(s); marke("Sitzung angelegt"); if (d.optBoolean("wartet")) s.wartet = true else auf(s); marke("Sitzung offen")
+        val privat = d.optBoolean("privat"); val kontext = d.optString("kontext", "standard"); val gross = d.optBoolean("desktop"); val wartet = d.optBoolean("wartet")
+        val v = vorrat; val passt = v != null && !privat && !wartet && v.first == kontext && v.second == gross
+        if (!privat && (zuletzt.getString("kontext", "standard") != kontext || zuletzt.getBoolean("gross", false) != gross)) zuletzt.edit().putString("kontext", kontext).putBoolean("gross", gross).apply()
+        val g = if (passt) { vorrat = null; marke("Vorrat genommen"); v!!.third } else bau(privat, kontext, gross)
+        val s = Sitzung(id, g, privat, kontext); alle[id] = s; nachS[g] = s; haenge(s); verbinde(s); h.erweiterungen.an(s); marke("Sitzung angelegt"); if (wartet) s.wartet = true else if (passt) rt.webExtensionController.setTabActive(g, s.flaeche != null) else auf(s); marke("Sitzung offen")
     }
     private fun auf(s: Sitzung) { if (!s.s.isOpen && !s.wartet) { s.s.open(rt); rt.webExtensionController.setTabActive(s.s, s.flaeche != null) } }
     fun lade(id: Int, url: String, von: String?) { marke("Seite verlangt"); wennErw { marke("Seite laedt"); alle[id]?.let { s -> auf(s); s.url = url; s.s.load(GeckoSession.Loader().uri(url).apply { if (von != null) referrer(von) }.flags(if (url.startsWith("data:")) GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI else GeckoSession.LOAD_FLAGS_NONE)) } } }

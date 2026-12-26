@@ -44,7 +44,7 @@ class Haupt : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(null); ich = this; marke("Fenster")
         WindowCompat.setDecorFitsSystemWindows(window, false); if (Build.VERSION.SDK_INT >= 29) { window.isNavigationBarContrastEnforced = false }
-        test = BuildConfig.PROBE && intent.getBooleanExtra("probe", false); Gecko.starte(this); marke("Gecko angelegt"); medien = Medien.Stand(this); erweiterungen = Zusatz(this); laden = Laden(this); ki = Ki(this); s = Seiten(this)
+        test = BuildConfig.PROBE && intent.getBooleanExtra("probe", false); Gecko.starte(this); marke("Gecko angelegt"); medien = Medien.Stand(this); erweiterungen = Zusatz(this); laden = Laden(this); ki = Ki(this); s = Seiten(this); s.vorwaermen()
         seiten = FrameLayout(this); zieh = Zieh(this); marke("vor WebView"); web = WebView(this); marke("WebView da"); buehne = Buehne(this)
         buehne.addView(seiten, -1, -1); buehne.addView(web, -1, -1); buehne.addView(zieh, -1, -1); setContentView(buehne)
         if (BuildConfig.PROBE) WebView.setWebContentsDebuggingEnabled(true)
