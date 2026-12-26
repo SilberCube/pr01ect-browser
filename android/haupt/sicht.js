@@ -34,7 +34,7 @@ export function sichtEin(L) {
   L.filterErneuern = zwang => { if (!zwang && (!L.einst.blocker || Date.now() - L.speicher.lies('filterZeit', 0) < 4 * 864e5)) return Promise.resolve(false); return new Promise(ok => { const t = setTimeout(() => ok(false), 90_000); haken.filterFertig = r => { clearTimeout(t); ok(r); }; ruf('erw', { erneuern: true }); }); };
   // --- Befehle
   Object.assign(L.a, {
-    seitenleiste(f) { f.tafel('tabs'); }, tabs(f) { f.tafel('tabs'); }, hauptmenue(f) { f.tafel('menue'); }, fensterNeu(f) { L.a.neu(f); }, miniNeu(f) { L.a.neu(f); },
+    seitenleiste(f) { f.tafel('tabs'); }, tabs(f) { f.tafel('tabs'); }, fensterNeu(f) { L.a.neu(f); }, miniNeu(f) { L.a.neu(f); },
     privat(f) { const da = L.fenster.find(x => x.ktx.privat && x.art === 'haupt'); if (da && f !== da) return da.win.focus(); if (da) return (L.fenster.find(x => !x.ktx.privat && x.art === 'haupt') ?? L.fensterAuf(L.haupt)).win.focus(); L.privatesFenster(); }, normal() { (L.fenster.find(x => !x.ktx.privat && x.art === 'haupt') ?? L.fensterAuf(L.haupt)).win.focus(); },
     teilenMit(f) { const t = f.bild().tab; if (t && web(t.url)) ruf('teilen', { url: t.url, text: t.titel }); }, drucken(f) { const w = wcVon(f); if (w?.sid) w.print({}, gut => { if (!gut) f.meldung('Diese Seite lässt sich nicht drucken.'); }); }, druckDialog(f) { L.a.drucken(f); }, druckvorschau(f) { L.a.drucken(f); },
     desktop(f) { const l = akt(f), w = wcVon(f); if (!w?.sid) return; l.desktop = !l.desktop; ruf('sitzung.tu', { id: w.sid, was: 'desktop', an: l.desktop }); w.reload(); L.sende(); },
@@ -51,6 +51,7 @@ export function sichtEin(L) {
   // Ohne private Tabs endet auch das private Surfen, wie in anderen Handy-Browsern
   const nach = L.nachSchliessen; L.nachSchliessen = function (ktx, id) { nach.call(L, ktx, id); if (ktx.privat && !ktx.modell.tabs().length) L.a.privatZu(); };
   Object.assign(L.o, {
+    hauptmenue(f) { f.tafel('menue'); },   // liegt in L.o, darum hier ersetzen und nicht bei L.a
     seite2(f, privat) { if (!!f.ktx.privat === !!privat) return; const da = L.fenster.some(x => x.ktx.privat); f.tafel(null); L.a.privat(f); const n = L.letztes; if (n !== f && n.zu && (da || !privat)) n.tafel('tabs'); },
     blatt(f, was) { f.tafel(['tabs', 'menue'].includes(was) ? was : null); }, zumTab(f, d) { const r = L.a.reihe(f), i = r.indexOf(f.aktiv), z = r[i + d]; if (z) f.aktiviere(z); return !!z; }, nachbarn(f) { const r = L.a.reihe(f), i = r.indexOf(f.aktiv), g = k => { const t = f.ktx.modell.tab(k); return t && { id: k, titel: t.name ?? t.titel, url: t.url, icon: t.icon, bild: L.ansichten.lauf(k)?.bild ?? null }; }; return { vor: g(r[i - 1]), nach: g(r[i + 1]) }; },
     ruettel(f, art) { ruf('ruettel', { art: String(art ?? 'leicht') }); }, tastatur(f, an) { ruf(an ? 'tastaturAuf' : 'tastaturWeg'); }, async einfuegen() { return ruf('ablage').text ?? ''; }, gross(f) { f.schrumpfe(false); }, kopiere(f, t) { ruf('ablage', { text: String(t).slice(0, 1e5) }); f.meldung('Kopiert'); }, zoomSetze(f, p) { const w = wcVon(f), h = hostVon(w?.getURL() ?? ''); if (!h) return; const z = Math.log(Math.max(50, Math.min(300, +p)) / 100) / Math.log(1.2); if (Math.abs(z) > .01) L.zoomVon(f.ktx)[h] = z; else delete L.zoomVon(f.ktx)[h]; w.setZoomLevel(z); if (!f.ktx.privat) L.speicher.schreib('zoom', L.zoom); L.sende(); },
