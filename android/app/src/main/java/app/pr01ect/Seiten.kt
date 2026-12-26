@@ -11,7 +11,6 @@ import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
-import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
@@ -34,30 +33,20 @@ class Sitzung(val id: Int, val s: GeckoSession, val privat: Boolean, val kontext
 /** GeckoView mit runden Ecken; Beruehrungen verteilt Buehne.
  *  Gecko zeichnet in eine eigene Ebene (SurfaceView), die Android ohne Umweg ueber den Hauptfaden der App anzeigt. Nur so bleibt schnelles Scrollen fluessig. */
 class Flaeche(h: Haupt, oben: Boolean) : GeckoView(h) {
-    var ecke = 0f; var hoch = 0; var bereit = false; var gemalt = false; private var dann = ArrayList<() -> Unit>()
+    var ecke = 0f; var hoch = 0; var bereit = false; private var dann = ArrayList<() -> Unit>()
     private fun ebene(v: ViewGroup): SurfaceView? { for (i in 0 until v.childCount) { val k = v.getChildAt(i); if (k is SurfaceView) return k; if (k is ViewGroup) ebene(k)?.let { return it } }; return null }
     fun wennBereit(f: () -> Unit) { if (bereit) f() else dann += f }
-    private val punkte = IntArray(64)
-    /** Sieht nach, ob schon etwas zu sehen ist. Gecko zeichnet in eine Unterebene, darum muss Gecko selbst antworten; schweigt es, gilt die Flaeche als leer. */
-    private fun leer(f: (Boolean) -> Unit) { var da = false; fun gib(b: Bitmap?) { if (da) return; da = true; for (i in 0 until 64) punkte[i] = if (b == null) 0 else b.getPixel(i % 8 * (b.width - 1) / 7, i / 8 * (b.height - 1) / 7); f(punkte.all { it and 0xffffff == 0 }) }
-        try { capturePixels().accept({ gib(it) }, { gib(null) }); postDelayed({ gib(null) }, 700) } catch (_: Exception) { gib(null) } }
-    /** Eine frisch angehaengte Flaeche ist erst schwarz. Fast unsichtbar warten, bis Gecko etwas gezeichnet hat. */
-    fun warte(allein: Boolean) { val w: View = ebene(this) ?: this; w.alpha = .01f; var frei = false; val ab = SystemClock.uptimeMillis()
-        fun papier() { frei = true; setBackgroundColor(if (Gecko.rt.settings.preferredColorScheme == 1) 0xff1b1720.toInt() else Color.WHITE) }; if (allein) papier(); fun los() { for (f in dann) f(); dann.clear() }
-        fun schau() { if (bereit) return; leer { l -> if (bereit) return@leer; val t = SystemClock.uptimeMillis() - ab; if (!l || t > 9000) { bereit = true; w.animate().alpha(1f).setDuration(110).withEndAction { background = null; los() }.start() }
-            else { if (t > 1200 && !frei) { papier(); los() }; postDelayed({ schau() }, if (t < 2000) 24 else 100) } } }; post { schau() }; wache() }
-    /** Aendert sich die Groesse, waehrend Gecko zeichnet, ist manchmal das letzte Bild schwarz und ruhige Seiten holen es nicht nach.
-     *  Darum nach jeder Aenderung nachsehen: Ist das Bild leer, gibt ein kleiner Stoss an der Groesse den Anlass fuer ein neues. */
-    private var stoss = 0; private val pruefer = Runnable { leer { pruefe(it) } }
-    fun wache() { if (stoss == 10) stoss = 0; spaeter(260) }
-    private fun spaeter(ms: Long) { removeCallbacks(pruefer); postDelayed(pruefer, ms) }
-    /** Nach dem Drehen fehlt manchmal nur der neue Rand. */
-    private fun rand() = (0 until 8).all { punkte[it * 8 + 7] and 0xffffff == 0 } || (56 until 64).all { punkte[it] and 0xffffff == 0 }
-    private fun pruefe(leer: Boolean) { if (!isAttachedToWindow) return; if (!leer && (!rand() || stoss >= 3)) { if (stoss in 1..9) android.util.Log.w("pr01ect", "Flaeche hell nach $stoss Stoessen"); stoss = if (rand()) 10 else 0; return }
-        if (!gemalt) return
-        if (stoss >= 9) { if (stoss == 9) android.util.Log.w("pr01ect", "Flaeche bleibt schwarz"); stoss = 10; return }
-        stoss++; if (stoss % 5 == 0) session?.let { x -> releaseSession(); setSession(x); val s = weit; val zu = weg != 0; weit = 0; leiste(s, zu) } else ebene(this)?.let { k -> val lp = k.layoutParams; val h = lp.height; lp.height = k.height - 1; k.layoutParams = lp; postDelayed({ lp.height = h; k.layoutParams = lp }, 50) }
-        spaeter(260L + 60 * stoss) }
+    private fun los() { val l = dann; dann = ArrayList(); for (f in l) f() }
+    /** Es ist etwas zu sehen: einblenden, danach darf die alte Seite weg. */
+    fun fertig() { if (bereit) return; bereit = true; (ebene(this) ?: this).animate().alpha(1f).setDuration(110).withEndAction { background = null; los() }.start() }
+    /** Eine frisch angehaengte Flaeche ist erst schwarz. Fast unsichtbar warten, bis Gecko etwas gezeichnet hat; immer nur eine Anfrage zugleich, denn jede liest den ganzen Schirm. */
+    fun warte(allein: Boolean) { (ebene(this) ?: this).alpha = .01f; val ab = SystemClock.uptimeMillis()
+        fun papier() = setBackgroundColor(if (Gecko.rt.settings.preferredColorScheme == 1) 0xff1b1720.toInt() else Color.WHITE)
+        fun schau() { if (bereit || !isAttachedToWindow) return
+            fun weiter(b: Bitmap?) { if (b != null && (SystemClock.uptimeMillis() - ab > 1500 || !schwarz(b))) fertig() else postDelayed({ schau() }, 40) }
+            try { capturePixels().accept({ weiter(it) }, { weiter(null) }) } catch (_: Exception) { weiter(null) } }
+        if (allein) papier(); post { schau() }; postDelayed({ if (!bereit) { papier(); los() } }, 1200); postDelayed({ fertig() }, 4000) }
+    private fun schwarz(b: Bitmap) = (0 until 64).all { b.getPixel(it % 8 * (b.width - 1) / 7, it / 8 * (b.height - 1) / 7) and 0xffffff == 0 }
     /** Die Leiste schrumpft beim Scrollen. Die Flaeche behaelt dabei ihre Groesse, Gecko schiebt nur mit, was unten festklebt. Sonst muesste die Seite mitten im Scrollen neu umbrechen. */
     private var weg = 0; private var weit = 0; private var lauf: ValueAnimator? = null
     fun leiste(spiel: Int, zu: Boolean) { if (spiel != weit) { weit = spiel; lauf?.cancel(); weg = 0; setDynamicToolbarMaxHeight(spiel); setVerticalClipping(0) }; val z = if (zu) -spiel else 0; if (z == weg) return; val von = weg; weg = z; lauf?.cancel()
@@ -65,7 +54,7 @@ class Flaeche(h: Haupt, oben: Boolean) : GeckoView(h) {
     override fun onDetachedFromWindow() { lauf?.cancel(); super.onDetachedFromWindow() }
     // Nicht setViewBackend(SURFACE_VIEW) rufen: Das ist schon die Voreinstellung, ein zweites Mal gesetzt bekommt Gecko die Ebene nie zu sehen
     init { coverUntilFirstPaint(Color.TRANSPARENT); setAutofillEnabled(false); if (android.os.Build.VERSION.SDK_INT >= 28) { outlineAmbientShadowColor = 0; outlineSpotShadowColor = 0 }; clipToOutline = true; outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, ecke) } }
-        ebene(this)?.let { e -> if (oben) e.setZOrderMediaOverlay(true); e.holder.addCallback(object : SurfaceHolder.Callback { override fun surfaceCreated(x: SurfaceHolder) {}; override fun surfaceDestroyed(x: SurfaceHolder) {}; override fun surfaceChanged(x: SurfaceHolder, f: Int, w: Int, h: Int) { if (stoss == 0 || stoss == 10) wache() } }) } }
+        if (oben) ebene(this)?.setZOrderMediaOverlay(true) }
 }
 
 class Seiten(val h: Haupt) {
@@ -133,7 +122,7 @@ class Seiten(val h: Haupt) {
         val f = h.dichte; alles = d.optBoolean("alles"); val l = d.getJSONArray("l"); val neu = ArrayList<Platz>(); val da = HashSet<Int>(); val frisch = ArrayList<Flaeche>()
         for (i in 0 until l.length()) { val e = l.getJSONObject(i); val s = alle[e.getInt("id")] ?: continue; if (s.wartet) { if (!s.s.isOpen) { offen = true; continue }; s.wartet = false }; if (s.s.isOpen || erwDa) auf(s); da += s.id
             val x = (e.getDouble("x") * f).toFloat(); val y = (e.getDouble("y") * f).toFloat(); val w = Math.round(e.getDouble("w") * f).toInt(); val hh = Math.round(e.getDouble("h") * f).toInt()
-            val v = s.flaeche ?: Flaeche(h, neu.any { it.s != null && it.x < x + w && x < it.x + it.w && it.y < y + hh && y < it.y + it.h }).also { v -> s.flaeche = v; v.gemalt = s.gemalt; h.seiten.addView(v, android.widget.FrameLayout.LayoutParams(w, hh).apply { leftMargin = x.toInt(); topMargin = y.toInt() }); v.setSession(s.s); frisch += v; s.s.setActive(true); s.s.setPriorityHint(1); rt.webExtensionController.setTabActive(s.s, true); s.s.selectionActionDelegate = Auswahl(s) }; val lp = v.layoutParams as ViewGroup.MarginLayoutParams
+            val v = s.flaeche ?: Flaeche(h, neu.any { it.s != null && it.x < x + w && x < it.x + it.w && it.y < y + hh && y < it.y + it.h }).also { v -> s.flaeche = v; h.seiten.addView(v, android.widget.FrameLayout.LayoutParams(w, hh).apply { leftMargin = x.toInt(); topMargin = y.toInt() }); v.setSession(s.s); frisch += v; s.s.setActive(true); s.s.setPriorityHint(1); rt.webExtensionController.setTabActive(s.s, true); s.s.selectionActionDelegate = Auswahl(s) }; val lp = v.layoutParams as ViewGroup.MarginLayoutParams
             if (lp.width != w || lp.height != hh || lp.leftMargin != x.toInt() || lp.topMargin != y.toInt()) { lp.width = w; lp.height = hh; lp.leftMargin = x.toInt(); lp.topMargin = y.toInt(); v.layoutParams = lp }
             val r = (e.optDouble("r", 0.0) * f).toFloat(); if (v.ecke != r) { v.ecke = r; v.clipToOutline = r > 0; v.invalidateOutline() }; if (v.hoch != e.getInt("z")) { v.hoch = e.getInt("z"); v.z = v.hoch.toFloat() }
             v.leiste(Math.round(e.optDouble("spiel", 0.0) * f).toInt(), leisteKlein)
@@ -177,7 +166,7 @@ class Seiten(val h: Haupt) {
             override fun onCrash(x: GeckoSession) = sag(s, "absturz", "grund" to "crashed")
             override fun onKill(x: GeckoSession) = sag(s, "absturz", "grund" to "killed")
             override fun onCloseRequest(x: GeckoSession) = sag(s, "schliessen")
-            override fun onFirstContentfulPaint(x: GeckoSession) { s.gemalt = true; sag(s, "bild"); s.flaeche?.let { it.gemalt = true; it.wache() } }
+            override fun onFirstContentfulPaint(x: GeckoSession) { s.gemalt = true; sag(s, "bild"); s.flaeche?.fertig() }
             override fun onSlowScript(x: GeckoSession, d: String): GeckoResult<SlowScriptResponse>? { sag(s, "haengt", "an" to true); return GeckoResult.fromValue(SlowScriptResponse.CONTINUE) }
         }
         g.scrollDelegate = object : GeckoSession.ScrollDelegate { override fun onScrollChanged(x: GeckoSession, a: Int, y: Int) { s.scrollGenau = y; if (abs(y - s.scrollY) > 30 * h.dichte) { val runter = y > s.scrollY && y > 60 * h.dichte; s.scrollY = y; val t = SystemClock.uptimeMillis()
