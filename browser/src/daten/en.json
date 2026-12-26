@@ -1341,5 +1341,14 @@
 "Privates Surfen beendet": "Private browsing ended",
 "Schließt alle privaten Tabs und löscht ihre Daten": "Closes all private tabs and deletes their data",
 "Neu …": "New …",
-"inkognito verlassen schließen normal": "incognito leave close exit normal"
+"inkognito verlassen schließen normal": "incognito leave close exit normal",
+"Geteilte Ansicht beenden": "End split view",
+"split lösen einzeln": "split leave single",
+"1 Tab archiviert": "1 tab archived",
+"“ gelöscht": "” deleted",
+"Leseansicht beenden": "Exit reader view",
+"Hell oder dunkel": "Light or dark",
+"Vorlesen": "Read aloud",
+" Min. Lesezeit": " min read",
+"„": "“"
 }

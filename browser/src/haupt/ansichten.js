@@ -145,6 +145,6 @@ export class Ansichten {
   get leseCode() { return this.leseCodeMerk ??= fs.readFileSync(path.join(import.meta.dirname, '../../node_modules/@mozilla/readability/Readability.js'), 'utf8').replace(/if \(typeof module[\s\S]*$/, ''); }
   async leser(id) {
     const l = this.lauf(id), wc = this.wc(id); if (!wc || l.intern) return; 
-    const r = await this.skript(id, leser(this.leseCode, this.L.einst.leser)); l.leser = r === 'an'; this.L.sende(); return r;
+    const r = await this.skript(id, leser(this.leseCode, this.L.einst.leser, this.L.T)); l.leser = r === 'an'; this.L.sende(); return r;
   }
 }

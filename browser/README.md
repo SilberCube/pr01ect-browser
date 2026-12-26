@@ -41,7 +41,7 @@ Ein Browser mit Seitenleiste, getrennten Bereichen und Gedächtnis. Webseiten ze
 Alle Tasten stehen in den Einstellungen.
 
 ## Bewegung
-Alles, was erscheint, verschwindet oder rückt, folgt drei Tempi (0,12 s, 0,2 s, 0,32 s) und einer Kurve, festgelegt in `src/ui/basis.css` und `src/haupt/gleiten.js`. `werkzeuge/spruenge.js` beobachtet dabei jedes Bild und meldet harte Sprünge, `werkzeuge/bewegung.js` misst die Bildabstände. Wer im System „Bewegung reduzieren“ einstellt, bekommt keine Animationen.
+Alles, was erscheint, verschwindet oder rückt, folgt vier festen Tempi (0,12 s, 0,2 s, 0,32 s, beim Verschwinden 0,14 s) und einer Kurve, festgelegt in `src/ui/basis.css` und `src/haupt/gleiten.js`. `werkzeuge/spruenge.js` beobachtet dabei jedes Bild und meldet harte Sprünge, `werkzeuge/bewegung.js` misst die Bildabstände. Wer im System „Bewegung reduzieren“ einstellt, bekommt keine Animationen.
 
 ## Gemessen
 Windows-Prüfrechner von GitHub (4 Kerne, kein eigener Grafikchip), 25.12.2026. Ein normaler Laptop kann davon abweichen.

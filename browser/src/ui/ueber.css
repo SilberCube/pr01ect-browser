@@ -1,7 +1,7 @@
 html,body{background:transparent!important}
 .grund{position:fixed;inset:0;display:flex;justify-content:center;align-items:flex-start;padding:min(17vh,150px) 20px 20px;background:#0f081838;animation:da var(--normal) var(--weich)}
 .karte{background:var(--flaeche);border-radius:20px;box-shadow:0 0 0 1px var(--linie),0 24px 70px color-mix(in srgb,var(--f) 38%,#0006);overflow:hidden}
-.bl{width:min(680px,100%)}.karte{animation:auf var(--normal) var(--weich)}.weg .karte{animation:zu .14s var(--weg) forwards}.weg .grund{animation:fort .14s var(--weg) forwards}
+.bl{width:min(680px,100%)}.karte{animation:auf var(--normal) var(--weich)}.weg .karte{animation:zu var(--raus) var(--weg) forwards}.weg .grund{animation:fort var(--raus) var(--weg) forwards}
 .ein{display:flex;align-items:center;gap:13px;padding:0 20px;height:70px}.ein .i{color:var(--a);width:21px;height:21px}.ein input{flex:1;border:0;background:none;outline:0;font-size:21px;font-weight:500;letter-spacing:-.01em;caret-color:var(--a);user-select:text}.ein input::placeholder{color:var(--t2)}
 .li{max-height:min(430px,58vh);overflow:auto;padding:0 8px 8px;margin:0;list-style:none}
 .li li{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;white-space:nowrap}.li li.an{background:var(--f);color:var(--auf)}

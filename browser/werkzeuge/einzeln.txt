@@ -1,3 +1,2 @@
-# Vergleich mit Firefox und Chrome auf echtem Windows
-werkzeuge/duell.js start laden speicher speedo
-werkzeuge/viel.js
+# Speicher mit 8 Seiten auf echtem Windows (fehlte im letzten Lauf)
+werkzeuge/duell.js speicher
