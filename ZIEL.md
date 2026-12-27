@@ -122,8 +122,8 @@ Es steht neben einer Webseite (wandert beim Tabwechsel mit) oder im eigenen Fens
 | Bereich | Da | Fehlt |
 | --- | --- | --- |
 | Schreiben | Schrift, Größe, Farbe, Listen, Überschriften, Zitat, Code, Verweise, `[[Seite]]`, Rechnen mit `=`, Formeln, Sonderzeichen, Rechtschreibung, Aussehen übertragen | Handschrift zu Formel |
-| Zeichnen | Füller, Kuli, Pinsel, Bleistift, Marker, eigene Stifte, Formen, Lineal, Lasso, Platz schaffen, Drehen, Spiegeln, Raster, Laserpointer, Kritzeln löscht, Kreis wählt aus | Vergrößerungsfenster aus GoodNotes |
-| Einfügen | PDF, Word, Excel, PowerPoint, Bilder, Dateien, Tabellen, Schaubilder, Ton, Video, Webseite, Elemente, Vorlagen | Outlook-Termine, Loop |
+| Zeichnen | Füller, Kuli, Pinsel, Bleistift, Marker, eigene Stifte, Formen, Lineal, Lasso, Platz schaffen, Drehen, Spiegeln, Raster, Laserpointer, Kritzeln löscht, Kreis wählt aus, Vergrößerungsfenster | – |
+| Einfügen | PDF, Word, Excel, PowerPoint, Bilder, Dateien, Tabellen, Schaubilder, Ton, Video, Webseite, Elemente, Vorlagen, Termine aus Kalenderdateien | direkter Zugriff auf Outlook, Loop |
 | Ordnen | Gruppen, Unterseiten, Ziehen, Favoriten, Kategorien mit Übersicht, Suche auch in PDF und Bildern, Fassungen, Papierkorb, Kennwort | – |
 | Lernen | Abdeckbänder, Lernkarten mit Wiederholung | – |
 | Teilen | PDF, PNG, Word, HTML, Notizbuch-Datei, verschlüsselter Abgleich über einen Ordner | gemeinsames Schreiben in Echtzeit, Copilot |

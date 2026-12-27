@@ -137,3 +137,14 @@ export function papierSvg(art, g, x, y, B, H, f = '#cfe6f5') {
 export function umbrueche(ende, platz, belegt) {
   const s = [0]; while (ende - s.at(-1) > platz + .01 && s.length < 2000) { const u = s.at(-1) + platz; let best = null; for (let i = Math.floor(u * 2); i > (u - platz * .45) * 2; i--) { const v = belegt(i); let g = 0; if (v < 1) while (g < 12 && belegt(i - g - 1) < 1 && belegt(i + g + 1) < 1) g++; const wert = g * 10 - (u - i / 2) * .6 - (v >= 1 ? 100 + v : v * 80); if (!best || wert > best.wert) best = { wert, y: i / 2 }; } s.push(best.y); } return [...s, ende];
 }
+// Termine aus einer Kalenderdatei (.ics). Zeiten mit Zeitzonenname gelten als Ortszeit. Taegliche und woechentliche Reihen zeigen den naechsten Termin ab jetzt.
+export function liesTermine(roh, jetzt = Date.now()) {
+  const klar = s => s.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1').trim(), zeit = w => { const m = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/.exec(w ?? ''); return m && (m[7] ? Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5]) : +new Date(m[1], m[2] - 1, m[3], m[4] ?? 0, m[5] ?? 0)); }, o = [];
+  for (const teil of String(roh).slice(0, 20e6).replace(/\r?\n[ \t]/g, '').split(/^BEGIN:VEVENT\s*$/m).slice(1)) {
+    const e = { leute: [] }, ohne = new Set(); let regel = null, tief = 0; for (const z of teil.split(/^END:VEVENT\s*$/m)[0].split(/\r?\n/)) { if (/^BEGIN:/.test(z)) tief++; if (/^END:/.test(z)) { tief--; continue; } const m = !tief && /^([\w-]+)((?:;[\w-]+=(?:"[^"]*"|[^;:]*))*):(.*)$/.exec(z); if (!m) continue; const w = m[3], cn = /;CN=(?:"([^"]*)"|([^;:]*))/i.exec(m[2]), wer = (cn?.[1] ?? cn?.[2] ?? w.replace(/^mailto:/i, '')).trim(); switch (m[1].toUpperCase()) { case 'SUMMARY': e.name = klar(w); break; case 'LOCATION': e.ort = klar(w); break; case 'DESCRIPTION': e.text = klar(w); break; case 'DTSTART': e.von = zeit(w); e.ganz = !w.includes('T'); break; case 'DTEND': e.bis = zeit(w); break; case 'ORGANIZER': e.leitung = wer; break; case 'ATTENDEE': if (e.leute.length < 200) e.leute.push(wer); break; case 'RRULE': regel = Object.fromEntries(w.split(';').map(q => q.split('='))); break; case 'EXDATE': for (const q of w.split(',')) ohne.add(zeit(q)); } }
+    if (!Number.isFinite(e.von)) continue; if (!(e.bis >= e.von)) e.bis = e.von; const tage = { DAILY: 1, WEEKLY: 7 }[regel?.FREQ]; if (regel) e.reihe = true;
+    if (tage && !regel.BYDAY?.includes(',')) { const l = e.bis - e.von, ende = zeit(regel.UNTIL) ?? Infinity, d = new Date(e.von); for (let i = 1, v = e.von; i < Math.min(Number(regel.COUNT) || 5000, 5000) && (v + l < jetzt || ohne.has(v)); i++) { d.setDate(d.getDate() + tage * (Number(regel.INTERVAL) || 1)); v = +d; if (v > ende) break; if (!ohne.has(v)) e.von = v; } e.bis = e.von + l; }
+    o.push(e); if (o.length >= 5000) break;
+  }
+  return o.sort((a, b) => a.von - b.von);
+}
