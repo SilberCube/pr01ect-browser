@@ -22,6 +22,8 @@ export function setzeTasten(eigene = {}, befehle = []) {
 } setzeTasten();
 // Gedrueckte Taste als Text, fuer das Aufnehmen neuer Kuerzel
 export const alsText = e => { let k = /^Digit\d$/.test(e.code) ? e.code.at(-1) : norm(e.key); if (k === ' ') k = 'Space'; if (/^(control|shift|alt|meta|altgraph)$/i.test(k)) return null; if (/^(Backspace|Delete)$/.test(k) && !e.control && !e.alt && !e.shift) return ''; return [e.control && 'Strg', e.alt && 'Alt', e.shift && 'Umschalt', k.length === 1 ? k.toUpperCase() : k].filter(Boolean).join('+'); };
+// Das Notizbuch braucht diese Tasten selbst: Kategorien, Vergroessern, neue Seite, Vorfuehren, vor und zurueck
+export const NOTIZ_TASTE = e => !e.meta && (e.control && !e.alt && !e.shift ? /^[0-9+\-=nk]$/i.test(e.key) : e.alt && !e.control && !e.shift ? /^Arrow(Left|Right)$/.test(e.key) : !e.shift && !e.alt && !e.control && /^F(5|11)$/.test(e.key));
 export function pruefeTaste(e) {
   if (e.type !== 'keyDown' || (e.control && e.alt)) return null; const strg = e.control || (process.platform === 'darwin' && e.meta), z = /^Digit\d$|^Numpad\d$/.test(e.code) && (strg || e.alt) ? e.code.at(-1) : e.key === ' ' ? 'Space' : norm(e.key);
   return FEST.get([strg, e.shift, e.alt, z].join()) ?? (z === '+' ? FEST.get([strg, false, e.alt, z].join()) : null) ?? null;

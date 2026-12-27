@@ -116,6 +116,21 @@ Gemessen an einem Windows-Rechner mit echten Seiten (`werkzeuge/notiz-probe.js`)
 7 von 7 Bildern übernommen, Import 7 s für zwei Seiten und 28 s für die größte. Die größte Seite öffnet in 57 ms, 10.000 erzeugte
 Striche in unter 100 ms, Rollen 7 ms je Bild. Formerkennung über 98 % auf erzeugten Strichen (`tests/notiz.test.js`).
 Es steht neben einer Webseite (wandert beim Tabwechsel mit) oder im eigenen Fenster. PDF-Blätter liegen fest auf der Seite, ihr Text ist suchbar.
-Offen: Handschrift ist nicht durchsuchbar. Tabellen und Formeln kommen als Text, Anhänge, Aufnahmen und Kategorien gar nicht; der
-Importbericht nennt jede Lücke. Tinte liegt immer über Text und Bildern. Am Handy gibt es das Notizbuch nicht.
-Nicht geprüft: Schreibgefühl mit einem echten Stift, Formerkennung mit von Hand gezeichneten Strichen, andere OneNote-Fassungen.
+
+### Abgleich mit OneNote und GoodNotes
+
+| Bereich | Da | Fehlt |
+| --- | --- | --- |
+| Schreiben | Schrift, Größe, Farbe, Listen, Überschriften, Zitat, Code, Verweise, `[[Seite]]`, Rechnen mit `=`, Formeln, Sonderzeichen, Rechtschreibung, Aussehen übertragen | Handschrift zu Formel |
+| Zeichnen | Füller, Kuli, Pinsel, Bleistift, Marker, eigene Stifte, Formen, Lineal, Lasso, Platz schaffen, Drehen, Spiegeln, Raster, Laserpointer, Kritzeln löscht, Kreis wählt aus | Vergrößerungsfenster aus GoodNotes |
+| Einfügen | PDF, Word, Excel, PowerPoint, Bilder, Dateien, Tabellen, Schaubilder, Ton, Video, Webseite, Elemente, Vorlagen | Outlook-Termine, Loop |
+| Ordnen | Gruppen, Unterseiten, Ziehen, Favoriten, Kategorien mit Übersicht, Suche auch in PDF und Bildern, Fassungen, Papierkorb, Kennwort | – |
+| Lernen | Abdeckbänder, Lernkarten mit Wiederholung | – |
+| Teilen | PDF, PNG, Word, HTML, Notizbuch-Datei, verschlüsselter Abgleich über einen Ordner | gemeinsames Schreiben in Echtzeit, Copilot |
+
+Aus OneNote kommen auch Tabellen, Listen, Formeln, Kategorien, Verweise, Anhänge, Gruppen und Unterseiten. Gemessen an einem Notizbuch
+mit 47 Seiten: 16.768 von 16.768 Handschriften und alle 14 Anhänge in fünf Minuten, aber nur 432 von 1.185 Bildern. Die übrigen hatte
+OneNote noch nicht aus der Cloud geladen, der Importbericht nennt sie je Seite.
+Tinte liegt immer über Text und Bildern. Handschrift und Ton sind bewusst einfach gehalten. Am Handy gibt es das Notizbuch nicht.
+Nicht geprüft: Schreibgefühl und Tasten mit einem echten Stift, Formerkennung mit von Hand gezeichneten Strichen, Abgleich zwischen zwei
+echten Rechnern (nur mit zwei Profilen), Formeln und Tabellen aus echten OneNote-Seiten (nur mit erzeugten), andere OneNote-Fassungen.

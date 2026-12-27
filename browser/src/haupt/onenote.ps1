@@ -49,6 +49,10 @@ public static class Tinte {
           [IO.File]::WriteAllBytes("$Aus\$datei", $b); $t = $d.CreateElement('one', 'Data', $d.DocumentElement.NamespaceURI); $t.InnerText = "$datei|$w|$h|" + $r.ToString([Globalization.CultureInfo]::InvariantCulture); [void]$e.AppendChild($t)
         } catch { $offen++ }
       }
+      # Anhaenge und Aufnahmen liegen im Zwischenspeicher von OneNote. Hier entsteht nur eine Kopie davon.
+      foreach ($e in @($d.SelectNodes("//*[local-name()='InsertedFile' or local-name()='MediaFile']"))) {
+        foreach ($p in $e.GetAttribute('pathCache'), $e.GetAttribute('pathSource')) { if ($p -and [IO.File]::Exists($p) -and (New-Object IO.FileInfo $p).Length -lt 200MB) { try { $datei = "$n-$k.anhang"; $k++; [IO.File]::Copy($p, "$Aus\$datei"); $t = $d.CreateElement('one', 'Data', $d.DocumentElement.NamespaceURI); $t.InnerText = $datei; [void]$e.AppendChild($t); break } catch { } } }
+      }
       [IO.File]::WriteAllText("$Aus\$n.xml", $d.OuterXml, $utf); Melde @{ seite = $n; id = $id; soll = $soll; offen = $offen }
     } catch { Melde @{ seite = $n; id = $id; fehler = 'seite'; text = $_.Exception.Message } }
     $n++
