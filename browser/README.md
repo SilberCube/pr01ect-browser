@@ -12,6 +12,7 @@ Ein Browser mit Seitenleiste, getrennten Bereichen und Gedächtnis. Webseiten ze
 | Farbwelten | Rechtsklick auf den Bereichsnamen: Verlauf aus bis zu drei Farben je Bereich, die Schrift bleibt dabei lesbar. Sie wandern leicht mit der Uhrzeit (abschaltbar) |
 | Peek | Links aus angehefteten Tabs öffnen sich als schwebende Karte, mit Umschalt+Klick jeder Link. Ein Klick macht daraus einen Tab |
 | Easel | Freie Fläche für Bilder, Notizen, Zeichnungen und Seitenausschnitte, speicherbar als Bild |
+| Notizbuch | Hauptmenü → Notizbuch: Mitschriften mit Stift, Marker, Text und Bildern in Büchern, Abschnitten und Seiten. Stift am Strichende stillhalten macht daraus eine saubere Form. Holt Seiten aus OneNote (Windows) und speichert PDFs, die nur zwischen den Zeilen umbrechen. Nur am Rechner |
 | Videos laufen weiter | Beim Tabwechsel zeigt sich ein Video mit Ton als kleines Fenster |
 | Aufräumen | Lose Tabs auf Knopfdruck nach Webseiten gruppieren. Alte Tabs wandern von selbst ins Archiv |
 | Befehlsleiste | Strg+T: suchen, Tabs finden, Befehle, rechnen (`19%*240`), Kürzel (`w Eifel` = Wikipedia) |
