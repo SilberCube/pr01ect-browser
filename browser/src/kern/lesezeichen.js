@@ -1,6 +1,8 @@
 // Lesezeichen als HTML-Datei: das Format, das alle Browser lesen und schreiben (Netscape Bookmark File)
 const AUS = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }, sicher = s => String(s ?? '').replace(/[&<>"]/g, c => AUS[c]);
 const klar = s => s.replace(/<[^>]*>/g, '').replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (g, k) => { try { return k[0] === '#' ? String.fromCodePoint(/^#x/i.test(k) ? parseInt(k.slice(2), 16) : +k.slice(1)) : { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }[k.toLowerCase()]; } catch { return g; } }).trim();
+// Was oben in der Lesezeichenleiste steht: ohne Ordner oder aus der Symbolleiste
+export const inLeiste = b => !b.ordner || b.ordner.split(' / ')[0] === 'Symbolleiste';
 export function alsHtml(liste) {
   const wurzel = { k: new Map(), l: [] }; for (const b of liste) { let o = wurzel; for (const t of (b.ordner || '').split(' / ').filter(Boolean)) { if (!o.k.has(t)) o.k.set(t, { k: new Map(), l: [] }); o = o.k.get(t); } o.l.push(b); }
   const gehe = (o, e) => [...o.l.map(b => `${e}<DT><A HREF="${sicher(b.url)}" ADD_DATE="${Math.round(b.zeit / 1000)}"${b.schlagwort ? ` SHORTCUTURL="${sicher(b.schlagwort)}"` : ''}>${sicher(b.titel || b.url)}</A>`), ...[...o.k].flatMap(([n, x]) => [`${e}<DT><H3>${sicher(n)}</H3>`, `${e}<DL><p>`, ...gehe(x, e + '    '), `${e}</DL><p>`])];
