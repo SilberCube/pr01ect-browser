@@ -1,5 +1,5 @@
 // Entscheidet je Anfrage: durchlassen, sperren, umleiten. Ohne Electron, damit testbar.
-import { FiltersEngine, Request } from '@ghostery/adblocker'; import { parse } from 'tldts-experimental';
+import { FiltersEngine, Request } from '@ghostery/adblocker'; import { parse } from 'tldts-experimental'; import { eigeneZustimmung } from './zustimmung.js';
 const TYP = { mainFrame: 'main_frame', subFrame: 'sub_frame', stylesheet: 'stylesheet', script: 'script', image: 'image', font: 'font', object: 'object', xhr: 'xmlhttprequest', ping: 'ping', cspReport: 'csp_report', media: 'media', webSocket: 'websocket', other: 'other' };
 const SPUREN = /^(utm_\w+|fbclid|gclid|gclsrc|dclid|msclkid|mc_eid|igshid|yclid|_hsenc|_hsmi|vero_id|wickedid|oly_enc_id|oly_anon_id|__s|twclid|ttclid|srsltid|gad_source|wbraid|gbraid)$/i;
 
@@ -24,6 +24,6 @@ export class Schutz {
   kosmetik(url) {
     const p = parse(url); if (!p.hostname) return { css: '', skripte: [] };
     const k = this.m.getCosmeticsFilters({ url, hostname: p.hostname, domain: p.domain ?? '', getBaseRules: true, getInjectionRules: true, getExtendedRules: false, getRulesFromDOM: false, getRulesFromHostname: true });
-    return k.active === false ? { css: '', skripte: [] } : { css: k.styles ?? '', skripte: k.scripts ?? [] };
+    return k.active === false ? { css: '', skripte: [] } : { css: k.styles ?? '', skripte: eigeneZustimmung(k.scripts) };
   }
 }

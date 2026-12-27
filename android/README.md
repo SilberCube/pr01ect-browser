@@ -21,3 +21,7 @@ Test-App: Jeder Bau legt `pr01ect-Test.apk` in den Entwurf `android-bau`. Sie he
 - Die lokale KI braucht rund 1,3 GB Platz und mindestens 6 GB Arbeitsspeicher.
 - Entwicklerwerkzeuge, mehrere Fenster und Tastenkürzel gibt es nur am Rechner.
 - Die App kommt nicht aus dem Play Store. Android fragt deshalb beim ersten Mal, ob du die Installation erlaubst.
+
+Scrollen: Die Test-App zeigt nach dem Scrollen oben die Bilder pro Sekunde (`Messung.kt`), getrennt für Webseite und eigene Oberfläche. Der Emulator hat keine Grafikkarte und taugt dafür nicht. Nie `setViewBackend(BACKEND_SURFACE_VIEW)` rufen: Es ist die Voreinstellung, ein zweiter Aufruf trennt Gecko von der Ebene.
+
+Commit-Nachricht: `[kein Entwurf]` tauscht im Entwurf nur die Test-App aus, `[nur rollen]` lässt beim Vergleich mit Firefox nur das Scrollen laufen.

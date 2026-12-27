@@ -97,3 +97,14 @@ Vergleich mit Firefox 162 auf einem Windows-Prüfrechner (`werkzeuge/duell.js`),
 Im Android-Emulator (`android/pruefung/duell.mjs`): Kaltstart 4,3/2,4 s, Text 0,52/0,67 s, Fotos 0,76/0,65 s, JavaScript 0,60/0,57 s,
 Speedometer 7,4/7,4. Offen: Der Kaltstart am Handy. Seiten mit sehr vielen SVG-Bildern sind am Rechner langsamer als in Firefox.
 Nicht geprüft: diese Änderungen auf einem echten Handy.
+
+## Version 1.3.4
+
+1.3.3 wurde nie veröffentlicht, alles daraus steckt in 1.3.4.
+Flüssiges Scrollen am Handy: Webseiten liegen in einer eigenen Ebene (SurfaceView) und fordern die höchste Bildrate des Schirms an. Die
+Leiste schrumpft und wächst erst, wenn die Seite steht. Gemessen auf dem Handy des Nutzers (120-Hz-Schirm, Google-Suche): Webseite 113
+Bilder/s, 280 von 291 rechtzeitig für 120 Hz; eigene Oberfläche 120 Bilder/s. Einzelmessung, schwere Seiten sind nicht gemessen.
+Behoben: Die drei Punkte im Tabblatt taten nichts. Die Zustimmung zu Cookies und Werbung ging auf manchen Seiten (etwa sport1.de) bei
+jedem Aufruf verloren, weil eine Regel der Sperrlisten sie überschrieb (Handy und Rechner). Auf Seiten, deren Hinweis diese Regel
+bisher unterdrückte, kann er dafür einmal erscheinen.
+Offen: Kaltstart am Handy. Im Emulator war ein neuer Tab in einem Lauf knapp eine Sekunde schwarz.

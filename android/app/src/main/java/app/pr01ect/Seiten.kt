@@ -47,7 +47,7 @@ class Flaeche(h: Haupt, oben: Boolean) : GeckoView(h) {
     fun warte(allein: Boolean) { (ebene(this) ?: this).alpha = .01f
         fun papier() = setBackgroundColor(if (Gecko.rt.settings.preferredColorScheme == 1) 0xff1b1720.toInt() else Color.WHITE)
         fun schau() { if (bereit || !isAttachedToWindow) return
-            var da = false; fun weiter(b: Bitmap?) { if (da) return; da = true; if (b != null && (!schwarz(b) || gemaltUm > 0 && SystemClock.uptimeMillis() - gemaltUm > 1500)) fertig() else postDelayed({ schau() }, 40) }
+            var da = false; fun weiter(b: Bitmap?) { if (da) return; da = true; if (b != null && (!schwarz(b) || gemaltUm > 0 && SystemClock.uptimeMillis() - gemaltUm > 1500)) { if (BuildConfig.PROBE && schwarz(b)) android.util.Log.i("pr01ect", "schwarzes Bild angenommen"); fertig() } else postDelayed({ schau() }, 40) }
             try { capturePixels().accept({ weiter(it) }, { weiter(null) }); postDelayed({ weiter(null) }, 600) } catch (_: Exception) { weiter(null) } }
         if (allein) papier(); post { schau() }; postDelayed({ if (!bereit) { papier(); los() } }, 1200); postDelayed({ fertig() }, 9000) }
     private fun schwarz(b: Bitmap) = (0 until 64).all { b.getPixel(it % 8 * (b.width - 1) / 7, it / 8 * (b.height - 1) / 7) and 0xffffff == 0 }
