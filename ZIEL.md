@@ -115,6 +115,7 @@ Neu am Rechner: das Notizbuch (nächster Abschnitt).
 Favoriten sind Kacheln wie in Arc: Tab nach oben ziehen, am Handy lange drücken und ziehen. Angeheftete Tabs aus Firefox werden beim
 Import zu Kacheln. Der Import sagt, wo Tabs und Lesezeichen liegen, und blendet die Lesezeichenleiste beim ersten Mal ein.
 Die Befehlsleiste steht mittig über der Seite. Im Dunkeln folgen eigene Seiten, Befehlsleiste und Dialoge der Farbe des Bereichs.
+Nach einem Update zeigt eine Karte einmal, was neu ist. Der Text steht in `browser/src/haupt/neues.js` und kommt auch ins Release.
 Alle Tastenkürzel haben einen Test. Nicht geprüft: echter Stift, Abgleich zwischen zwei echten Rechnern.
 
 ## Notizbuch, erste Fassung (Version 1.3.5, nur am Rechner)
