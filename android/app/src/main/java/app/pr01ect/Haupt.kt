@@ -39,6 +39,11 @@ class Haupt : Activity() {
     lateinit var web: WebView; lateinit var seiten: FrameLayout; lateinit var buehne: Buehne; lateinit var s: Seiten; lateinit var laden: Laden; lateinit var ki: Ki; lateinit var medien: Medien.Stand; lateinit var erweiterungen: Zusatz; lateinit var zieh: Zieh; private lateinit var bruecke: Bruecke
     val dichte get() = resources.displayMetrics.density
     var messung: Messung? = null
+    /** Hoechste Bildrate, die der Schirm bei seiner jetzigen Aufloesung kann. */
+    @Suppress("DEPRECATION") val schirm: android.view.Display get() = windowManager.defaultDisplay
+    val hoechste: android.view.Display.Mode get() { val j = schirm.mode; return schirm.supportedModes.filter { it.physicalWidth == j.physicalWidth && it.physicalHeight == j.physicalHeight }.maxByOrNull { it.refreshRate } ?: j }
+    /** Beim Rollen einer Webseite zeichnet die App selbst nichts, darum bliebe Android sonst gern bei 60 Hz. Der Energiesparmodus geht weiter vor. */
+    private fun schnell() { val m = hoechste; if (window.attributes.preferredDisplayModeId != m.modeId) window.attributes = window.attributes.apply { preferredDisplayModeId = m.modeId }; if (Build.VERSION.SDK_INT >= 35) window.setFrameRatePowerSavingsBalanced(false) }
     @Volatile var masse = JSONObject(); @Volatile var test = false; private var bereit = false; private val wartet = ArrayList<JSONObject>(); private var vollbild = false; private var pip = false; private var laeuft = false
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -90,7 +95,7 @@ class Haupt : Activity() {
     fun namen(u: Uri): String? = try { contentResolver.query(u, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0)?.replace('/', '_') else null } } catch (e: Exception) { null }
     private fun zurueck() { if (bereit) sag("zurueck", JSONObject()) else moveTaskToBack(true) }
     @Deprecated("bis Android 12") override fun onBackPressed() = zurueck()
-    override fun onStart() { super.onStart(); if (!laeuft) { laeuft = true; s.sichtbar(true); sag("leben", obj("vorn" to true)) } }
+    override fun onStart() { super.onStart(); schnell(); if (!laeuft) { laeuft = true; s.sichtbar(true); sag("leben", obj("vorn" to true)) } }
     override fun onStop() { super.onStop(); laeuft = false; s.sichtbar(false); sag("leben", obj("vorn" to false)) }
     override fun onDestroy() { unregisterReceiver(hoerer); for (id in s.alle.keys.toList()) s.zu(id); web.destroy(); if (ich === this) ich = null; super.onDestroy() }
     override fun onTrimMemory(l: Int) { super.onTrimMemory(l); if (l == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL || l == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW || l >= android.content.ComponentCallbacks2.TRIM_MEMORY_MODERATE) sag("knapp", JSONObject()) }

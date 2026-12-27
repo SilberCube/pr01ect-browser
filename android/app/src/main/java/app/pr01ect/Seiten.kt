@@ -11,6 +11,8 @@ import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
+import android.view.Surface
+import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
@@ -56,7 +58,9 @@ class Flaeche(h: Haupt, oben: Boolean) : GeckoView(h) {
     override fun onDetachedFromWindow() { lauf?.cancel(); super.onDetachedFromWindow() }
     // Nicht setViewBackend(SURFACE_VIEW) rufen: Das ist schon die Voreinstellung, ein zweites Mal gesetzt bekommt Gecko die Ebene nie zu sehen
     init { coverUntilFirstPaint(Color.TRANSPARENT); setAutofillEnabled(false); if (android.os.Build.VERSION.SDK_INT >= 28) { outlineAmbientShadowColor = 0; outlineSpotShadowColor = 0 }; clipToOutline = true; outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, ecke) } }
-        if (oben) ebene(this)?.setZOrderMediaOverlay(true) }
+        ebene(this)?.let { e -> if (oben) e.setZOrderMediaOverlay(true)
+            if (android.os.Build.VERSION.SDK_INT >= 30) e.holder.addCallback(object : SurfaceHolder.Callback { override fun surfaceCreated(x: SurfaceHolder) = Unit; override fun surfaceDestroyed(x: SurfaceHolder) = Unit
+                override fun surfaceChanged(x: SurfaceHolder, art: Int, b: Int, hh: Int) { runCatching { x.surface.setFrameRate(h.hoechste.refreshRate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT) } } }) } }
 }
 
 class Seiten(val h: Haupt) {
