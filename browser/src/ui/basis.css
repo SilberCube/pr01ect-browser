@@ -4,6 +4,8 @@
 html,body,#app{height:100%;margin:0}
 :root{color-scheme:light;--g:#e9dcff;--g2:#f6f1ff;--a:#7b00ff;--f:var(--a);--auf:#fff;--t:#170a2b;--t2:#5f5373;--flaeche:#ffffff;--hebe:#ffffffb0;--linie:#170a2b1c;--warn:#b3402a;--b1:var(--g);--b2:var(--g2);--b3:var(--g);--v1:var(--b1);--v2:var(--b2);--v3:var(--b3);--korn:0;--schnell:.12s;--raus:.14s;--normal:.2s;--ruhig:.32s;--weich:cubic-bezier(.22,.9,.28,1);--weg:cubic-bezier(.4,0,1,1);--mit:cubic-bezier(.333,.667,.667,1);--mitweg:cubic-bezier(.333,0,.667,.333);transition:--v1 var(--ruhig),--v2 var(--ruhig),--v3 var(--ruhig)}
 :root.dunkel{color-scheme:dark;--g:#1c0a35;--g2:#0f0818;--a:#b685ff;--f:#7b00ff;--auf:#fff;--t:#f1ebfa;--t2:#aca0bf;--flaeche:#1a1226;--hebe:#ffffff17;--linie:#ffffff1f;--warn:#f09a83}
+/* Dunkle Flaechen nehmen den Farbton des Bereichs an. Die Helligkeit ist fest, damit Schrift ueberall gleich gut lesbar ist. Violett ist der Standard und bleibt. */
+:root.dunkel:not(.violett){--flaeche:oklch(from var(--g) var(--tief,.205) min(c,.038) h)}
 .violett{--a:#7b00ff;--f:#7b00ff;--b1:#dfc8ff;--b2:#f1e9ff;--b3:#d6d2ff}.dunkel.violett{--a:#b685ff;--f:#7b00ff;--b1:#2a0f4f;--b2:#12091f;--b3:#1b1546}
 .tanne{--g:#d6e3db;--g2:#e6ede4;--a:#1d6b51;--f:var(--a)}.dunkel.tanne{--g:#16231d;--g2:#1c2824;--a:#7fcfae;--f:var(--a);--auf:#141216}
 .ziegel{--g:#f0d8cd;--g2:#f2e4d6;--a:#a8432a;--f:var(--a)}.dunkel.ziegel{--g:#2b1a15;--g2:#2c211a;--a:#f0a085;--f:var(--a);--auf:#141216}
