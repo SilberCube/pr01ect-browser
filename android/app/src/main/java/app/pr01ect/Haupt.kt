@@ -133,7 +133,7 @@ class Haupt : Activity() {
 
 /** Oben liegt durchsichtig die Oberflaeche, darunter die Webseiten. Ein Finger gehoert dem, was der Hauptteil an dieser Stelle zeigt. */
 class Buehne(val h: Haupt) : FrameLayout(h) {
-    private var ziel: Sitzung? = null
+    private var ziel: Sitzung? = null; val liegt get() = ziel != null   // ein Finger liegt auf einer Webseite
     override fun dispatchTouchEvent(e: MotionEvent): Boolean {
         if (e.actionMasked == MotionEvent.ACTION_DOWN) { ziel = h.s.trifft(e.x, e.y); ziel?.let { h.sag("s", obj("id" to it.id, "art" to "finger", "x" to e.x / h.dichte, "y" to e.y / h.dichte)) } }
         val s = ziel ?: return super.dispatchTouchEvent(e); val v = s.flaeche ?: return true

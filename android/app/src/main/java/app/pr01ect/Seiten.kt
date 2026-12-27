@@ -122,7 +122,9 @@ class Seiten(val h: Haupt) {
     private var letzte: JSONObject? = null
     /** Neue Fenster einer Seite oeffnet Gecko selbst. Wer ihm zuvorkommt, bringt die App zum Absturz; also erst danach anhaengen. */
     private fun bisOffen(s: Sitzung, n: Int) { if (alle[s.id] !== s) return; if (s.s.isOpen || n > 400) { s.wartet = false; letzte?.let { lage(it) } } else vorn.postDelayed({ bisOffen(s, n + 1) }, 16) }
-    private var leisteKlein = false; private var leisteFrei = false; private var leisteZeit = 0L
+    private var leisteKlein = false; private var leisteFrei = false; private var leisteWill: Pair<Int, Boolean>? = null
+    /** Die Leiste aendert sich erst, wenn die Seite steht und kein Finger mehr liegt: Ihre Bewegung malt den ganzen Rahmen neu und liesse das Losscrollen ruckeln. */
+    private val leisteRuhe = object : Runnable { override fun run() { val w = leisteWill ?: return; if (h.buehne.liegt) { vorn.postDelayed(this, 120); return }; leisteWill = null; if (w.second != leisteKlein && (leisteFrei || !w.second)) h.sag("leiste", obj("id" to w.first, "runter" to w.second)) } }
     fun lage(d: JSONObject) {
         letzte = d; var offen = false; leisteKlein = d.optBoolean("klein"); leisteFrei = d.optBoolean("schrumpft")
         val f = h.dichte; alles = d.optBoolean("alles"); val l = d.getJSONArray("l"); val neu = ArrayList<Platz>(); val da = HashSet<Int>(); val frisch = ArrayList<Flaeche>()
@@ -175,8 +177,7 @@ class Seiten(val h: Haupt) {
             override fun onFirstContentfulPaint(x: GeckoSession) { s.gemalt = true; sag(s, "bild"); s.flaeche?.gemalt() }
             override fun onSlowScript(x: GeckoSession, d: String): GeckoResult<SlowScriptResponse>? { sag(s, "haengt", "an" to true); return GeckoResult.fromValue(SlowScriptResponse.CONTINUE) }
         }
-        g.scrollDelegate = object : GeckoSession.ScrollDelegate { override fun onScrollChanged(x: GeckoSession, a: Int, y: Int) { s.scrollGenau = y; h.messung?.gerollt(); if (abs(y - s.scrollY) > 30 * h.dichte) { val runter = y > s.scrollY && y > 60 * h.dichte; s.scrollY = y; val t = SystemClock.uptimeMillis()
-            if (runter != leisteKlein && (leisteFrei || !runter) && t - leisteZeit > 300) { leisteZeit = t; h.sag("leiste", obj("id" to s.id, "runter" to runter)) } } } }
+        g.scrollDelegate = object : GeckoSession.ScrollDelegate { override fun onScrollChanged(x: GeckoSession, a: Int, y: Int) { s.scrollGenau = y; h.messung?.gerollt(); if (abs(y - s.scrollY) > 30 * h.dichte) { val runter = y > s.scrollY && y > 60 * h.dichte; s.scrollY = y; leisteWill = s.id to runter }; if (leisteWill != null) { vorn.removeCallbacks(leisteRuhe); vorn.postDelayed(leisteRuhe, 220) } } }
         g.permissionDelegate = Rechte(s); g.promptDelegate = Fragen(s); g.setMediaSessionDelegate(h.medien.fuer(s))
     }
     private fun name(x: String) = Regex("(?:^|,)(?:CN|O)=(\"[^\"]+\"|[^,]+)").find(x)?.groupValues?.get(1)?.trim('"') ?: x
