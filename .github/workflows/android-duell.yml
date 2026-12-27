@@ -22,10 +22,12 @@ jobs:
           V=162.0; curl -fsSL -o /tmp/f.apk "https://archive.mozilla.org/pub/fenix/releases/$V/android/fenix-$V-android-x86_64/fenix-$V.multi.android-x86_64.apk"; ls -la /tmp/*.apk
           git clone -q --depth 1 https://github.com/WebKit/Speedometer /tmp/speedo; sudo apt-get install -y -qq imagemagick >/dev/null 2>&1; mkdir /tmp/fotos; for i in $(seq 10 33); do convert -size 960x600 -seed $i plasma:fractal -quality 80 /tmp/fotos/$i.jpg; done
       - name: Vergleichen
+        env: { KOPF: '${{ github.event.head_commit.message }}' }
         run: |
           export JAVA_HOME=/usr/lib/jvm/temurin-21-jdk-amd64 PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; sleep 1
           B="system-images;android-36;google_apis;x86_64"; yes | sdkmanager --install "$B" emulator platform-tools 2>&1 | tail -1; export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME; echo no | avdmanager create avd -n t -k "$B" -d pixel_7 2>&1 | tail -1; adb start-server
           (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 6144 -cores 4 >/tmp/emu.txt 2>&1 &); timeout 120 adb wait-for-device; timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null)" = 1 ]; do sleep 2; done'; sleep 20
           node pruefung/rollen.mjs Firefox=org.mozilla.firefox=/tmp/f.apk alt=app.pr01ect=/tmp/alt.apk neu=app.pr01ect=/tmp/p.apk
+          case "$KOPF" in *'[nur rollen]'*) exit 0;; esac
           node pruefung/duell.mjs /tmp/p.apk /tmp/f.apk /tmp/fotos /tmp/speedo || { cd aus-bilder && for b in *.png; do echo "BILD $b"; convert "$b" -resize 360x -quality 70 /tmp/b.jpg; base64 -w 3000 /tmp/b.jpg; done; exit 1; }
