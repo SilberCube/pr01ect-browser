@@ -109,7 +109,15 @@ jedem Aufruf verloren, weil eine Regel der Sperrlisten sie überschrieb (Handy u
 bisher unterdrückte, kann er dafür einmal erscheinen.
 Offen: Kaltstart am Handy. Im Emulator war ein neuer Tab in einem Lauf knapp eine Sekunde schwarz.
 
-## Notizbuch, erste Fassung (noch ohne Versionsnummer)
+## Version 1.3.5
+
+Neu am Rechner: das Notizbuch (nächster Abschnitt).
+Favoriten sind Kacheln wie in Arc: Tab nach oben ziehen, am Handy lange drücken und ziehen. Angeheftete Tabs aus Firefox werden beim
+Import zu Kacheln. Der Import sagt, wo Tabs und Lesezeichen liegen, und blendet die Lesezeichenleiste beim ersten Mal ein.
+Die Befehlsleiste steht mittig über der Seite. Im Dunkeln folgen eigene Seiten, Befehlsleiste und Dialoge der Farbe des Bereichs.
+Alle Tastenkürzel haben einen Test. Nicht geprüft: echter Stift, Abgleich zwischen zwei echten Rechnern.
+
+## Notizbuch, erste Fassung (Version 1.3.5, nur am Rechner)
 
 Mitschreiben im Browser statt in OneNote: Stift, Marker, Radierer, Auswahl, Text, Bilder, Formen, Import aus OneNote für den Desktop, PDF.
 Gemessen an einem Windows-Rechner mit echten Seiten (`werkzeuge/notiz-probe.js`): 845 von 845 und 3.771 von 3.771 Handschriften sowie
