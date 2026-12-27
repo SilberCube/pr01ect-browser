@@ -115,6 +115,7 @@ Mitschreiben im Browser statt in OneNote: Stift, Marker, Radierer, Auswahl, Text
 Gemessen an einem Windows-Rechner mit echten Seiten (`werkzeuge/notiz-probe.js`): 845 von 845 und 3.771 von 3.771 Handschriften sowie
 7 von 7 Bildern übernommen, Import 7 s für zwei Seiten und 28 s für die größte. Die größte Seite öffnet in 57 ms, 10.000 erzeugte
 Striche in unter 100 ms, Rollen 7 ms je Bild. Formerkennung über 98 % auf erzeugten Strichen (`tests/notiz.test.js`).
+Es steht neben einer Webseite (wandert beim Tabwechsel mit) oder im eigenen Fenster. PDF-Blätter liegen fest auf der Seite, ihr Text ist suchbar.
 Offen: Handschrift ist nicht durchsuchbar. Tabellen und Formeln kommen als Text, Anhänge, Aufnahmen und Kategorien gar nicht; der
 Importbericht nennt jede Lücke. Tinte liegt immer über Text und Bildern. Am Handy gibt es das Notizbuch nicht.
 Nicht geprüft: Schreibgefühl mit einem echten Stift, Formerkennung mit von Hand gezeichneten Strichen, andere OneNote-Fassungen.

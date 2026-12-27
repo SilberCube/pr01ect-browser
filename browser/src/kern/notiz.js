@@ -73,7 +73,7 @@ export function pruefe(d) {
   if (d.art === 'strich') { if (!Array.isArray(d.p) || !d.p.length || d.p.length % 3 || d.p.length > 300_000 || !d.p.every(v => Number.isInteger(v) && Math.abs(v) < MAX * 100)) return null; o.p = d.p; return o; }
   if (d.art === 'form') { const n = Object.hasOwn(FORMEN, d.k ?? '') ? FORMEN[d.k] : -1; if (n < 0 || !Array.isArray(d.p) || (n ? d.p.length !== n : d.p.length < 2 || d.p.length > 64) || !d.p.every(q => Array.isArray(q) && q.length === 2 && q.every(zahl))) return null; o.k = d.k; o.p = d.p.map(q => q.map(r2)); return o; }
   if (![d.x, d.y, d.w, d.h].every(zahl) || d.w <= 0 || d.h <= 0) return null; Object.assign(o, { x: r2(d.x), y: r2(d.y), w: r2(d.w), h: r2(d.h) });
-  if (d.art === 'bild') { if (!KENN.test(d.d ?? '')) return null; o.d = d.d; if (Array.isArray(d.o)) o.o = d.o.slice(0, 20_000).filter(w => Array.isArray(w) && typeof w[0] === 'string' && w.length === 5 && w.slice(1).every(zahl)).map(w => [w[0].slice(0, 200), ...w.slice(1).map(v => Math.round(v * 1e4) / 1e4)]); if (/^https?:\/\//.test(d.u ?? '')) o.u = d.u.slice(0, 2000); return o; }
+  if (d.art === 'bild') { if (!KENN.test(d.d ?? '')) return null; o.d = d.d; if (d.fest) o.fest = 1; if (Array.isArray(d.o)) o.o = d.o.slice(0, 20_000).filter(w => Array.isArray(w) && typeof w[0] === 'string' && w.length === 5 && w.slice(1).every(zahl)).map(w => [w[0].slice(0, 200), ...w.slice(1).map(v => Math.round(v * 1e4) / 1e4)]); if (/^https?:\/\//.test(d.u ?? '')) o.u = d.u.slice(0, 2000); return o; }
   o.l = stuecke(d.l); o.g = zahl(d.g) && d.g >= 4 && d.g <= 200 ? r2(d.g) : 11; o.f = FARBE.test(d.f ?? '') ? d.f.toLowerCase() : '#241a33'; if (/^[\w äöüÄÖÜß-]{1,60}$/.test(d.s ?? '')) o.s = d.s; return o;
 }
 

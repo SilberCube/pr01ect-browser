@@ -91,7 +91,7 @@ export class Fenster {
   titel() { const t = this.ktx.modell.tab(this.aktiv); this.win.setTitle((t?.titel ? t.titel + ' – ' : '') + 'pr01ect' + (this.ktx.privat ? ' (privat)' : '')); }
   aktiviere(id, fokus = true) {
     if (this.art === 'mini') return; const o = this.ktx.modell.finde(id); if (id && !o) return; if (o?.bereich && this.L.fokusHaelt?.(this, o.bereich.id)) return this.sende(); if (o?.bereich && o.bereich.id !== this.bereich) this.bereich = o.bereich.id; else if (o?.ort === 'favoriten' && this.b.profil !== o.profil) this.bereich = this.ktx.modell.z.bereiche.find(b => b.profil === o.profil)?.id ?? this.bereich;
-    this.fremd = null; this.L.letztes = this; this.L.fuellZu?.(this); if (this.modus?.art === 'merken') this.schliesseOverlay(false); this.akt[this.bereich] = id; this.ktx.modell.aktiviere(this.bereich, id); this.L.verlaufTabs(id); this.zeige(); if (fokus && id) this.fokus();
+    this.fremd = null; this.L.letztes = this; this.L.fuellZu?.(this); if (this.modus?.art === 'merken') this.schliesseOverlay(false); this.akt[this.bereich] = id; this.ktx.modell.aktiviere(this.bereich, id); this.L.verlaufTabs(id); this.L.notizMit?.(this, id); this.zeige(); if (fokus && id) this.fokus();
   }
   fokusTab(id) { if (this.modus && ['schild', 'boost'].includes(this.modus.art) && !this.modus.halten) this.schliesseOverlay(false); if (this.art !== 'mini' && this.aktiv !== id && this.split()?.kinder.includes(id)) { this.akt[this.bereich] = id; this.ktx.modell.aktiviere(this.bereich, id); this.titel(); this.sende(); } }
   fokus() { const wc = this.L.ansichten.wc(this.vorn); if (this.belegt || this.win.isDestroyed()) return; if (wc && this.zeigtTab(this.vorn)) wc.focus(); else this.ui.focus(); }

@@ -7,14 +7,16 @@ export function werkzeugEin(L) {
   const lege = x => { const id = randomUUID().slice(0, 12); ablage.set(id, x); while (ablage.size > 12) ablage.delete(ablage.keys().next().value); return id; }, meins = (l, id, art) => { const x = ablage.get(String(id)); return x?.art === art ? x : null; };
   const ziel = async (l, vorschlag, art) => { const r = await dialog.showSaveDialog(L.fensterVon(l.id)?.win, { defaultPath: vorschlag, filters: [{ name: art.toUpperCase(), extensions: [art] }] }); return r.canceled ? null : r.filePath; };
   const jetzt = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}.${z(d.getMinutes())}.${z(d.getSeconds())}`; };
+  // Das PDF im aktuellen Tab, so wie es der Server geschickt hat
+  L.holePdf = async f => {
+    const w = wc(f), l = w && L.ansichten.lauf(f.aktiv); if (!w || l.intern) return; const url = w.getURL();
+    if (await w.executeJavaScript('document.contentType').catch(() => '') !== 'application/pdf') return f.meldung('In diesem Tab ist kein PDF geöffnet.');
+    let b, pfad = null; try { if (url.startsWith('file:')) { pfad = fileURLToPath(url.split(/[?#]/)[0]); if (fs.statSync(pfad).size > GRENZE) throw Error('zu gross'); b = fs.readFileSync(pfad); } else { const r = await w.session.fetch(url, { credentials: 'include' }); if (!r.ok || +r.headers.get('content-length') > GRENZE) throw Error('Antwort ' + r.status); b = Buffer.from(await r.arrayBuffer()); } if (!istPdf(b)) throw Error('kein PDF'); }
+    catch (e) { console.error('PDF holen:', e.message); return f.meldung('Dieses PDF ließ sich nicht holen. Speichere es und öffne die Datei.'); }
+    const name = dateiname(pfad ? path.basename(pfad) : decodeURIComponent(new URL(url).pathname.split('/').pop() || 'Dokument.pdf').replace(/(\.pdf)?$/i, '.pdf')); return { b, name, pfad, profil: l.profil };
+  };
   Object.assign(L.a, {
-    async pdfBearbeiten(f) {
-      const w = wc(f), l = w && L.ansichten.lauf(f.aktiv); if (!w || l.intern) return; const url = w.getURL();
-      if (await w.executeJavaScript('document.contentType').catch(() => '') !== 'application/pdf') return f.meldung('In diesem Tab ist kein PDF geöffnet.');
-      let b, pfad = null; try { if (url.startsWith('file:')) { pfad = fileURLToPath(url.split(/[?#]/)[0]); if (fs.statSync(pfad).size > GRENZE) throw Error('zu gross'); b = fs.readFileSync(pfad); } else { const r = await w.session.fetch(url, { credentials: 'include' }); if (!r.ok || +r.headers.get('content-length') > GRENZE) throw Error('Antwort ' + r.status); b = Buffer.from(await r.arrayBuffer()); } if (!istPdf(b)) throw Error('kein PDF'); }
-      catch (e) { console.error('PDF holen:', e.message); return f.meldung('Dieses PDF ließ sich nicht holen. Speichere es und öffne die Datei.'); }
-      const name = dateiname(pfad ? path.basename(pfad) : decodeURIComponent(new URL(url).pathname.split('/').pop() || 'Dokument.pdf').replace(/(\.pdf)?$/i, '.pdf')); return L.oeffne('pr01ect://pdf/?id=' + lege({ art: 'pdf', b, name, pfad, profil: l.profil }), { von: f.aktiv, fenster: f });
-    },
+    async pdfBearbeiten(f) { const x = await L.holePdf(f); if (x) return L.oeffne('pr01ect://pdf/?id=' + lege({ art: 'pdf', ...x }), { von: f.aktiv, fenster: f }); },
     async fotoBearbeiten(f) { const w = wc(f); if (!w) return; const b = (await w.capturePage()).toPNG(); L.oeffne('pr01ect://foto/?id=' + lege({ art: 'foto', b, url: f.ktx.privat ? '' : w.getURL() }), { von: f.aktiv, fenster: f }); },
     fotoOeffnen(f, p) { if (p !== L.letztesFoto) return; L.oeffne('pr01ect://foto/?id=' + lege({ art: 'foto', b: fs.readFileSync(p) }), { von: f.aktiv, fenster: f }); },
   });
