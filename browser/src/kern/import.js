@@ -24,11 +24,11 @@ export function entpackeMozLz4(b) {
 }
 // Offene Tabs aus Firefox: angeheftete und Gruppen (als Ordner) bleiben oben, der Rest liegt unter „Heute“
 export function liesFirefoxTabs(j, name = 'Firefox') {
-  const fest = [], heute = []; let n = 0;
+  const favoriten = [], fest = [], heute = []; let n = 0;   // angeheftete Tabs sind in Firefox kleine Symbole, hier Kacheln
   for (const w of j.windows ?? []) { if (w.isPrivate) continue; const g = new Map((w.groups ?? []).map(x => [x.id, { ordner: x.name || 'Gruppe', kinder: [] }]));
-    for (const t of w.tabs ?? []) { const e = t.entries?.[Math.min((t.index || t.entries.length), t.entries.length) - 1]; if (!e || !http(e.url) || t.hidden || ++n > 400) continue; const x = { url: e.url, titel: e.title ?? '' }; if (t.pinned) fest.push(x); else if (g.has(t.groupId)) g.get(t.groupId).kinder.push(x); else heute.push(x); }
+    for (const t of w.tabs ?? []) { const e = t.entries?.[Math.min((t.index || t.entries.length), t.entries.length) - 1]; if (!e || !http(e.url) || t.hidden || ++n > 400) continue; const x = { url: e.url, titel: e.title ?? '' }; if (t.pinned) favoriten.push(x); else if (g.has(t.groupId)) g.get(t.groupId).kinder.push(x); else heute.push(x); }
     fest.push(...[...g.values()].filter(x => x.kinder.length)); }
-  return fest.length || heute.length ? [{ name, fest, heute }] : [];
+  return favoriten.length || fest.length || heute.length ? [{ name, favoriten, fest, heute }] : [];
 }
 // Datenbanken laufender Browser sind gesperrt: immer auf einer Kopie arbeiten
 export function mitKopie(datei, f) {
