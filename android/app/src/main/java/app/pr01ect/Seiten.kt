@@ -171,7 +171,7 @@ class Seiten(val h: Haupt) {
             override fun onFirstContentfulPaint(x: GeckoSession) { s.gemalt = true; sag(s, "bild"); s.flaeche?.gemalt() }
             override fun onSlowScript(x: GeckoSession, d: String): GeckoResult<SlowScriptResponse>? { sag(s, "haengt", "an" to true); return GeckoResult.fromValue(SlowScriptResponse.CONTINUE) }
         }
-        g.scrollDelegate = object : GeckoSession.ScrollDelegate { override fun onScrollChanged(x: GeckoSession, a: Int, y: Int) { s.scrollGenau = y; if (abs(y - s.scrollY) > 30 * h.dichte) { val runter = y > s.scrollY && y > 60 * h.dichte; s.scrollY = y; val t = SystemClock.uptimeMillis()
+        g.scrollDelegate = object : GeckoSession.ScrollDelegate { override fun onScrollChanged(x: GeckoSession, a: Int, y: Int) { s.scrollGenau = y; h.messung?.gerollt(); if (abs(y - s.scrollY) > 30 * h.dichte) { val runter = y > s.scrollY && y > 60 * h.dichte; s.scrollY = y; val t = SystemClock.uptimeMillis()
             if (runter != leisteKlein && (leisteFrei || !runter) && t - leisteZeit > 300) { leisteZeit = t; h.sag("leiste", obj("id" to s.id, "runter" to runter)) } } } }
         g.permissionDelegate = Rechte(s); g.promptDelegate = Fragen(s); g.setMediaSessionDelegate(h.medien.fuer(s))
     }

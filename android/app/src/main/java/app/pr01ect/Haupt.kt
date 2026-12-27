@@ -38,6 +38,7 @@ const val ORT = "https://app.pr01ect.invalid"
 class Haupt : Activity() {
     lateinit var web: WebView; lateinit var seiten: FrameLayout; lateinit var buehne: Buehne; lateinit var s: Seiten; lateinit var laden: Laden; lateinit var ki: Ki; lateinit var medien: Medien.Stand; lateinit var erweiterungen: Zusatz; lateinit var zieh: Zieh; private lateinit var bruecke: Bruecke
     val dichte get() = resources.displayMetrics.density
+    var messung: Messung? = null
     @Volatile var masse = JSONObject(); @Volatile var test = false; private var bereit = false; private val wartet = ArrayList<JSONObject>(); private var vollbild = false; private var pip = false; private var laeuft = false
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -46,7 +47,7 @@ class Haupt : Activity() {
         WindowCompat.setDecorFitsSystemWindows(window, false); if (Build.VERSION.SDK_INT >= 29) { window.isNavigationBarContrastEnforced = false }
         test = BuildConfig.PROBE && intent.getBooleanExtra("probe", false); Gecko.starte(this); marke("Gecko angelegt"); medien = Medien.Stand(this); erweiterungen = Zusatz(this); laden = Laden(this); ki = Ki(this); s = Seiten(this); s.vorwaermen()
         seiten = FrameLayout(this); zieh = Zieh(this); marke("vor WebView"); web = WebView(this); marke("WebView da"); buehne = Buehne(this)
-        buehne.addView(seiten, -1, -1); buehne.addView(web, -1, -1); buehne.addView(zieh, -1, -1); setContentView(buehne)
+        buehne.addView(seiten, -1, -1); buehne.addView(web, -1, -1); buehne.addView(zieh, -1, -1); setContentView(buehne); if (BuildConfig.MESSEN) messung = Messung(this, buehne)
         if (BuildConfig.PROBE) WebView.setWebContentsDebuggingEnabled(true)
         bruecke = Bruecke(this); web.setBackgroundColor(Color.TRANSPARENT); web.isVerticalScrollBarEnabled = false; web.isHorizontalScrollBarEnabled = false; web.overScrollMode = View.OVER_SCROLL_NEVER; web.isHapticFeedbackEnabled = false; web.setOnLongClickListener { false }
         web.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; allowFileAccess = false; allowContentAccess = false; mediaPlaybackRequiresUserGesture = false; textZoom = 100; setSupportZoom(false); setSupportMultipleWindows(false); setGeolocationEnabled(false); cacheMode = WebSettings.LOAD_NO_CACHE }
