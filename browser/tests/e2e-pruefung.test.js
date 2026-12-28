@@ -14,7 +14,7 @@ before(async () => {
   g = await starte(); await g.L("L => L.setze('eingerichtet', true)");
 });
 after(async () => { await g?.zu(); s?.zu(); });
-const titel = id => g.L('(L, i) => L.haupt.modell.tab(i)?.titel', id), adresse = () => g.ui.textContent('.pille .url'), klick = id => g.L("(L, i) => { const w = L.ansichten.wc(i); w.focus(); for (const type of ['mouseDown', 'mouseUp']) w.sendInputEvent({ type, x: 200, y: 200, button: 'left', clickCount: 1 }); }", id);
+const titel = id => g.L('(L, i) => L.haupt.modell.tab(i)?.titel', id), adresse = () => g.ui.textContent('.pille .url'), klick = async id => { await g.gemalt(id); return g.L("(L, i) => { const w = L.ansichten.wc(i); w.focus(); for (const type of ['mouseDown', 'mouseUp']) w.sendInputEvent({ type, x: 200, y: 200, button: 'left', clickCount: 1 }); }", id); };
 const schreib = (id, feld, t) => g.L("async (L, a) => { const w = L.ansichten.wc(a.id); w.focus(); await w.executeJavaScript(a.feld + '.focus()'); await w.insertText(a.t); }", { id, feld, t }), modus = () => g.L('L => L.letztes.modus?.art ?? null');
 test('K1 Adresszeile laesst sich nicht faelschen', async () => {
   const id = await g.oeffne(s.url('boese', '/falsch')); await klick(id); await bis(() => g.L('(L, i) => L.letztes.aktiv !== i && L.haupt.modell.tab(L.letztes.aktiv)?.titel.includes("sparkasse")', id), 'Fenster'); await pause(80); assert.equal((await adresse()).trim(), 'about:blank');

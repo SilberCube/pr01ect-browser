@@ -17,6 +17,8 @@ export async function starte(ordner = daten(), args = []) {
   const g = { app, ui, L, ordner, fehler,
     oeffne: async (url, o) => { const id = await L('(L, a) => L.oeffne(a.url, a.o)', { url, o }); await g.fertig(id); return id; },
     fertig: id => bis(() => L('(L, id) => { const l = L.ansichten.lauf(id); return l && !l.laedt && (l.fehler || (l.festgelegt && !l.view.webContents.isLoading())) ? true : false }', id), 'laden ' + id),
+    // Chromium verwirft Klicks und Tasten, bis eine neue Seite zum ersten Mal gezeichnet ist. Ein Mensch ist nie so schnell, ein Test schon.
+    gemalt: id => bis(() => g.js(id, "performance.getEntriesByType('paint').length > 0 && Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))), new Promise(r => setTimeout(r, 1000, false))])"), 'gezeichnet ' + id),
     js: (id, code) => L('(L, a) => L.ansichten.wc(a.id).executeJavaScript(a.code, true)', { id, code }), aktiv: () => L('L => L.letztes.aktiv'),
     ov: code => L('(L, c) => L.letztes.overlay.webContents.executeJavaScript(c, true)', code),
     tippe: async t => { await L(`async (L, t) => { const w = L.letztes.overlay.webContents; w.focus(); await w.insertText(t); }`, t); await pause(120); },
