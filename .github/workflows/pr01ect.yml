@@ -83,6 +83,7 @@ jobs:
           $alt = Get-Process pr01ect -ErrorAction SilentlyContinue; if ($alt.Count -lt 3) { throw "laeuft nicht: $($alt.Count) Prozesse" }
           if (-not (Test-Path "$env:PR01ECT_DATEN\pr01ect.db")) { throw 'keine Datenbank' }
           "PROBE laeuft mit $($alt.Count) Prozessen, Version $((Get-Item $exe).VersionInfo.ProductVersion)"
+          $o = (New-Object -ComObject Shell.Application).Namespace("$env:APPDATA\Microsoft\Windows\Start Menu\Programs"); $k = $o.ParseName('pr01ect.lnk').ExtendedProperty('System.AppUserModel.ID'); if ($k -ne 'de.pr01ect.browser') { throw "Startmenue ohne Kennung: '$k'" }; if ($o.ParseName('Electron.lnk')) { throw 'Eintrag Electron im Startmenue' }
           $p = Start-Process $setup '/S','/START' -PassThru; if (-not $p.WaitForExit(240000)) { throw 'Update haengt' }; Start-Sleep 12
           $neu = Get-Process pr01ect -ErrorAction SilentlyContinue; if ($neu.Count -lt 3) { throw "nach dem Update laeuft nichts: $($neu.Count)" }
           if (Compare-Object $alt.Id $neu.Id -IncludeEqual -ExcludeDifferent) { throw 'alte Prozesse leben noch' }
