@@ -2,6 +2,14 @@
 import { neuer } from '../kern/gefahr.js';
 // Je Punkt: Symbol, Titel, Text am Rechner, Text am Handy (null: gibt es dort nicht)
 export const NEUES = {
+  '1.3.6': [
+    ['farbe', 'Ruhigere Oberfläche', 'Flächen sind jetzt neutral, Knöpfe und neue Symbole tragen die Farbe des Bereichs. Den Farbverlauf schaltest du unter „Farbwelt …“ je Bereich wieder ein.', 'Flächen sind jetzt neutral, Knöpfe und neue Symbole tragen die Farbe des Bereichs. Den Farbverlauf schaltest du unter „Farbwelt …“ je Bereich wieder ein.'],
+    ['zahnrad', 'Einstellungen nach Themen', 'Links stehen die Themen, die Suche geht durch alle.', 'Knappere Texte, und die Suche geht durch alles.'],
+    ['wolke', 'Abgleich von überall', 'Über deine Nextcloud oder einen anderen WebDAV-Speicher, verschlüsselt. Du richtest ihn unter „Geräte“ ein.', 'Über deine Nextcloud oder einen anderen WebDAV-Speicher, verschlüsselt. Du richtest ihn unter „Geräte“ ein.'],
+    ['tempo', 'Video-Tempo', 'Videos laufen schneller oder langsamer, gemerkt je Webseite. Tipp „Tempo“ in die Befehlsleiste.', 'Videos laufen schneller oder langsamer, gemerkt je Webseite. Du findest es im Menü, wenn ein Video läuft.'],
+    ['tabelle', 'Tabellen und Lautstärke', 'Übernimm Tabellen aus Webseiten nach Excel oder ins Notizbuch, und stell einzelne Tabs leiser.', null],
+    ['bereich', 'Bereiche wechseln ohne Ruckeln', null, 'Beim Wischen läuft der nächste Bereich mit dem Finger mit.'],
+  ],
   '1.3.5': [
     ['heft', 'Notizbuch neben der Seite', 'Schreib mit Stift oder Tastatur mit und übernimm PDF und OneNote. Strg+Umschalt+M öffnet es.', null],
     ['raster', 'Favoriten als Kacheln', 'Zieh einen Tab ganz nach oben, dann bleibt er dort als Kachel.', 'Halte einen Tab gedrückt und zieh ihn nach oben, dann bleibt er dort als Kachel.'],

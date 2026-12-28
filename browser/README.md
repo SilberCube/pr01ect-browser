@@ -9,7 +9,7 @@ Ein Browser mit Seitenleiste, getrennten Bereichen und Gedächtnis. Webseiten ze
 | Idee | So geht es |
 |---|---|
 | Viel Platz für die Seite | Keine Leiste oben: Adresse und Fensterknöpfe stehen in der Seitenleiste. Strg+B versteckt sie, am linken Rand gleitet sie herein. Wer es klassisch mag, schaltet die Leiste in den Einstellungen nach oben |
-| Farbwelten | Rechtsklick auf den Bereichsnamen: Verlauf aus bis zu drei Farben je Bereich, die Schrift bleibt dabei lesbar. Sie wandern leicht mit der Uhrzeit (abschaltbar) |
+| Farbwelten | Rechtsklick auf den Bereichsnamen: eine Farbe je Bereich für Knöpfe und Symbole, auf Wunsch ein Verlauf aus bis zu drei Farben, die Schrift bleibt dabei lesbar. Der Verlauf wandert leicht mit der Uhrzeit (abschaltbar) |
 | Peek | Links aus angehefteten Tabs öffnen sich als schwebende Karte, mit Umschalt+Klick jeder Link. Ein Klick macht daraus einen Tab |
 | Easel | Freie Fläche für Bilder, Notizen, Zeichnungen und Seitenausschnitte, speicherbar als Bild |
 | Notizbuch | Hauptmenü → Notizbuch: Mitschriften mit Stift, Marker, Text, Formeln, Tabellen und Schaubildern in Büchern, Abschnitten, Gruppen und Unterseiten. Strg+Umschalt+M legt es neben die Seite, dort bleibt es auch beim Tabwechsel, oder es läuft im eigenen Fenster. PDF und Office-Dateien kommen als Blätter auf die Seite. Stift am Strichende stillhalten macht eine saubere Form, Kritzeln löscht. Dazu Vergrößerungsfenster, Lineal, Abdeckbänder, Lernkarten, Vorlagen, Kategorien, frühere Fassungen und Abschnitte mit Kennwort. Rechtsklick auf eine Webseite → Ins Notizbuch. Holt Seiten aus OneNote (Windows), speichert als PDF, Bild, Word, HTML oder Notizbuch-Datei. Nur am Rechner |

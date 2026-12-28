@@ -109,6 +109,14 @@ jedem Aufruf verloren, weil eine Regel der Sperrlisten sie überschrieb (Handy u
 bisher unterdrückte, kann er dafür einmal erscheinen.
 Offen: Kaltstart am Handy. Im Emulator war ein neuer Tab in einem Lauf knapp eine Sekunde schwarz.
 
+## Version 1.3.6
+
+Die Oberfläche ist neutral, eigene Symbole (`browser/src/ui/symbole.js`) tragen die Farbe des Bereichs. Der Farbverlauf ist je Bereich ein Schalter
+und anfangs aus, auch nach dem Update. Begrüßung in drei Schritten mit Häkchen beim Import, Einstellungen nach Themen, Befehlsleiste in Gruppen.
+Neu: Abgleich über eigenen Speicher (WebDAV), Video-Tempo je Webseite, Lautstärke je Tab, Tabellen nach Excel und ins Notizbuch.
+Am Handy läuft beim Wischen der nächste Bereich neben dem Finger mit. Windows zeigt in der Taskleiste das eigene Symbol.
+Nicht geprüft: Abgleich mit einer echten Nextcloud (nur nachgebauter Server), die neue Oberfläche auf einem echten Handy.
+
 ## Version 1.3.5
 
 Neu am Rechner: das Notizbuch (nächster Abschnitt).
