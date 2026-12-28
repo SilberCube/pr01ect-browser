@@ -1925,5 +1925,16 @@
 " Min. Lesezeit": " min read",
 "„": "“",
 "Leg los: Wähle unten ein Werkzeug": "Get started: pick a tool below",
-"und tippe auf die Fläche.": "and tap the canvas."
+"und tippe auf die Fläche.": "and tap the canvas.",
+"Dünn": "Thin",
+"Mittel": "Medium",
+"Dick": "Thick",
+"Einzug vergrößern": "Increase indent",
+"Einzug verkleinern": "Decrease indent",
+"Farbe der Markierung": "Highlight color",
+"Mehr zum Stift": "More pen options",
+"Schriftart": "Font",
+"Seite einpassen": "Fit page",
+"Tabelle ändern": "Edit table",
+"Vorführen": "Present"
 }
