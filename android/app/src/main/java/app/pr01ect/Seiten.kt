@@ -46,10 +46,11 @@ class Flaeche(h: Haupt, oben: Boolean) : GeckoView(h) {
     /** Eine frisch angehaengte Flaeche ist erst schwarz. Fast unsichtbar warten, bis Gecko etwas gezeichnet hat; immer nur eine Anfrage zugleich, denn jede liest den ganzen Schirm. */
     fun warte(allein: Boolean) { (ebene(this) ?: this).alpha = .01f
         fun papier() = setBackgroundColor(if (Gecko.rt.settings.preferredColorScheme == 1) 0xff1b1720.toInt() else Color.WHITE)
+        var leer = false
         fun schau() { if (bereit || !isAttachedToWindow) return
-            var da = false; fun weiter(b: Bitmap?) { if (da) return; da = true; if (b != null && (!schwarz(b) || gemaltUm > 0 && SystemClock.uptimeMillis() - gemaltUm > 1500)) { if (BuildConfig.PROBE && schwarz(b)) android.util.Log.i("pr01ect", "schwarzes Bild angenommen"); fertig() } else postDelayed({ schau() }, 40) }
+            var da = false; fun weiter(b: Bitmap?) { if (da) return; da = true; leer = b != null && schwarz(b); if (b != null && (!schwarz(b) || gemaltUm > 0 && SystemClock.uptimeMillis() - gemaltUm > 1500)) { if (BuildConfig.PROBE && schwarz(b)) android.util.Log.i("pr01ect", "schwarzes Bild angenommen"); fertig() } else postDelayed({ schau() }, 40) }
             try { capturePixels().accept({ weiter(it) }, { weiter(null) }); postDelayed({ weiter(null) }, 600) } catch (_: Exception) { weiter(null) } }
-        if (allein) papier(); post { schau() }; postDelayed({ if (!bereit) { papier(); los() } }, 1200); postDelayed({ fertig() }, 9000) }
+        if (allein) papier(); post { schau() }; postDelayed({ if (!bereit) { papier(); los() } }, 1200); postDelayed({ if (!leer) fertig() }, 9000); postDelayed({ fertig() }, 20000) }   // solange Gecko nur Schwarz liefert, bleibt das Papier davor
     private fun schwarz(b: Bitmap) = (0 until 64).all { b.getPixel(it % 8 * (b.width - 1) / 7, it / 8 * (b.height - 1) / 7) and 0xffffff == 0 }
     /** Die Leiste schrumpft beim Scrollen. Die Flaeche behaelt dabei ihre Groesse, Gecko schiebt nur mit, was unten festklebt. Sonst muesste die Seite mitten im Scrollen neu umbrechen. */
     private var weg = 0; private var weit = 0; private var lauf: ValueAnimator? = null
