@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const req = createRequire(import.meta.url); let pw; try { pw = req('playwright'); } catch { pw = createRequire(execFileSync('npm', ['root', '-g'], { shell: process.platform === 'win32' }).toString().trim() + '/')('playwright'); }
 export { pw }; export const wurzel = path.join(import.meta.dirname, '..'), pause = ms => new Promise(r => setTimeout(r, ms));
-export async function bis(f, was, ms = 8000) { const e = Date.now() + ms; let l; while (Date.now() < e) { try { l = await f(); if (l) return l; } catch (x) { l = x.message; } await pause(60); } throw Error(`Zeit abgelaufen: ${was} (zuletzt ${JSON.stringify(l)?.slice(0, 200)})`); }
+export async function bis(f, was, ms = +process.env.PR01ECT_WARTE || 8000) { const e = Date.now() + ms; let l; while (Date.now() < e) { try { l = await f(); if (l) return l; } catch (x) { l = x.message; } await pause(60); } throw Error(`Zeit abgelaufen: ${was} (zuletzt ${JSON.stringify(l)?.slice(0, 200)})`); }
 export const daten = () => fs.mkdtempSync(path.join(os.tmpdir(), 'pr01ect-test-'));
 export async function starte(ordner = daten(), args = []) {
   const { NODE_OPTIONS, ELECTRON_RUN_AS_NODE, ...env } = process.env, fehler = [];

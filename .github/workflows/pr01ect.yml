@@ -29,6 +29,7 @@ jobs:
     if: needs.stand.outputs.bauen == 'ja'
     runs-on: windows-latest
     timeout-minutes: 20
+    env: { PR01ECT_WARTE: '20000' }                  # Der erste Seitenaufruf braucht auf diesen Rechnern manchmal ueber 9 s
     defaults: { run: { working-directory: browser } }
     steps:
       - uses: actions/checkout@v4
