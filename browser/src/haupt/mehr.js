@@ -1,6 +1,6 @@
 // Werkzeuge rund um Tabs, Lesezeichen, Verbindung und Fenster. Haengt sich an L.a (Aktionen), L.o (Oberflaeche) und L.s (eigene Seiten).
 import { gleite, stelle, halt } from './gleiten.js'; import { app, clipboard, dialog, session, shell, powerMonitor, Notification, WebContentsView, screen } from 'electron'; import fs from 'node:fs'; import path from 'node:path'; import qrcode from 'qrcode-generator';
-import { hostVon, alsUrl } from '../kern/adresse.js'; import { liesHtml, alsHtml } from '../kern/lesezeichen.js'; import { intern } from './ansichten.js'; import { TASTE_OK } from './tasten.js';
+import { hostVon, alsUrl } from '../kern/adresse.js'; import { liesHtml, alsHtml, leistenBaum } from '../kern/lesezeichen.js'; import { intern } from './ansichten.js'; import { TASTE_OK } from './tasten.js';
 
 export const DNS = { automatisch: ['Automatisch', 'automatic', []], aus: ['Aus (Netzbetreiber)', 'off', []], quad9: ['Quad9', 'secure', ['https://dns.quad9.net/dns-query']], cloudflare: ['Cloudflare', 'secure', ['https://cloudflare-dns.com/dns-query']], mullvad: ['Mullvad', 'secure', ['https://dns.mullvad.net/dns-query']], dnsforge: ['dnsforge.de', 'secure', ['https://dnsforge.de/dns-query']] };
 export const proxyRegel = v => v === 'system' ? { mode: 'system' } : v === 'direkt' ? { mode: 'direct' } : { mode: 'fixed_servers', proxyRules: v, proxyBypassRules: '<local>' };
@@ -96,6 +96,11 @@ export function erweitere(L) {
       if (!id || !L.einst.vorschau || f.belegt) return L.schwebe(f, null); const t = f.ktx.modell.tab(id), l = L.ansichten.lauf(id); if (!t || id === f.aktiv) return L.schwebe(f, null); L.schwebe(f, { art: 'vorschau', titel: t.name ?? t.titel, text: hostVon(t.url), bild: l?.bild ?? null, y: +y || 100 });
     }, vorschauWeg(f) { L.schwebe(f, null); },
     lesezeichenOeffnen(f, url, hinten) { if (!web(url)) return; if (hinten || !f.aktiv) L.oeffne(url, { fenster: f, hinten: !!hinten }); else L.ansichten.laden(f.aktiv, url, f.ktx); },
+    // Lesezeichenleiste: Inhalt eines Ordners oder, ohne Ordner, alles ab der Stelle, die nicht mehr hineinpasst
+    zeileMenue(f, ordner, ab, x, y) {
+      if (f.ktx.privat || !Number.isFinite(x) || !Number.isFinite(y)) return; const baum = leistenBaum(L.speicher.lesezeichen()), l = ordner === null ? baum.slice(+ab || 0) : baum.find(o => o.k && o.ordner === ordner)?.k; if (!l?.length) return;
+      const zu = l => l.map(b => b.k ? { label: b.ordner || '…', roh: true, bild: { n: 'ordner' }, submenu: zu(b.k) } : { label: b.titel || hostVon(b.url) || b.url, roh: true, bild: { url: b.url, icon: b.icon }, click: (_, w, e) => L.o.lesezeichenOeffnen(f, b.url, !!e?.ctrlKey) }); f.menue(zu(l), { x, y });
+    },
   });
 
   Object.assign(L.s, {

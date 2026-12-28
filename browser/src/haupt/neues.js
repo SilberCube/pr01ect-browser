@@ -6,7 +6,7 @@ export const NEUES = {
     ['heft', 'Notizbuch neben der Seite', 'Schreib mit Stift oder Tastatur mit und übernimm PDF und OneNote. Strg+Umschalt+M öffnet es.', null],
     ['raster', 'Favoriten als Kacheln', 'Zieh einen Tab ganz nach oben, dann bleibt er dort als Kachel.', 'Halte einen Tab gedrückt und zieh ihn nach oben, dann bleibt er dort als Kachel.'],
     ['farbe', 'Deine Farbe auch im Dunkeln', 'Einstellungen, Dialoge und Suche tragen jetzt die Farbe des Bereichs.', 'Einstellungen, Dialoge und Suche tragen jetzt die Farbe des Bereichs.'],
-    ['ordner', 'Umzug ohne Suchen', 'Lesezeichen aus einem anderen Browser stehen gleich in der Leiste, angeheftete Tabs aus Firefox werden Kacheln.', null],
+    ['ordner', 'Umzug ohne Suchen', 'Lesezeichen aus einem anderen Browser stehen samt Ordnern in der Leiste, angeheftete Tabs aus Firefox werden Kacheln.', null],
   ],
 };
 export const NEUES_BEFEHLE = [['neues', 'Was ist neu', 0, 0, 'version update neuigkeiten release notes changelog']];

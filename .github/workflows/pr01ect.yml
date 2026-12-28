@@ -1,6 +1,7 @@
 name: pr01ect
 # Neue Version (package.json geaendert): auf echtem Windows testen, Installer bauen, als Release ablegen.
 # Taeglich: Gibt es ein neues Electron (und damit Chromium-Sicherheitsupdates), dasselbe von selbst.
+# Von Hand gestartet baut jeder Arbeitszweig, ohne Release.
 # Die taegliche Pruefung laeuft nur, wenn diese Datei im Standardzweig des Projekts liegt.
 on:
   push:
@@ -21,7 +22,7 @@ jobs:
         run: |
           da=$(node -p "JSON.parse(require('fs').readFileSync('package-lock.json')).packages['node_modules/electron'].version"); neu=$(npm view electron@latest version)
           echo "Electron im Projekt: $da, aktuell: $neu"
-          if [ "${{ github.event_name }}" = push ]; then echo "bauen=ja" >> $GITHUB_OUTPUT
+          if [ "${{ github.event_name }}" = push ] || [ "${{ github.ref_name }}" != "${{ github.event.repository.default_branch }}" ]; then echo "bauen=ja" >> $GITHUB_OUTPUT
           elif [ "$da" != "$neu" ]; then echo "bauen=ja" >> $GITHUB_OUTPUT; echo "electron=$neu" >> $GITHUB_OUTPUT; fi
   windows:
     needs: stand

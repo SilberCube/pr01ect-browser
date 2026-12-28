@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { Modell } from '../src/kern/modell.js'; import { deute, alsUrl, rechne, mitWww } from '../src/kern/adresse.js'; import { Speicher } from '../src/kern/speicher.js'; import { lies, liesArc, entpackeMozLz4, liesFirefoxTabs } from '../src/kern/import.js'; import { inLeiste } from '../src/kern/lesezeichen.js';
+import { Modell } from '../src/kern/modell.js'; import { deute, alsUrl, rechne, mitWww } from '../src/kern/adresse.js'; import { Speicher } from '../src/kern/speicher.js'; import { lies, liesArc, entpackeMozLz4, liesFirefoxTabs } from '../src/kern/import.js'; import { inLeiste, leistenBaum } from '../src/kern/lesezeichen.js';
 const neu = () => { const m = new Modell(), b = m.z.bereiche[0]; const t = (u, o = {}) => m.tabNeu({ bereich: b.id, url: 'https://' + u + '/', ...o }); return { m, b, t }; };
 const konsistent = m => { const g = []; const l = x => { for (const k of x) { assert.ok(m.knoten(k), 'Verweis ins Leere ' + k); g.push(k); const n = m.knoten(k); if (n.kinder) l(n.kinder); if (n.art === 'split') { assert.ok(n.kinder.length >= 2 && n.kinder.length <= 4); assert.equal(n.anteile.length, n.kinder.length); } } }; for (const b of m.z.bereiche) { l(b.fest); l(b.heute); if (b.aktiv) assert.ok(m.tab(b.aktiv), 'aktiv zeigt ins Leere'); } for (const p in m.z.favoriten) l(m.z.favoriten[p]); assert.equal(new Set(g).size, g.length, 'doppelt'); assert.equal(g.length, Object.keys(m.z.knoten).length, 'verwaist'); };
 
@@ -31,6 +31,10 @@ test('Import Firefox, Chrome, Arc', () => {
 });
 test('Lesezeichenleiste: ohne Ordner und Symbolleiste samt Unterordnern, sonst nichts', () => {
   assert.deepEqual(['', undefined, 'Symbolleiste', 'Symbolleiste / Studium', 'Symbolleiste alt', 'Weitere', 'Weitere / Symbolleiste'].map(ordner => inLeiste({ ordner })), [true, true, true, true, false, false, false]);
+});
+test('Lesezeichenleiste als Baum: Ordner zuerst, Unterordner erhalten, Fremdes fehlt, nichts doppelt', () => {
+  const b = (url, ordner) => ({ url, titel: url, ordner, icon: null }), s = url => ({ url, titel: url, icon: null });
+  assert.deepEqual(leistenBaum([b('a', ''), b('d', 'Symbolleiste'), b('a', 'Symbolleiste'), b('b', 'Symbolleiste / S / T'), b('e', 'Symbolleiste / S'), b('c', 'Weitere')]), [{ ordner: 'S', k: [{ ordner: 'T', k: [s('b')] }, s('e')] }, s('a'), s('d')]); assert.deepEqual(leistenBaum([]), []);
 });
 test('Zweiter Versuch mit www nur bei nackter Adresse und passendem Fehler', () => {
   assert.equal(mitWww('https://uni-trier.de/', -105), 'https://www.uni-trier.de/'); assert.equal(mitWww('http://a.de:81/', -102), 'http://www.a.de:81/');
