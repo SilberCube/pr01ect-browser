@@ -14,6 +14,13 @@ C.getImageData=function(...x){return rausch(gid.apply(this,x))};const kopie=c=>{
 const H=HTMLCanvasElement.prototype,du=H.toDataURL,tb=H.toBlob;H.toDataURL=function(...x){return du.apply(kopie(this),x)};H.toBlob=function(...x){return tb.apply(kopie(this),x)};
 for(const G of[self.WebGLRenderingContext,self.WebGL2RenderingContext]){if(!G)continue;const g=G.prototype.getParameter;G.prototype.getParameter=function(p){return p===37445?'Google Inc. (Intel)':p===37446?'ANGLE (Intel, Intel(R) UHD Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)':g.call(this,p)}}
 if(self.AudioBuffer){const q=AudioBuffer.prototype.getChannelData,m=new WeakSet;AudioBuffer.prototype.getChannelData=function(c){const d=q.call(this,c);if(!m.has(d)&&d.length<2e6){m.add(d);for(let i=0;i<d.length;i+=97)d[i]+=(z(i)%7-3)*1e-7}return d}}})()`;
+// Video-Tempo: gilt fuer jedes Video dieser Webseite, auch fuer spaeter geladene. Stellt jemand im Player selbst um, bleibt es dabei, bis das naechste Video laedt.
+let tempo = 1; const frei = new WeakSet(), istMedium = v => v instanceof HTMLMediaElement, zieh = v => { if (tempo !== 1 && istMedium(v) && !frei.has(v) && v.duration !== Infinity && v.playbackRate !== tempo) v.playbackRate = tempo; };
+const alleMedien = (w = document) => [...w.querySelectorAll('*')].flatMap(e => [...(istMedium(e) ? [e] : []), ...(e.shadowRoot ? alleMedien(e.shadowRoot) : [])]);
+function stelleTempo(r) { const vorher = tempo; tempo = r; for (const v of alleMedien()) { frei.delete(v); if (r === 1 && vorher !== 1) v.playbackRate = 1; zieh(v); } }
+ipcRenderer.on('web:tempo', (_, r) => stelleTempo(+r || 1));
+for (const n of ['loadeddata', 'play', 'playing']) document.addEventListener(n, e => zieh(e.target), true); document.addEventListener('loadstart', e => frei.delete(e.target), true);
+document.addEventListener('ratechange', e => { const v = e.target; if (tempo !== 1 && istMedium(v) && v.playbackRate !== tempo && !v.paused && v.readyState > 1) navigator.userActivation?.isActive ? frei.add(v) : zieh(v); }, true);
 if (/^https?:$/.test(location.protocol)) {
   const r = ipcRenderer.sendSync('web:start', location.href);
   if (r) {
@@ -24,6 +31,7 @@ if (/^https?:$/.test(location.protocol)) {
     // Bevorzugte Kamera und Mikrofon (Einstellungen): nur wenn die Seite selbst kein Geraet nennt
     if ((r.kamera || r.mikro) && isSecureContext) webFrame.executeJavaScript(`try{const W=${JSON.stringify({ v: r.kamera, a: r.mikro })},P=MediaDevices.prototype,alt=P.getUserMedia;P.getUserMedia=async function(c){const setz=async()=>{const l=await this.enumerateDevices(),n={...c};let neu=false;for(const[k,art,w]of[['video','videoinput',W.v],['audio','audioinput',W.a]]){if(!w||!c?.[k]||c[k]?.deviceId||c[k]?.facingMode||c[k]?.mandatory)continue;const d=l.find(x=>x.kind===art&&x.label===w);if(d){n[k]={...(typeof c[k]==='object'?c[k]:{}),deviceId:{ideal:d.deviceId}};neu=true}}return neu?n:null};const n=await setz();if(n)return alt.call(this,n);const s=await alt.call(this,c),m=await setz();if(!m)return s;if(s.getTracks().every(t=>t.label===(t.kind==='video'?W.v:W.a)))return s;s.getTracks().forEach(t=>t.stop());return alt.call(this,m)}}catch{}`).catch(() => {});
     if (r.passkeys && isSecureContext) try { contextBridge.executeInMainWorld({ func: passkeys, args: [(was, d) => ipcRenderer.invoke('web:passkey', was, d), n => ipcRenderer.send('web:passkeyAb', n)] }); } catch (e) { console.error(e); }
+    if (r.tempo > 1) stelleTempo(r.tempo); if (r.laut) webFrame.executeJavaScript(r.laut).catch(() => {});
     if (r.gesten) gesten(); if (r.wischen) wischen();
     for (const s of r.skripte) webFrame.executeJavaScript(`try{${s}\n}catch{}`).catch(() => {});
   }

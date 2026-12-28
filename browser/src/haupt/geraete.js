@@ -22,6 +22,7 @@ export function geraeteEin(L) {
       } catch (e) { console.error('Abgleich:', e.message); G.fehler = 'Der Ordner ist gerade nicht erreichbar.'; } finally { dran = false; }
     },
     liste: () => [...andere].map(([id, a]) => ({ id, name: String(a.name).slice(0, 60), zeit: a.zeit, tabs: a.tabs ?? [] })).sort((a, b) => b.zeit - a.zeit),
+    async passt(kopf, pw) { try { const x = JSON.parse(kopf); auf(await ableiten(pw, Buffer.from(x.salz, 'base64')), Buffer.from(x.probe, 'base64'), 'probe'); return true; } catch { return false; } },
     async ein(ordner, pw, name) {
       const p = path.join(ordner, 'pr01ect-abgleich.json'); let kopf; if (fs.existsSync(p)) kopf = JSON.parse(fs.readFileSync(p, 'utf8')); const salz = kopf ? Buffer.from(kopf.salz, 'base64') : randomBytes(16), s = await ableiten(pw, salz); if (kopf) { try { auf(s, Buffer.from(kopf.probe, 'base64'), 'probe'); } catch { return 'passwort'; } } else fs.writeFileSync(p, JSON.stringify({ pr01ect: 1, salz: salz.toString('base64'), probe: zu(s, Buffer.from('gut'), 'probe').toString('base64') }));
       const g = schuetz(s); if (!g) return 'schutz'; k = s; c = { ordner, name, id: randomUUID().slice(0, 8), schluessel: g, gesendet: [], gesehen: [] }; sp.schreib('abgleich.lz', {}); sp.schreib('abgleich.tr', {}); G.alt = G.altT = null; merke(); await G.lauf(); return 'gut';

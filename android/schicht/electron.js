@@ -116,7 +116,7 @@ auf('s', d => { const w = seiten.get(d.id); if (!w) { if (d.nr !== undefined && 
 auf('r', d => {
   const w = seiten.get(d.id); if (!w) return; const r = w.rahmen.get(d.fr), m = d.d;
   if (d.weg) { if (r) { r.tot = true; w.rahmen.delete(d.fr); for (const [k, o] of w.jsOffen) if (o.fr === d.fr) { w.jsOffen.delete(k); o.nein(Error('Seite gewechselt')); } } return; }
-  if (m.da) { if (m.oben) for (const [k, x] of w.rahmen) if (x.oben && k !== d.fr) x.tot = true; const n = new Rahmen(w, d.fr, m.url, m.oben); w.rahmen.set(d.fr, n); if (m.oben) { w.tab = m.tab ?? w.tab; for (const [k, css] of w.stile) n.sage({ css, k }); w.emit('rahmen-da', n); for (const f of w.bereitFuer.splice(0)) f(); } return; }
+  if (m.da) { if (m.oben) for (const [k, x] of w.rahmen) if (x.oben && k !== d.fr) x.tot = true; const n = new Rahmen(w, d.fr, m.url, m.oben); w.rahmen.set(d.fr, n); if (m.oben) { w.tab = m.tab ?? w.tab; for (const [k, css] of w.stile) n.sage({ css, k }); w.emit('rahmen-da', n); for (const f of w.bereitFuer.splice(0)) f(); } else w.emit('unterrahmen-da', n); return; }
   if (!r) return; if (m.url) r.url = m.url;
   if (m.jsNr) { const o = w.jsOffen.get(m.jsNr); if (o) { w.jsOffen.delete(m.jsNr); m.fehler ? o.nein(Error(m.fehler)) : o.ok(m.wert); } return; }
   if (m.fertig) { if (r.oben) w.emit('dom-ready', {}); return; } if (m.icons) { if (r.oben) w.emit('page-favicon-updated', {}, m.icons); return; } if (m.tab !== undefined) { w.tab = m.tab; return; }

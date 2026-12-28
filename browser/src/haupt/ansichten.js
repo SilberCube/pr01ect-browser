@@ -89,7 +89,7 @@ export class Ansichten {
     wc.on('focus', () => L.fensterVon(l.id)?.fokusTab(l.id));
     wc.on('input-event', (_, e) => { if (/^(mouseDown|keyDown|rawKeyDown|gestureTap|touchStart)$/.test(e.type)) l.eingabe = Date.now(); if (e.type === 'mouseDown') { l.maus = { x: e.x, y: e.y }; const f = L.fensterVon(l.id); if (f?.fuell) L.fuellZu(f); } });
     wc.on('enter-html-full-screen', () => L.fensterVon(l.id)?.vollbild(l.id)); wc.on('leave-html-full-screen', () => L.fensterVon(l.id)?.vollbild(null));
-    wc.on('context-menu', async (_, p) => { const marke = await L.markeBei(l, p.x, p.y); L.fensterVon(l.id)?.seitenmenue(l, p, marke); });
+    wc.on('context-menu', async (_, p) => { const [marke, tabelle] = await Promise.all([L.markeBei(l, p.x, p.y), p.isEditable ? null : L.tabelleBei?.(l, p.x, p.y)]); L.fensterVon(l.id)?.seitenmenue(l, p, marke, tabelle); });
     wc.on('found-in-page', (_, r) => L.fensterVon(l.id)?.gefunden(r));
     wc.on('destroyed', () => { if (this.m.get(l.id) === l && l.wcId === wc.id) L.tabWeg(l.id); });
     L.bluetooth(wc); wc.on('will-prevent-unload', e => { const f = L.fensterVon(l.id), r = dialog.showMessageBoxSync(f?.win, BOX(L, { type: 'question', message: 'Seite verlassen?', detail: 'Eingaben auf dieser Seite gehen möglicherweise verloren.', buttons: ['Verlassen', 'Bleiben'], defaultId: 1, cancelId: 1 })); if (r === 0) e.preventDefault(); else l.bleibt?.(); });
