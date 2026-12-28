@@ -7,7 +7,7 @@ test('Neuer Nutzer: keine Karte', async () => {
 });
 test('Nach dem Update aus einer Version ohne Karte: einmal, mit allen Punkten, Alles klar schliesst', async () => {
   await g.L("L => { L.speicher.schreib('version', null); L.letztes.schliesseOverlay(); }"); await neu(); await bis(async () => await art() === 'neues', 'Karte'); await bis(() => g.ov("!!document.querySelector('.neues .voll')"), 'gezeichnet');
-  const t = await g.ov('document.body.innerText'); assert.ok(t.includes('Neu in ' + neuste)); for (const p of punkte(neuste, false)) assert.ok(t.includes(p.titel) && t.includes(p.text), p.titel); assert.equal(await g.ov("[...document.querySelectorAll('.neues .i path')].length"), punkte(neuste, false).length);
+  const t = await g.ov('document.body.innerText'); assert.ok(t.includes('Neu in ' + neuste)); for (const p of punkte(neuste, false)) assert.ok(t.includes(p.titel) && t.includes(p.text), p.titel); assert.equal(await g.ov("[...document.querySelectorAll('.neues li .i')].length"), punkte(neuste, false).length);
   await g.ov("document.querySelector('.neues .voll').click()"); await bis(async () => await art() === null, 'zu'); await neu(); await pause(2000); assert.notEqual(await art(), 'neues', 'nur einmal'); assert.deepEqual(g.fehler, []);
 });
 test('Update aus einer aelteren Version zeigt sie, ein Rueckschritt nicht; der Befehl immer', async () => {

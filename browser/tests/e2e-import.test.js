@@ -12,9 +12,18 @@ before(async () => {
 after(async () => { await g?.zu(); if (heim) fs.rmSync(heim, { recursive: true, force: true }); });
 const text = id => g.js(id, "document.body.innerText"), nimm = id => g.js(id, "[...document.querySelectorAll('.zeile')].find(z => z.innerText.startsWith('Firefox (default-release)')).querySelector('button').click()");
 test('Import schaltet die Lesezeichenleiste ein und sagt, wo alles liegt', async () => {
-  assert.equal(await g.L('L => L.einst.zeile'), false); const id = await g.oeffne('pr01ect://einstellungen/'); await bis(async () => (await text(id)).includes('Firefox (default-release)'), 'Quelle'); await nimm(id); await bis(async () => (await text(id)).includes('2 Lesezeichen, 1 Verlaufseinträge, 1 Bereiche übernommen.'), 'Ergebnis');
+  assert.equal(await g.L('L => L.einst.zeile'), false); const id = await g.oeffne('pr01ect://einstellungen/#sichern'); await bis(async () => (await text(id)).includes('Firefox (default-release)'), 'Quelle'); await nimm(id); await bis(async () => (await text(id)).includes('2 Lesezeichen, 1 Verlaufseinträge, 1 Bereiche übernommen.'), 'Ergebnis');
   const t = await text(id); for (const x of ['Alle Lesezeichen findest du im Menü unter „Lesezeichen“.', 'Die aus der Symbolleiste stehen auch oben in der Lesezeichenleiste.', 'Deine offenen Tabs liegen im Bereich „Firefox“.', 'Angeheftete Tabs stehen als Kacheln ganz oben.', 'Anmeldungen kommen nicht mit']) assert.ok(t.includes(x), x);
   assert.equal(await g.L('L => L.einst.zeile'), true); await bis(() => g.ui.evaluate(() => [...document.querySelectorAll('.kachel')].map(k => k.title).join() === 'Fest'), 'Kachel'); await bis(() => g.ui.evaluate(() => [...document.querySelectorAll('.lzeile button span[data-roh]')].map(b => b.innerText.trim()).join() === 'Oben'), 'Leiste zeigt nur die Symbolleiste');
+});
+test('Erster Start: Zahlen stimmen, und es kommt nur, was angehakt ist', async () => {
+  await g.L("L => { for (const b of L.speicher.lesezeichen()) L.speicher.vergiss({ id: b.id }); L.setze('zeile', false); L.speicher.schreib('leisteBekannt', false); L.setze('eingerichtet', false); }"); const vorher = await g.L('L => L.haupt.modell.z.bereiche.length'), nr = await g.L("L => L.o.quellen(L.letztes).find(q => q.art === 'firefox').nr");
+  const z = await g.L('(L, nr) => L.o.quelleZahl(L.letztes, nr)', nr); assert.equal(z.lesezeichen, 2); assert.equal(z.verlauf, 1); assert.ok(z.tabs > 0);
+  const r = await g.L('(L, nr) => L.o.importiere(L.letztes, nr, { lesezeichen: true, verlauf: false, tabs: false })', nr); assert.equal(await g.L('L => L.speicher.lesezeichen().length'), 2); assert.equal(await g.L('L => L.haupt.modell.z.bereiche.length'), vorher, 'keine Tabs'); assert.equal(r.tabs, undefined);
+  // Passwoerter: der Speicher geht dafuer von selbst auf
+  assert.equal(z.passwoerter, false); const D = path.join(import.meta.dirname, 'daten/firefox-ohne'); for (const n of fs.readdirSync(D)) if (/^(key4\.db|logins\.json)$/.test(n)) fs.copyFileSync(path.join(D, n), path.join(heim, 'Mozilla/Firefox/Profiles/x.default-release', n));
+  assert.equal((await g.L('(L, nr) => L.o.quelleZahl(L.letztes, nr)', nr)).passwoerter, true); assert.ok(await g.L('(L, nr) => L.o.passwoerterHolen(L.letztes, nr)', nr) > 0, 'Passwoerter da');
+  await g.L("L => L.setze('eingerichtet', true)"); assert.equal(await g.L('(L, nr) => L.o.passwoerterHolen(L.letztes, nr)', nr), null); assert.equal(await g.L('(L, nr) => L.o.quelleZahl(L.letztes, nr)', nr), null, 'nur beim ersten Start');
 });
 test('Wer die Leiste ausschaltet, behaelt das beim naechsten Uebernehmen', async () => {
   // Aus einer aelteren Fassung: Lesezeichen schon da, die Leiste aber nie gezeigt

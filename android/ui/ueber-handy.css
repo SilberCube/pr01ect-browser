@@ -10,3 +10,6 @@ body{font-size:15.5px;-webkit-tap-highlight-color:transparent}.karte{border-radi
 
 /* Ein Rahmen mit anderem Farbschema als die Huelle bekaeme einen deckenden Hintergrund und verdeckte die Seite */
 :root.dunkel{color-scheme:normal}:root.dunkel body{color-scheme:dark}
+
+/* Die Liste laeuft hier von unten nach oben, Zwischentitel staenden unter ihrer Gruppe */
+.li .gr{display:none}.ein,.ein:last-child{border-bottom:0}

@@ -22,7 +22,7 @@ export class Fenster {
   static n = 0; PRE = PRE;
   eigen(wc) { wc.on('will-navigate', e => e.preventDefault()); wc.setWindowOpenHandler(() => ({ action: 'deny' })); this.L.tasten(wc, () => this); wc.setZoomFactor(1); }
   dunkel() { return this.ktx.privat || nativeTheme.shouldUseDarkColors; }
-  knopfFarben(mini = this.art === 'mini') { return { color: '#00000000', symbolColor: this.dunkel() ? '#f1ebfa' : '#170a2b', height: (mini ? MINI_KOPF : KOPF) - 2 }; }
+  knopfFarben(mini = this.art === 'mini') { return { color: '#00000000', symbolColor: this.dunkel() ? '#f2f1f4' : '#17151b', height: (mini ? MINI_KOPF : KOPF) - 2 }; }
   get b() { return this.ktx.modell.bereich(this.bereich) ?? this.ktx.modell.z.bereiche[0]; }
   // Jedes Fenster merkt sich seinen eigenen Tab je Bereich; sonst gilt der zuletzt im Bereich benutzte
   get aktiv() {
