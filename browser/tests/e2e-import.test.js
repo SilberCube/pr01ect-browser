@@ -17,6 +17,8 @@ test('Import schaltet die Lesezeichenleiste ein und sagt, wo alles liegt', async
   assert.equal(await g.L('L => L.einst.zeile'), true); await bis(() => g.ui.evaluate(() => [...document.querySelectorAll('.kachel')].map(k => k.title).join() === 'Fest'), 'Kachel'); await bis(() => g.ui.evaluate(() => [...document.querySelectorAll('.lzeile button span[data-roh]')].map(b => b.innerText.trim()).join() === 'Oben'), 'Leiste zeigt nur die Symbolleiste');
 });
 test('Wer die Leiste ausschaltet, behaelt das beim naechsten Uebernehmen', async () => {
+  // Aus einer aelteren Fassung: Lesezeichen schon da, die Leiste aber nie gezeigt
+  await g.L("L => { L.einst.zeile = false; L.speicher.schreib('leisteBekannt', false); }"); assert.equal((await g.L('L => L.s.importiere(null, 0)')).leiste, true); assert.equal(await g.L('L => L.einst.zeile'), true);
   await g.L("L => L.setze('zeile', false)"); const r = await g.L('L => L.s.importiere(null, 0)'); assert.equal(r.leiste, false); assert.equal(r.tabs, undefined, 'Bereich gibt es schon'); assert.equal(await g.L('L => L.einst.zeile'), false);
 });
 test('Befehlsleiste sitzt mittig ueber der Seite, auch ohne Seitenleiste', async () => {
