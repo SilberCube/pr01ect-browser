@@ -1936,5 +1936,10 @@
 "Schriftart": "Font",
 "Seite einpassen": "Fit page",
 "Tabelle ändern": "Edit table",
-"Vorführen": "Present"
+"Vorführen": "Present",
+"festlegen": "set",
+"Anmeldungen kommen nicht mit: Melde dich auf deinen Seiten einmal neu an. Gespeicherte Passwörter holst du im Menü unter „Passwörter“.": "Sign-ins are not carried over: sign in to your sites once more. You can bring in saved passwords from the menu under “Passwords”.",
+"erlaubt": "allowed",
+"abgelehnt": "blocked",
+"schläft": "asleep"
 }

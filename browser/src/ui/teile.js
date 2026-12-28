@@ -19,7 +19,8 @@ const TON = new Map(), miss = (s, el) => {
 export const Bild = ({ url, icon, n }) => { const s = symbol(icon); if (s) return html`<img class=${`fav ${TON.get(s) ?? ''}`} src=${s} alt="" draggable=${false} onLoad=${e => miss(s, e.target)} onError=${e => { e.target.style.visibility = 'hidden'; }} />`; if (n || /^pr01ect:/.test(url ?? '')) return html`<${I} n=${n ?? 'ziel'} />`; return html`<span class="fav buchst">${(host(url)[0] ?? '·').toUpperCase()}</span>`; };
 // Was ein Import gebracht hat und wo es jetzt liegt
 export const importText = r => [`${r.lesezeichen} Lesezeichen, ${r.verlauf} Verlaufseinträge, ${r.bereiche} Bereiche übernommen.`, r.ohneVerlauf && 'Der Verlauf war gesperrt: Schließ den anderen Browser und übernimm noch einmal.', r.lesezeichen > 0 && 'Alle Lesezeichen findest du im Menü unter „Lesezeichen“.', r.leiste && 'Die aus der Symbolleiste stehen auch oben in der Lesezeichenleiste.',
-  r.tabs && `Deine offenen Tabs liegen im Bereich „${r.tabs}“.`, r.kacheln && 'Angeheftete Tabs stehen als Kacheln ganz oben.'].filter(Boolean).map(s => html`<span key=${s}>${s}</span> `);
+  r.tabs && `Deine offenen Tabs liegen im Bereich „${r.tabs}“.`, r.kacheln && 'Angeheftete Tabs stehen als Kacheln ganz oben.',
+  'Anmeldungen kommen nicht mit: Melde dich auf deinen Seiten einmal neu an. Gespeicherte Passwörter holst du im Menü unter „Passwörter“.'].filter(Boolean).map(s => html`<span key=${s}>${s}</span> `);
 export const groesse = b => !b ? '' : b < 1e6 ? Math.max(1, Math.round(b / 1e3)) + ' KB' : b < 1e9 ? (b / 1e6).toFixed(1).replace('.', ',') + ' MB' : (b / 1e9).toFixed(2).replace('.', ',') + ' GB';
 // Farbe eines Bereichs: benannte Klasse oder frei gewaehlt (#rrggbb, Schriftfarbe darauf nach Helligkeit)
 export const weltstil = (w, dunkel) => { const x = weltFarben(w, dunkel); return `--g:${x.v1};--g2:${x.v2};--v1:${x.v1};--v2:${x.v2};--v3:${x.v3};--a:${x.a};--f:${x.f};--auf:${x.auf};--korn:${w.korn / 100}`; };
