@@ -8,3 +8,5 @@ main{overflow-wrap:break-word}.mkopf{min-width:0}.mkopf b{min-width:0;overflow:h
 ::-webkit-scrollbar{width:0;height:0}
 
 .einst{padding:0}.einst .suche .txt{height:48px;font-size:16.5px}.seg{flex:1 1 100%}.seg button{flex:1;height:42px;font-size:15.5px;border-radius:8px}
+/* Quer und auf Tablets steht die Themenspalte da: breiter und hoeher als am Rechner, zum Antippen */
+@media(min-width:701px){.einst{grid-template-columns:280px minmax(0,1fr)}.themen button{height:46px;white-space:nowrap}.einst .inhalt{padding:26px 24px 60px}}

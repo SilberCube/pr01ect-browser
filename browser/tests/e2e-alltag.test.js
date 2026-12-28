@@ -64,6 +64,9 @@ test('Lesezeichen als Datei hin und zurueck, Ordner umbenennen', async () => {
 test('Einstellungen: ein Thema auf einmal, jeder Abschnitt hat eins, #daten oeffnet Datenschutz', async () => {
   const id = await seite('einstellungen'), da = () => g.js(id, "[...document.querySelectorAll('.inhalt section')].filter(s => s.offsetParent).map(s => s.dataset.teil)"), themen = await g.js(id, "document.querySelectorAll('.themen button').length - 2"), gesehen = new Set();
   for (let i = 0; i < themen; i++) { await g.js(id, `document.querySelectorAll('.themen button')[${i}].click()`); await pause(60); const t = await da(); assert.ok(t.length && new Set(t).size === 1, i + ': ' + t); gesehen.add(t[0]); } assert.equal(gesehen.size, themen); assert.deepEqual(await g.js(id, "[...document.querySelectorAll('.inhalt section')].filter(s => !s.dataset.teil).length"), 0);
+  // Kleiner Bildschirm: bei 1024 bleibt die Themenspalte, ganz schmal steht alles untereinander
+  const breit = await g.L('L => L.letztes.win.getSize()'), spalte = () => g.js(id, "getComputedStyle(document.querySelector('.themen')).display !== 'none'"); await g.L('L => L.letztes.win.setSize(1024, 700)'); await pause(400); assert.equal(await spalte(), true, 'Spalte bei 1024'); assert.equal(new Set(await da()).size, 1);
+  await g.L('L => L.letztes.win.setSize(760, 700)'); await bis(async () => !await spalte() && new Set(await da()).size === themen, 'schmal alles'); await g.L('(L, b) => L.letztes.win.setSize(b[0], b[1])', breit);
   const d = await g.oeffne('pr01ect://einstellungen/#daten'); await bis(() => g.js(d, "!!document.querySelector('#daten')?.offsetParent"), 'Daten');
 });
 test('Einstellungen: durchsuchen, sichern, zurueckholen', async () => {
