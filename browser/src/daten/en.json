@@ -1542,7 +1542,6 @@
 "Leg los: Bild hineinziehen oder einfügen,": "Get started: drop or paste an image,",
 "mit T schreiben, mit S zeichnen.": "press T to write, S to draw.",
 "Links aus angehefteten Tabs als schwebende Karte": "Open links from pinned tabs as a floating card",
-"Mit gedrückter Umschalttaste geht das bei jedem Link.": "Hold Shift to do this with any link.",
 "Löschen (Entf)": "Delete (Del)",
 "Nach hinten": "Send to back",
 "Nach vorn": "Bring to front",
@@ -2111,5 +2110,10 @@
 "Lesezeichen je Bereich": "Bookmarks per space",
 "Ordner der Lesezeichenleiste gehören auf Wunsch nur zu einem Bereich. Rechtsklick auf den Ordner.": "Bookmark bar folders can belong to a single space. Right-click the folder.",
 "Aufgeräumte Leiste": "Tidier sidebar",
-"Unten stehen die Bereiche in einer eigenen Zeile, und Kacheln zeigen das Logo der Webseite.": "Spaces have their own row at the bottom, and tiles show the website’s logo."
+"Unten stehen die Bereiche in einer eigenen Zeile, und Kacheln zeigen das Logo der Webseite.": "Spaces have their own row at the bottom, and tiles show the website’s logo.",
+"Link als Vorschau öffnen": "Preview link",
+"Bei jedem anderen Link: Umschalt+Klick oder Rechtsklick und „Link als Vorschau öffnen“.": "For any other link: Shift+click, or right-click and choose “Preview link”.",
+"Vorschau für jeden Link": "Preview any link",
+"Umschalt+Klick oder Rechtsklick zeigt einen Link als schwebende Karte. Das klappt jetzt auf viel mehr Webseiten.": "Shift+click or right-click shows a link as a floating card. This now works on many more websites.",
+"Lädt": "Loading"
 }

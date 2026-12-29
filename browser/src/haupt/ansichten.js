@@ -105,10 +105,10 @@ export class Ansichten {
     if (l.intern) {
       wc.on('will-navigate', e => { if (!intern(e.url)) { e.preventDefault(); L.oeffne(e.url, { von: l.id }); } }); wc.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) L.oeffne(url, { von: l.id }); return { action: 'deny' }; });
     } else {
-      wc.on('will-navigate', e => { if (/^(pr01ect|chrome|devtools):/i.test(e.url)) e.preventDefault(); });
+      wc.on('will-navigate', e => { if (/^(pr01ect|chrome|devtools):/i.test(e.url) || L.peekStatt?.(l, e.url)) e.preventDefault(); });
       wc.setWindowOpenHandler(d => {
         if (!/^(https?:|about:blank|blob:|$)/i.test(d.url)) return { action: 'deny' };
-        if (Date.now() - (l.eingabe ?? 0) > 5000) { l.popups.push(d.url); L.sende(); return { action: 'deny' }; } l.eingabe = 1;   // ein Klick, ein Fenster
+        if (Date.now() - (l.eingabe ?? 0) > 5000) { l.popups.push(d.url); L.sende(); return { action: 'deny' }; } if (L.peekStatt?.(l, d.url)) return { action: 'deny' }; l.eingabe = 1;   // ein Klick, ein Fenster
         return { action: 'allow', outlivesOpener: true, createWindow: o => L.uebernehme(o, l, d) };
       });
     }

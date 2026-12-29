@@ -8,6 +8,7 @@ export const NEUES = {
     ['haken', 'Aufgaben auf einen Blick', 'Alle offenen Aufgaben aus deinen Notizen stehen auf einer Seite.', 'Alle offenen Aufgaben aus deinen Notizen stehen auf einer Seite.'],
     ['schluessel', 'Passwörter schneller öffnen', 'Statt des Hauptpassworts reichen eine PIN oder Windows Hello.', 'Statt des Hauptpassworts reichen eine PIN oder dein Fingerabdruck.'],
     ['ordner', 'Lesezeichen je Bereich', 'Ordner der Lesezeichenleiste gehören auf Wunsch nur zu einem Bereich. Rechtsklick auf den Ordner.', null],
+    ['pip', 'Vorschau für jeden Link', 'Umschalt+Klick oder Rechtsklick zeigt einen Link als schwebende Karte. Das klappt jetzt auf viel mehr Webseiten.', null],
     ['leiste', 'Aufgeräumte Leiste', 'Unten stehen die Bereiche in einer eigenen Zeile, und Kacheln zeigen das Logo der Webseite.', null],
   ],
   '1.3.6': [
