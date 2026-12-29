@@ -81,7 +81,9 @@ object Saf {
 object Sql {
     private class Db(val c: SQLiteConnection) { val fertig = object : LinkedHashMap<String, SQLiteStatement>(32, .75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, SQLiteStatement>): Boolean { if (size > 80) { e.value.close(); return true }; return false } } }
     private val offen = HashMap<Int, Db>(); private var nr = 0
-    private fun teile(sql: String): List<String> { val aus = ArrayList<String>(); val b = StringBuilder(); var i = 0; var z: Char? = null; while (i < sql.length) { val c = sql[i++]; b.append(c); if (z != null) { if (c == z) z = null } else if (c == '\'' || c == '"') z = c else if (c == ';') { aus += b.toString(); b.clear() } }; aus += b.toString(); return aus.filter { it.trim(' ', '\n', '\r', '\t', ';').isNotEmpty() } }
+    private val trigger = Regex("^\\s*create\\s+(?:temp\\s+|temporary\\s+)?trigger\\b", RegexOption.IGNORE_CASE); private val ende = Regex("\\bend\\s*;$", RegexOption.IGNORE_CASE)
+    /** Trennt an Semikolons, aber nicht in Texten und nicht im Rumpf eines Triggers (der endet mit „end;“). */
+    private fun teile(sql: String): List<String> { val aus = ArrayList<String>(); val b = StringBuilder(); var i = 0; var z: Char? = null; while (i < sql.length) { val c = sql[i++]; b.append(c); if (z != null) { if (c == z) z = null } else if (c == '\'' || c == '"') z = c else if (c == ';' && (!trigger.containsMatchIn(b) || ende.containsMatchIn(b))) { aus += b.toString(); b.clear() } }; aus += b.toString(); return aus.filter { it.trim(' ', '\n', '\r', '\t', ';').isNotEmpty() } }
     fun ruf(n: String, d: JSONObject): Any? = synchronized(this) { try { when (n) {
         "auf" -> { offen[++nr] = Db(BundledSQLiteDriver().open(d.getString("p"))); obj("nr" to nr) }
         "zu" -> { offen.remove(d.getInt("nr"))?.let { for (s in it.fertig.values) s.close(); it.c.close() }; null }
