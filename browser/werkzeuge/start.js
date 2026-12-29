@@ -16,7 +16,7 @@ export async function starte(ordner = daten(), args = []) {
   await bis(() => L('L => !!L.fenster?.[0]?.ui && !L.fenster[0].ui.isLoading() && !L.fenster[0].overlay.webContents.isLoading()'), 'Start');
   const g = { app, ui, L, ordner, fehler,
     oeffne: async (url, o) => { const id = await L('(L, a) => L.oeffne(a.url, a.o)', { url, o }); await g.fertig(id); return id; },
-    fertig: id => bis(() => L('(L, id) => { const l = L.ansichten.lauf(id); return l && !l.laedt && (l.fehler || (l.festgelegt && !l.view.webContents.isLoading())) ? true : false }', id), 'laden ' + id),
+    fertig: id => bis(() => L('(L, id) => { const l = L.ansichten.lauf(id); return l && !l.laedt && (l.fehler || (l.festgelegt && !l.view.webContents.isLoading())) ? true : false }', id), 'laden ' + id).catch(async e => { throw Error(e.message + ' ' + await L('(L, id) => { const l = L.ansichten.lauf(id), w = l?.view?.webContents; return JSON.stringify(l ? { url: l.url, ist: w?.getURL(), laedt: l.laedt, unterwegs: l.unterwegs, festgelegt: l.festgelegt, fehler: l.fehler, wache: l.wacheNr, laedtRahmen: w?.isLoadingMainFrame(), wartet: w?.isWaitingForResponse() } : null); }', id).catch(x => x.message)); }),
     // Chromium verwirft Klicks und Tasten, bis eine neue Seite zum ersten Mal gezeichnet ist. Ein Mensch ist nie so schnell, ein Test schon.
     gemalt: id => bis(() => g.js(id, "performance.getEntriesByType('paint').length > 0 && Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))), new Promise(r => setTimeout(r, 1000, false))])"), 'gezeichnet ' + id),
     js: (id, code) => L('(L, a) => L.ansichten.wc(a.id).executeJavaScript(a.code, true)', { id, code }), aktiv: () => L('L => L.letztes.aktiv'),
