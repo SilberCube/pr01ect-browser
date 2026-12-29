@@ -109,6 +109,14 @@ jedem Aufruf verloren, weil eine Regel der Sperrlisten sie überschrieb (Handy u
 bisher unterdrückte, kann er dafür einmal erscheinen.
 Offen: Kaltstart am Handy. Im Emulator war ein neuer Tab in einem Lauf knapp eine Sekunde schwarz.
 
+## Version 1.3.7
+
+Neu: Anmeldung mit Google (Abgleich verschlüsselt über Google Drive, am Rechner und am Handy, im eigenen Tab), Notizbuch am Handy, Aufgabenübersicht,
+PIN, Windows Hello und Fingerabdruck für Passwörter, Lesezeichenordner je Bereich, Logos der Webseiten auf Kacheln, untere Leiste in zwei Zeilen.
+Die Google-Kennung steht nicht im Projekt, der Bau auf GitHub setzt sie aus dem Secret `GOOGLE_KENNUNG` ein. Am Handy gibt es keinen lokalen
+Server für den Rückweg der Anmeldung: `android/schicht/klein.js` fängt den Aufruf im Tab ab.
+Nicht geprüft: Abgleich zwischen zwei Geräten über das echte Google, echte Abfrage von Windows Hello und Fingerabdruck.
+
 ## Version 1.3.6
 
 Die Oberfläche ist neutral, eigene Symbole (`browser/src/ui/symbole.js`) tragen die Farbe des Bereichs. Der Farbverlauf ist je Bereich ein Schalter

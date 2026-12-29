@@ -1,5 +1,6 @@
 // Was auf dem Handy anders heisst. Wirkt auf die Texte im Code und genauso auf das Woerterbuch, damit beide zusammenpassen.
 export const WORTE = [
+  ['Die bisherige Verbindung endet damit, ein Handy verbindest du danach neu.', 'Die bisherige Verbindung auf diesem Handy endet damit.'],
   ['Im Notizbuch setzt du es mit Strg+1.', 'Im Notizbuch setzt du es mit dem Text-Werkzeug über „Kategorie“.'], ['Im Text geht das mit Strg+1 bis Strg+9.', 'Im Text geht das über „Kategorie“.'],
   ['auf diesem Rechner', 'auf diesem Handy'], ['Auf diesem Rechner', 'Auf diesem Handy'], ['auf deinem Rechner', 'auf deinem Handy'], ['Auf deinem Rechner', 'Auf deinem Handy'], ['auf jedem weiteren Rechner', 'auf jedem weiteren Gerät'], ['Dieser Rechner', 'Dieses Handy'], ['dieser Rechner', 'dieses Handy'], ['der Rechner läuft auf Akku', 'das Handy läuft auf Akku'], ['Name dieses Rechners', 'Name dieses Handys'], ['deines Rechners', 'deines Handys'],
   ['zwischen deinen Rechnern', 'zwischen deinen Geräten'], ['Noch kein anderer Rechner verbunden', 'Noch kein anderes Gerät verbunden'], ['der anderen Rechner', 'der anderen Geräte'], ['für einen neuen Rechner', 'für ein neues Gerät'],

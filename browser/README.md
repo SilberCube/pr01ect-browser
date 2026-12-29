@@ -32,7 +32,7 @@ Ein Browser mit Seitenleiste, getrennten Bereichen und Gedächtnis. Webseiten ze
 | Schutz | Schild in der Adresszeile: Werbung, Tracker, Cookie-Banner, Drittanbieter-Cookies, HTTPS |
 | Leseansicht | F9, mit Vorlesen |
 | Passwörter | Eigener verschlüsselter Speicher mit Hauptpasswort oder PIN, auf Wunsch mit Windows Hello, Touch ID oder Fingerabdruck am Handy, Einmalcodes, Adressen, Karten (ohne Prüfziffer), Passkeys und Prüfung auf Datenlecks |
-| Geräte | Abgleich über einen gemeinsamen Ordner (OneDrive, Syncthing ...), verschlüsselt, ohne Server. Tabs an andere Geräte senden. Das Handy koppelt sich per QR-Code und gleicht im eigenen WLAN ab, samt Notizbuch. Statt des Ordners geht auch Nextcloud, WebDAV oder Google Drive. Für Google muss in `src/daten/google.json` eine eigene Kennung stehen, sonst fehlt der Knopf |
+| Geräte | Abgleich über einen gemeinsamen Ordner (OneDrive, Syncthing ...), verschlüsselt, ohne Server. Tabs an andere Geräte senden. Das Handy koppelt sich per QR-Code und gleicht im eigenen WLAN ab, samt Notizbuch. Statt des Ordners geht auch Nextcloud, WebDAV oder die Anmeldung mit Google (Google Drive), auch am Handy. Wer selbst baut, braucht dafür eine eigene Kennung in `src/daten/google.json`, sonst fehlt der Knopf. Auf GitHub setzt `werkzeuge/kennung.js` sie aus dem Secret `GOOGLE_KENNUNG` ein |
 | Übersetzen | Ganze Seiten, auf dem eigenen Rechner (Modelle von Mozilla) |
 | PDF und Bilder | PDF markieren, ausfüllen, unterschreiben. Bildschirmfoto zuschneiden und beschriften |
 | Erweiterungen | Aus dem Chrome Web Store oder als Datei. Nicht jede läuft vollständig |

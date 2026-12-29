@@ -19,6 +19,9 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/cache@v4
         with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: 'gradle-${{ hashFiles(''android/**/*.kts'') }}', restore-keys: gradle- }
+      - name: Google-Kennung einsetzen
+        env: { GOOGLE_KENNUNG: '${{ secrets.GOOGLE_KENNUNG }}' }
+        run: node ../browser/werkzeuge/kennung.js ${{ github.ref_name == github.event.repository.default_branch && '--muss' || '' }}
       - name: Oberflaeche bauen
         run: |
           (cd ../browser && ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci --ignore-scripts >/dev/null); npm ci >/dev/null

@@ -2,6 +2,14 @@
 import { neuer } from '../kern/gefahr.js';
 // Je Punkt: Symbol, Titel, Text am Rechner, Text am Handy (null: gibt es dort nicht)
 export const NEUES = {
+  '1.3.7': [
+    ['wolke', 'Mit Google anmelden', 'Lesezeichen, Passwörter, Bereiche, Notizbuch und Einstellungen sind auf jedem Gerät gleich. Alles liegt verschlüsselt in deinem Google Drive. Du richtest es unter „Geräte“ ein.', 'Lesezeichen, Passwörter, Bereiche, Notizbuch und Einstellungen sind auf jedem Gerät gleich. Alles liegt verschlüsselt in deinem Google Drive. Du richtest es unter „Geräte“ ein.'],
+    ['heft', 'Notizbuch', 'Ein Klick öffnet es groß im Fenster. Elemente löschst du jetzt auch mit der Hand, und Seitengrößen wie A4 zeigen ein echtes Blatt.', 'Das Notizbuch gibt es jetzt auch am Handy: zeichnen, tippen und PDF beschriften. Mit dem Rechner gleicht es sich ab.'],
+    ['haken', 'Aufgaben auf einen Blick', 'Alle offenen Aufgaben aus deinen Notizen stehen auf einer Seite.', 'Alle offenen Aufgaben aus deinen Notizen stehen auf einer Seite.'],
+    ['schluessel', 'Passwörter schneller öffnen', 'Statt des Hauptpassworts reichen eine PIN oder Windows Hello.', 'Statt des Hauptpassworts reichen eine PIN oder dein Fingerabdruck.'],
+    ['ordner', 'Lesezeichen je Bereich', 'Ordner der Lesezeichenleiste gehören auf Wunsch nur zu einem Bereich. Rechtsklick auf den Ordner.', null],
+    ['leiste', 'Aufgeräumte Leiste', 'Unten stehen die Bereiche in einer eigenen Zeile, und Kacheln zeigen das Logo der Webseite.', null],
+  ],
   '1.3.6': [
     ['farbe', 'Ruhigere Oberfläche', 'Flächen sind jetzt neutral, Knöpfe und neue Symbole tragen die Farbe des Bereichs. Den Farbverlauf schaltest du unter „Farbwelt …“ je Bereich wieder ein.', 'Flächen sind jetzt neutral, Knöpfe und neue Symbole tragen die Farbe des Bereichs. Den Farbverlauf schaltest du unter „Farbwelt …“ je Bereich wieder ein.'],
     ['zahnrad', 'Einstellungen nach Themen', 'Links stehen die Themen, die Suche geht durch alle.', 'Knappere Texte, und die Suche geht durch alles.'],

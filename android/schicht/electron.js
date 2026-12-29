@@ -1,5 +1,5 @@
 // Die Electron-Schnittstelle, nachgebaut fuer Android. Eigene Seiten (pr01ect://) sind Rahmen in der Oberflaeche, Webseiten sind GeckoView-Sitzungen darunter.
-import { EventEmitter } from 'events'; import { Buffer } from 'buffer'; import path from 'path'; import { ruf, frag, auf, INFO } from './nativ.js';
+import { EventEmitter } from 'events'; import { Buffer } from 'buffer'; import path from 'path'; import { ruf, frag, auf, INFO } from './nativ.js'; import { lokalAn, lokalDa } from './klein.js';
 const klon = x => { try { return structuredClone(x); } catch { return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); } }, ereignis = (d = {}) => { let v = false; return Object.assign({ preventDefault() { v = true; }, get defaultPrevented() { return v; } }, d); };
 export const haken = { box: async () => ({ response: 0 }), datei: async () => null, boxText: null }; // fuellt android/haupt
 const laut = E => { E.setMaxListeners(0); return E; };
@@ -83,6 +83,7 @@ export const webContents = { fromFrame: r => r?.wc ?? null, fromId: id => alleWc
 const S = {
   laden(w, d) { // darf die Seite dorthin? Entspricht webRequest.onBeforeRequest fuer die oberste Ebene
     const ja = x => ruf('ladeAntwort', { nr: d.nr, ja: x }), u = d.url;
+    if (/^http:\/\/127\.0\.0\.1:/.test(u) && lokalDa(u)) { ja(false); w.laedt = false; w.laden?.ok(); w.laden = null; w.emit('did-stop-loading', {}); lokalAn(u); return; }
     if (/^pr01ect:/i.test(u)) return ja(false); if (/^(about|data|blob|javascript|resource|view-source|moz-extension|file):/i.test(u)) return ja(!/^(resource|file):/i.test(u) || d.direkt);
     if (!/^https?:/i.test(u)) { ja(false); const f = /^intent:.*[;]S\.browser_fallback_url=([^;]+)/i.exec(u)?.[1]; w.session.bitte?.(w, 'openExternal', ok => ok ? ruf('extern', { url: u, ersatz: f && decodeURIComponent(f) }) : null, { requestingUrl: w.url, externalURL: u.replace(/^intent:/i, 'app:') }); return; }
     const f = w.session.regeln.onBeforeRequest; if (!f) return ja(true); f({ id: d.nr, url: u, method: 'GET', resourceType: 'mainFrame', webContents: w, webContentsId: w.id, referrer: d.von ?? '' }, r => { if (r.cancel) { ja(false); w.laedt = false; w.laden?.nein(Object.assign(Error('ERR_BLOCKED_BY_CLIENT'), { code: 'ERR_BLOCKED_BY_CLIENT' })); w.laden = null; w.emit('did-stop-loading', {}); } else if (r.redirectURL && r.redirectURL !== u) { ja(false); w.beginn(r.redirectURL); ruf('sitzung.lade', { id: w.sid, url: r.redirectURL, von: d.von }); } else ja(true); });
