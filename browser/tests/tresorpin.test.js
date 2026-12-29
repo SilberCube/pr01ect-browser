@@ -1,0 +1,14 @@
+// PIN und Bestaetigung durch das Geraet
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import { Tresor } from '../src/kern/tresor.js'; import { Speicher } from '../src/kern/speicher.js';
+const os1 = { da: true, zu: b => Buffer.concat([Buffer.from('OS'), b.map(x => x ^ 90)]), auf: b => { if (b.subarray(0, 2).toString() !== 'OS') throw Error('os'); return Buffer.from(b.subarray(2).map(x => x ^ 90)); } }, neu = s => { const t = new Tresor(s, os1); t.still(); return t; };
+test('PIN: verschliesst, liegt im Schutz des Systems, Versuche werden gebremst, auch nach Neustart', async () => {
+  const s = new Speicher(':memory:'), t = neu(s); t.speichere({ art: 'login', url: 'https://a.de/', name: 'n', passwort: 'p' }); assert.ok(await t.hauptpasswort('4711', true)); assert.equal(t.art, 'pin'); assert.ok(Buffer.from(s.lies('tresor').schluessel, 'base64').subarray(0, 2).equals(Buffer.from('OS')), 'doppelt verpackt');
+  const u = new Tresor(s, os1); assert.equal(u.still(), false); assert.equal(await u.entsperre('0000'), false); assert.equal(await u.entsperre('4711'), true); assert.equal(u.alles('login').length, 1); assert.equal(s.lies('tresor').fehl, undefined, 'Treffer verzeiht'); u.sperre();
+  for (let i = 0; i < 5; i++) { assert.equal(u.warten, 0); assert.equal(await u.entsperre('1'), false); } assert.ok(u.warten > 25 && u.warten <= 30); assert.equal(await u.entsperre('4711'), false, 'waehrend der Wartezeit hilft auch die richtige nicht'); const v = new Tresor(s, os1); assert.ok(v.warten > 25, 'gilt nach dem Neustart weiter'); v.kopf.ab = 0; assert.equal(await v.entsperre('4711'), true);
+  const w = new Tresor(s, { da: true, zu: os1.zu, auf() { throw Error('anderes Konto'); } }); assert.equal(await w.entsperre('4711'), false, 'PIN allein reicht nicht');
+  assert.ok(await v.hauptpasswort('')); assert.ok(new Tresor(s, os1).still());
+});
+test('Geraet: oeffnet nach Bestaetigung, nicht ohne, und verschwindet mit der Sperre', async () => {
+  const s = new Speicher(':memory:'), t = neu(s); let ja = true; const g = { zu: async k => Buffer.from(k), auf: async b => ja ? Buffer.from(b) : null }; assert.equal(await t.geraetSetze(g), false, 'nur mit PIN oder Passwort'); t.speichere({ art: 'login', url: 'https://a.de/', name: 'n', passwort: 'p' }); await t.hauptpasswort('langes geheimnis'); assert.ok(await t.geraetSetze(g));
+  t.sperre(); ja = false; assert.equal(await t.geraetAuf(g), false); assert.equal(t.offen, false); ja = true; assert.equal(await t.geraetAuf(g), true); assert.equal(t.alles('login')[0].passwort, 'p'); await t.hauptpasswort('5555', true); t.sperre(); assert.equal(await t.geraetAuf(g), true, 'gilt nach dem Wechsel weiter'); assert.equal(t.alles('login').length, 1); t.sperre(); assert.equal(await t.geraetAuf({ auf: async () => Buffer.alloc(32) }), false, 'falscher Schluessel'); await t.entsperre('5555'); await t.hauptpasswort(''); assert.equal(s.lies('tresor').geraet, undefined);
+});

@@ -7,5 +7,6 @@ export class Script { constructor() {} runInThisContext() {} } export const runI
 export const fileURLToPath = u => decodeURIComponent(new URL(u).pathname), pathToFileURL = p => new URL('file://' + encodeURI(p));
 export const format = (...a) => a.map(x => x instanceof Error ? x.stack || x.message : typeof x === 'object' ? (() => { try { return JSON.stringify(x); } catch { return String(x); } })() : String(x)).join(' '), promisify = f => (...a) => new Promise((ok, nein) => f(...a, (e, r) => e ? nein(e) : ok(r)));
 export const spawn = () => ({ unref() {}, on() {} }), execFile = (...a) => a.at(-1)(Error('gibt es hier nicht')), execFileSync = () => { throw Error('gibt es hier nicht'); };
+export const createServer = () => { throw Error('gibt es hier nicht'); };   // Am Handy kommt der Zugang zu Google vom Rechner
 export const once = (e, n) => new Promise(ok => e.once(n, (...a) => ok(a))); export { EventEmitter };
-export default { hostname, homedir, tmpdir, totalmem, freemem, type, release, arch, availableParallelism, cpus, platform, EOL, gzipSync, gunzipSync, inflateRawSync, deflateRawSync, Script, runInThisContext, format, promisify, spawn, once, EventEmitter };
+export default { hostname, homedir, tmpdir, totalmem, freemem, type, release, arch, availableParallelism, cpus, platform, EOL, gzipSync, gunzipSync, inflateRawSync, deflateRawSync, Script, runInThisContext, format, promisify, spawn, createServer, once, EventEmitter };

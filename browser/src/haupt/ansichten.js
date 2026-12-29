@@ -18,16 +18,20 @@ export class Ansichten {
     l.view.setBorderRadius(12); l.grund = !extra.webContents && (ktx.privat || nativeTheme.shouldUseDarkColors); l.view.setBackgroundColor(l.grund ? '#121114' : '#ffffff'); l.wcId = l.view.webContents.id; this.verdrahte(l, l.view.webContents); return l;
   }
   // Seitenaufruf starten, aber erst wenn die Erweiterungen dieser Sitzung geladen sind (hoechstens 6 s)
-  los(l, tu) {
-    const wc = l.view.webContents, p = l.intern ? null : wc.session.pr01ectBereit; if (!p) return tu(wc); l.laedt = true; this.L.sende(); let t;
+  los(l, tu, wieder = tu) {
+    const wc = l.view.webContents, p = l.intern ? null : wc.session.pr01ectBereit; if (!l.intern) { const roh = tu; tu = w => { roh(w); this.wache(l, w, wieder); }; } if (!p) return tu(wc); l.laedt = true; this.L.sende(); let t;
     Promise.race([p, new Promise(r => { t = setTimeout(r, 6000); })]).then(() => { clearTimeout(t); if (!wc.isDestroyed()) tu(wc); });
+  }
+  // Selten bleibt ein Aufruf in Chromium stecken, bevor ueberhaupt eine Anfrage das Geraet verlaesst. Dann noch einmal, hoechstens zweimal. Langsame Server betrifft das nicht: Dort ist die Anfrage schon unterwegs.
+  wache(l, wc, wieder, mal = 0) {
+    const nr = l.wacheNr = (l.wacheNr ?? 0) + 1; l.unterwegs = false; setTimeout(() => { if (l.wacheNr !== nr || l.unterwegs || l.view?.webContents !== wc || wc.isDestroyed() || l.fehler || !wc.isLoadingMainFrame()) return; console.error('Seitenaufruf steckt fest, neuer Versuch'); wc.stop(); setImmediate(() => { if (l.wacheNr !== nr || wc.isDestroyed()) return; wieder(wc); if (mal < 1) this.wache(l, wc, wieder, mal + 1); }); }, this.L.wacheMs ?? 8000).unref?.();
   }
   // Sorgt dafuer, dass der Tab eine lebende Ansicht hat
   hole(id, ktx) {
     const l = this.m.get(id); if (l?.view && !l.view.webContents?.isDestroyed()) return l; const t = ktx.modell.tab(id); if (!t) return null;
     const n = this.neu(id, ktx, ktx.modell.profilVon(id), t.url), h = n.schlaf ?? (ktx.privat || n.intern ? null : ktx.speicher.navLesen(t.alt ?? id)); n.schlaf = null;
     const e = h?.entries?.[h.index];
-    this.los(n, wc => { if (e && e.url === t.url) wc.navigationHistory.restore(h).catch(() => {}); else wc.loadURL(t.url).catch(() => {}); }); return n;
+    this.los(n, wc => { if (e && e.url === t.url) wc.navigationHistory.restore(h).catch(() => {}); else wc.loadURL(t.url).catch(() => {}); }, wc => e && e.url === t.url && wc.navigationHistory.getEntryAtIndex(wc.navigationHistory.getActiveIndex())?.url ? wc.reload() : wc.loadURL(t.url).catch(() => {})); return n;
   }
   laden(id, url, ktx) {
     const l = this.m.get(id); if (l) { l.fehler = null; l.blockiert = 0; l.getippt = true; }
@@ -64,7 +68,7 @@ export class Ansichten {
     const nav = () => { if (wc.isDestroyed()) return; const n = wc.navigationHistory; l.zurueck = n.canGoBack(); l.vor = n.canGoForward(); if (!l.intern && tab()) sp()?.navSpeichern(l.id, { index: Math.min(29, n.getActiveIndex()), entries: n.getAllEntries().slice(Math.max(0, n.getActiveIndex() - 29), n.getActiveIndex() + 11).map(e => ({ url: e.url, title: e.title })) }); };
     L.tasten(wc, () => L.fensterVon(l.id));
     wc.on('did-start-navigation', d => { if (d.isMainFrame && !d.isSameDocument) { l.blockiert = 0; l.sperren = {}; l.popups = []; l.fehler = null; l.bild = null; l.medien = null; l.leser = false; l.lesbar = false; l.pdf = false; l.ueberWeiter = l.ueber ?? l.ueberWeiter; l.ueber = null; l.sprache = null; l.stille = false; l.dialoge = 0; this.fragen = this.fragen.filter(f => f.tab !== l.id || (f.antwort(false), false)); for (const f of L.fenster) if (f.zeigtFehler === l.id) L.fensterNeu(); } });
-    wc.on('did-start-loading', () => { l.laedt = true; L.sende(); });
+    for (const n of ['did-navigate', 'did-navigate-start']) wc.on(n, () => { l.unterwegs = true; });   // das zweite meldet nur das Handy wc.on('did-start-loading', () => { l.laedt = true; L.sende(); });
     wc.on('did-stop-loading', () => { l.laedt = false; nav(); L.sende(); this.nachbereiten(l, wc); });
     wc.on('did-navigate', (_, url, code) => {
       if (l.grund && !l.intern) { l.grund = false; l.view?.setBackgroundColor('#ffffff'); }   // Seiten ohne eigenen Hintergrund erwarten Weiss

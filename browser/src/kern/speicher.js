@@ -1,5 +1,5 @@
 // Alles Dauerhafte liegt in einer SQLite-Datei. WAL: ein Absturz mitten im Schreiben beschaedigt nichts.
-import { DatabaseSync } from 'node:sqlite';
+import { DatabaseSync } from 'node:sqlite'; import { hostVon } from './adresse.js';
 
 const SCHEMA = `
 create table if not exists kv(k text primary key, v text not null);
@@ -24,7 +24,7 @@ export class Speicher {
   constructor(datei) {
     this.db = new DatabaseSync(datei);
     try { this.db.exec('pragma journal_mode=wal; pragma synchronous=normal; pragma busy_timeout=2000; pragma secure_delete=on;' + SCHEMA); } catch (e) { this.db.close(); throw e; }   // offen gebliebene Dateien kann Windows nicht umbenennen
-    try { this.db.exec("insert into logbuch(logbuch,rank) values('secure-delete',1)"); } catch { /* aelteres SQLite */ } try { this.db.exec('alter table downloads add column rest text'); } catch { /* Spalte ist schon da */ } this.b = new Map();
+    try { this.db.exec("insert into logbuch(logbuch,rank) values('secure-delete',1)"); } catch { /* aelteres SQLite */ } try { this.db.exec('alter table downloads add column rest text'); } catch { /* Spalte ist schon da */ } this.b = new Map(); this.logosLesen();
   }
   q(sql) { let s = this.b.get(sql); if (!s) this.b.set(sql, s = this.db.prepare(sql)); return s; }
   zu() { this.b.clear(); this.db.close(); }
@@ -46,7 +46,7 @@ export class Speicher {
   }
   leereWal() { try { this.db.exec('pragma wal_checkpoint(truncate)'); } catch { /* spaeter */ } }
   // Nach "Alles loeschen": auch Zurueck-Listen, Symbole und freie Speicherseiten beseitigen
-  grundreinigung(zustand) { this.db.exec("delete from navigation; delete from icons; insert into logbuch(logbuch) values('optimize')"); if (zustand) this.schreib('zustand.alt', zustand); this.db.exec('vacuum'); this.leereWal(); }
+  grundreinigung(zustand) { this.db.exec("delete from navigation; delete from icons; insert into logbuch(logbuch) values('optimize')"); this.logos.clear(); if (zustand) this.schreib('zustand.alt', zustand); this.db.exec('vacuum'); this.leereWal(); }
   // Treffer fuer die Befehlsleiste, bewertet nach Haeufigkeit, Aktualitaet und Trefferart
   treffer(text, anzahl = 8, jetzt = Date.now()) {
     const w = wahl(text); if (!w.length) return [];
@@ -80,12 +80,15 @@ export class Speicher {
   gelesen(frage, zeit = null, anzahl = 12) { if (!frage) return []; try { return this.db.prepare(`select v.url,v.titel,v.zuletzt,v.icon,l.inhalt from logbuch l join verlauf v on v.id=l.rowid where logbuch match ? ${zeit ? 'and v.zuletzt>=? and v.zuletzt<?' : ''} order by bm25(logbuch,4,1) limit ?`).all(frage, ...(zeit ?? []), anzahl); } catch { return []; } }
 
   // --- Lesezeichen
-  lesezeichen(text = '') { const w = wahl(text); return this.db.prepare(`select l.*,v.icon from lesezeichen l left join verlauf v on v.url=l.url where 1 ${w.map(() => "and (l.url like ? escape '\\' or l.titel like ? escape '\\' or l.ordner like ? escape '\\')").join(' ')} order by ordner,l.titel collate nocase`).all(...w.flatMap(x => [like(x), like(x), like(x)])); }
+  lesezeichen(text = '') { const w = wahl(text); return this.db.prepare(`select l.*,v.icon from lesezeichen l left join verlauf v on v.url=l.url where 1 ${w.map(() => "and (l.url like ? escape '\\' or l.titel like ? escape '\\' or l.ordner like ? escape '\\')").join(' ')} order by ordner,l.titel collate nocase`).all(...w.flatMap(x => [like(x), like(x), like(x)])).map(b => b.icon ? b : { ...b, icon: this.logo(b.url) }); }
   merke({ url, titel = '', ordner = '', schlagwort = null, zeit = Date.now() }) { this.q('insert into lesezeichen(url,titel,ordner,schlagwort,zeit) values(?,?,?,?,?) on conflict(url,ordner) do update set titel=excluded.titel, schlagwort=coalesce(excluded.schlagwort,schlagwort)').run(url, titel, ordner, schlagwort || null, zeit); }
   aendereLesezeichen(id, { titel, ordner, schlagwort }) { this.q('update or replace lesezeichen set titel=?,ordner=?,schlagwort=? where id=?').run(titel ?? '', ordner ?? '', schlagwort?.trim().toLowerCase() || null, id); }
   vergiss({ id, url }) { if (id) this.q('delete from lesezeichen where id=?').run(id); else this.q('delete from lesezeichen where url=?').run(url); }
-  ordnerUmbenennen(alt, neu) { this.q("update or replace lesezeichen set ordner=? || substr(ordner,?) where ordner=? or ordner like ? escape '\\'").run(neu, alt.length + 1, alt, like(alt + ' / ').slice(1)); }
-  ordnerWeg(o) { this.q("delete from lesezeichen where ordner=? or ordner like ? escape '\\'").run(o, like(o + ' / ').slice(1)); }
+  // In welchen Bereichen ein Ordner der Lesezeichenleiste steht, je Pfad eine Liste
+  leisteOrte() { return this.lies('leisteOrte', {}); }
+  leisteOrt(ordner, bereiche) { const o = this.leisteOrte(); if (bereiche?.length) o[ordner] = bereiche; else delete o[ordner]; this.schreib('leisteOrte', o); }
+  ordnerUmbenennen(alt, neu) { const o = this.leisteOrte()[alt]; if (o && alt !== neu) { const da = this.q("select 1 from lesezeichen where ordner=? or ordner like ? escape '\\' limit 1").get(neu, like(neu + ' / ').slice(1)); this.leisteOrt(alt); if (!da) this.leisteOrt(neu, o); } this.q("update or replace lesezeichen set ordner=? || substr(ordner,?) where ordner=? or ordner like ? escape '\\'").run(neu, alt.length + 1, alt, like(alt + ' / ').slice(1)); }
+  ordnerWeg(o) { if (this.leisteOrte()[o]) this.leisteOrt(o); this.q("delete from lesezeichen where ordner=? or ordner like ? escape '\\'").run(o, like(o + ' / ').slice(1)); }
   gemerkt(url) { return !!this.q('select 1 from lesezeichen where url=?').get(url); }
   schlagworte() { return Object.fromEntries(this.q('select schlagwort k,titel,url from lesezeichen where schlagwort is not null').all().map(r => [r.k, [r.titel, r.url]])); }
 
@@ -94,6 +97,11 @@ export class Speicher {
   navLesen(tab) { const r = this.q('select json from navigation where tab=?').get(tab); return r ? JSON.parse(r.json) : null; }
   navAufraeumen(behalten) { const s = new Set(behalten); for (const { tab } of this.q('select tab from navigation').all()) if (!s.has(tab)) this.q('delete from navigation where tab=?').run(tab); }
   iconSpeichern(url, art, daten) { this.q('insert or replace into icons values(?,?,?,?)').run(url, art, daten, Date.now()); }
+  // Logos je Webseite liegen als „logo:host“ bei den Symbolen. Leere Daten: Die Seite hat keins, nach zwei Wochen wird noch einmal gefragt.
+  logosLesen() { this.logos = new Map(this.db.prepare("select url,length(daten) n from icons where url>='logo:' and url<'logo;' and (length(daten)>0 or zeit>?)").all(Date.now() - 14 * 864e5).map(r => [r.url.slice(5), r.n > 0])); }
+  logoSpeichern(host, art, daten) { this.iconSpeichern('logo:' + host, art, daten); this.logos.set(host, daten.length > 0); }
+  logo(url) { const h = hostVon(url); return this.logos.get(h) ? 'logo:' + h : null; }
+  logoAusVerlauf(url) { const o = new URL(url).origin; return this.q('select i.art,i.daten from verlauf v join icons i on i.url=v.icon where v.url>=? and v.url<? and length(i.daten)>0 order by v.url=? desc, v.zuletzt desc limit 1').get(o + '/', o + '0', url); }
   icon(url) { return this.q('select art,daten,zeit from icons where url=?').get(url); }
   boost(host) { const r = this.q('select json from boosts where host=?').get(host); return r ? JSON.parse(r.json) : null; }
   boostSpeichern(host, b) { if (b) this.q('insert or replace into boosts values(?,?)').run(host, JSON.stringify(b)); else this.q('delete from boosts where host=?').run(host); }

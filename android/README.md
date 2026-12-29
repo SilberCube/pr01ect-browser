@@ -19,6 +19,8 @@ Test-App: Jeder Bau legt `pr01ect-Test.apk` in den Entwurf `android-bau`. Sie he
 
 - Passkeys liegen wie am Rechner im verschlüsselten Speicher von pr01ect. Mit echten Konten sind sie auf dem Handy noch nicht geprüft.
 - Die lokale KI braucht rund 1,3 GB Platz und mindestens 6 GB Arbeitsspeicher.
+- Das Notizbuch zeichnet mit dem Finger, bis ein Stift benutzt wird (umschaltbar unter Ansicht). Import aus OneNote, Office-Dateien, Aufnahmen und Handschrifterkennung gibt es nur am Rechner.
+- Handy-Prüfungen ohne eigenes Chromium: `KANAL=msedge node pruefung/schnell.mjs`.
 - Entwicklerwerkzeuge, mehrere Fenster und Tastenkürzel gibt es nur am Rechner.
 - Die App kommt nicht aus dem Play Store. Android fragt deshalb beim ersten Mal, ob du die Installation erlaubst.
 

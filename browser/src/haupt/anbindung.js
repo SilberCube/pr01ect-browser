@@ -1,12 +1,14 @@
 // Handy-Anbindung im eigenen WLAN: Das Handy holt und bringt dieselben verschluesselten Dateien wie beim Abgleich ueber einen Ordner.
 // Laeuft nur, wenn ein Handy verbunden wurde. Der QR-Code gilt einmal und zehn Minuten; danach hat jedes Handy seinen eigenen Schluessel.
 import { app, safeStorage } from 'electron'; import http from 'node:http'; import os from 'node:os'; import fs from 'node:fs'; import path from 'node:path'; import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'; import qrcode from 'qrcode-generator'; import { zu, zeichen } from '../kern/tresor.js';
-const NAME = /^[\w-]{1,40}\.(daten|tresor)$/, MAX = 60e6, b64 = b => b.toString('base64url'), gleich = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(b); return a.length === b.length && timingSafeEqual(a, b); };
+const NAME = /^[\w-]{1,40}\.(daten|tresor)$/, NOTIZ = /^[\w-]{1,90}\.(seite|datei|baum)$/, MAX = 60e6, b64 = b => b.toString('base64url'), gleich = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(b); return a.length === b.length && timingSafeEqual(a, b); };
 export function anbindungEin(L) {
   const sp = L.speicher, G = L.geraete; let a = sp.lies('anbindung'), srv = null, paar = null, fehler = null; const benutzt = new Map(), offen = new Set(), merke = () => sp.schreib('anbindung', a), rein = t => { try { return Buffer.from(safeStorage.decryptString(Buffer.from(t, 'base64')), 'base64'); } catch { return null; } }, raus = b => safeStorage.encryptString(b.toString('base64')).toString('base64');
   // Adressen im eigenen Netz, virtuelle Karten zuletzt
   const orte = () => Object.entries(os.networkInterfaces()).flatMap(([n, l]) => l.filter(x => x.family === 'IPv4' && !x.internal && !x.address.startsWith('169.254.')).map(x => ({ ip: x.address, g: +/virtual|vethernet|vbox|vmware|docker|wsl|hyper|tun|tap|br-/i.test(n) }))).sort((x, y) => x.g - y.g).map(x => x.ip).slice(0, 4);
   const stand = () => { try { return fs.readdirSync(G.ordner).filter(n => NAME.test(n)).map(n => { const s = fs.statSync(path.join(G.ordner, n)); return { n, z: Math.round(s.mtimeMs), g: s.size }; }); } catch { return []; } };
+  // Notizbuch: dieselben Dateien wie im Unterordner „notizbuch“. Geschrieben wird nur, wenn seit dem Holen niemand anders geschrieben hat.
+  const nort = n => path.join(G.ordner, 'notizbuch', n), nzeit = n => { try { return Math.round(fs.statSync(nort(n)).mtimeMs); } catch { return 0; } };
   const lies = q => new Promise((ok, nein) => { const l = []; let n = 0; q.on('data', c => { n += c.length; if (n > MAX) { q.destroy(); nein(Error('zu gross')); } else l.push(c); }); q.on('end', () => ok(Buffer.concat(l))); q.on('error', nein); });
   async function antworte(q, r) {
     const gib = (c, b = '', t = 'application/octet-stream') => { if (!r.writableEnded) { r.writeHead(c, { 'content-type': t, 'cache-control': 'no-store' }); r.end(b); } }, [wer, zeit, einmal, z] = String(q.headers['x-pr01ect'] ?? '').split('.'), rumpf = ['PUT', 'POST'].includes(q.method) ? await lies(q) : Buffer.alloc(0), nun = Date.now();
@@ -15,6 +17,11 @@ export function anbindungEin(L) {
     if (!G.an) return gib(410); g.zuletzt = nun; const u = new URL(q.url, 'http://x');
     if (u.pathname === '/l') return gib(200, JSON.stringify(stand()), 'application/json');
     if (u.pathname === '/w') { const alt = u.searchParams.get('s'), jetzt = () => createHash('sha256').update(JSON.stringify(stand())).digest('hex').slice(0, 16); let i = 0; const u2 = setInterval(() => { const j = jetzt(); if (j !== alt || ++i > 34 || r.destroyed) { clearInterval(u2); gib(200, j, 'text/plain'); } }, 700); return; }
+    if (u.pathname === '/nl') { let l = []; try { l = fs.readdirSync(nort('')).filter(n => NOTIZ.test(n)).map(n => [n, nzeit(n)]); } catch { /* noch kein Notizbuch */ } return gib(200, JSON.stringify(l), 'application/json'); }
+    const nn = /^\/n\/(.+)$/.exec(u.pathname)?.[1]; if (nn) {
+      if (!NOTIZ.test(nn)) return gib(404); if (q.method === 'GET') { try { return gib(200, fs.readFileSync(nort(nn))); } catch { return gib(404); } } if (nn === G.id + '.baum') return gib(403); if (q.method === 'DELETE') { if (nn.endsWith('.baum')) fs.rmSync(nort(nn), { force: true }); return gib(200); }
+      if (q.method !== 'PUT') return gib(405); if (nzeit(nn) !== +(u.searchParams.get('alt') ?? 0)) return gib(409); fs.mkdirSync(nort(''), { recursive: true }); fs.writeFileSync(nort(nn) + '.neu', rumpf); fs.renameSync(nort(nn) + '.neu', nort(nn)); gib(200, String(nzeit(nn)), 'text/plain'); clearTimeout(A.notizBald); A.notizBald = setTimeout(() => L.notizAbgleich?.(), 1200); return;
+    }
     const n = /^\/d\/(.+)$/.exec(u.pathname)?.[1]; if (!n || !NAME.test(n)) return gib(404); const p = path.join(G.ordner, n);
     if (q.method === 'GET') { try { return gib(200, fs.readFileSync(p)); } catch { return gib(404); } }
     if (n.startsWith(G.id + '.')) return gib(403); if (q.method === 'DELETE') { fs.rmSync(p, { force: true }); L.wolke?.weg(n); return gib(200); }

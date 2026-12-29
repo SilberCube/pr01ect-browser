@@ -4,5 +4,5 @@
   addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a) return; const h = a.getAttribute('href'); if (/^pr01ect:|^https?:/.test(h)) { e.preventDefault(); gehe(h); } }, true);
   const m = document.createElement('meta'); m.name = 'viewport'; m.content = 'width=device-width,initial-scale=1'; document.head.prepend(m); document.documentElement.classList.add('handy');
   // Eingabefelder nicht unter der Tastatur verstecken
-  addEventListener('focusin', e => { if (e.target.matches?.('input,textarea')) setTimeout(() => e.target.isConnected && e.target.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 320); });
+  addEventListener('focusin', e => { if (e.target.matches?.('input,textarea') && !e.target.closest('.blatt')) setTimeout(() => e.target.isConnected && e.target.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 320); });
 })();

@@ -1,6 +1,7 @@
 // Verschluesselter Tresor fuer Anmeldedaten, Adressen und Karten. Ohne Electron, damit testbar.
 // Jeder Eintrag: AES-256-GCM mit eigenem Zufall. Der Tresorschluessel liegt nur verpackt auf der Platte:
-// entweder vom Betriebssystem geschuetzt (Windows: an dein Benutzerkonto gebunden) oder mit deinem Hauptpasswort (scrypt).
+// vom Betriebssystem geschuetzt (Windows: an dein Benutzerkonto gebunden), mit deinem Hauptpasswort (scrypt) oder mit einer PIN.
+// Eine PIN ist kurz, deshalb liegt ihre Verpackung zusaetzlich im Schutz des Betriebssystems, und Fehlversuche kosten Wartezeit.
 import { randomBytes, randomInt, randomUUID, createCipheriv, createDecipheriv, createHash, createHmac, scrypt } from 'node:crypto'; import { parse } from 'tldts-experimental';
 const SCRYPT = { N: 2 ** 17, r: 8, p: 1, maxmem: 256 * 1024 * 1024 };
 const ableiten = (pw, salz) => new Promise((ok, nein) => scrypt(String(pw).normalize('NFKC'), salz, 32, SCRYPT, (e, k) => e ? nein(e) : ok(k)));
@@ -14,19 +15,29 @@ const lokal = h => /^(localhost|.*\.localhost|127\.\d+\.\d+\.\d+)$/.test(h);
 export class Tresor {
   // schutz: { da, zu(Buffer) -> Buffer, auf(Buffer) -> Buffer } vom Betriebssystem
   constructor(speicher, schutz) { this.s = speicher; this.schutz = schutz; this.k = null; this.e = new Map(); speicher.db.exec('create table if not exists tresor(id text primary key, daten blob not null)'); this.kopf = speicher.lies('tresor'); }
-  get offen() { return !!this.k; } get art() { return this.kopf?.art ?? null; }          // null | 'system' | 'passwort'
+  get offen() { return !!this.k; } get art() { return this.kopf?.art ?? null; }          // null | 'system' | 'passwort' | 'pin'
+  get fest() { return this.art === 'passwort' || this.art === 'pin'; }   // verlangt eine Eingabe
   // Oeffnet ohne Rueckfrage, wenn kein Hauptpasswort gesetzt ist. Legt beim ersten Mal den Tresor an.
   still() {
-    if (this.k) return true; if (this.art === 'passwort' || !this.schutz.da) return false;
+    if (this.k) return true; if (this.fest || !this.schutz.da) return false;
     if (!this.kopf) { const k = randomBytes(32); this.kopf = { art: 'system', schluessel: this.schutz.zu(k).toString('base64') }; this.s.schreib('tresor', this.kopf); this.k = k; return true; }
     try { this.laden(this.schutz.auf(Buffer.from(this.kopf.schluessel, 'base64'))); return true; } catch { return false; }
   }
   laden(k) { const e = new Map(); for (const r of this.s.q('select id,daten from tresor').all()) e.set(r.id, { id: r.id, ...JSON.parse(auf(k, r.daten, r.id)) }); this.k = k; this.e = e; }
-  async entsperre(pw) { if (this.art !== 'passwort') return this.still(); const h = this.kopf; try { this.laden(auf(await ableiten(pw, Buffer.from(h.salz, 'base64')), Buffer.from(h.schluessel, 'base64'), 'pr01ect')); return true; } catch { return false; } }
+  async entsperre(pw) {
+    if (!this.fest) return this.still(); if (this.warten > 0) return false; const h = this.kopf, pin = h.art === 'pin'; if (pin) { h.fehl = (h.fehl ?? 0) + 1; h.ab = h.fehl < 5 ? 0 : Date.now() + Math.min(36e5, 30_000 * 2 ** (h.fehl - 5)); this.s.schreib('tresor', h); }   // erst zaehlen, dann pruefen: Abschiessen hilft nicht
+    try { const b = Buffer.from(h.schluessel, 'base64'); this.laden(auf(await ableiten(pw, Buffer.from(h.salz, 'base64')), pin ? this.schutz.auf(b) : b, 'pr01ect')); if (pin) this.verziehen(); return true; } catch { return false; }
+  }
+  // Sekunden bis zum naechsten Versuch
+  get warten() { return Math.max(0, Math.ceil(((this.art === 'pin' && this.kopf.ab || 0) - Date.now()) / 1000)); }
+  verziehen() { if (!this.kopf.fehl) return; delete this.kopf.fehl; delete this.kopf.ab; this.s.schreib('tresor', this.kopf); }
+  // Zweiter Weg: Geraet bestaetigt die Person und gibt den Schluessel frei. g: { zu(k), auf(b, ...) }
+  async geraetSetze(g) { if (!this.k || !this.fest) return false; const n = { ...this.kopf }; if (g) n.geraet = Buffer.from(await g.zu(this.k)).toString('base64'); else delete n.geraet; this.kopf = n; this.s.schreib('tresor', n); this.s.leereWal(); return true; }
+  async geraetAuf(g, ...x) { if (!this.kopf?.geraet) return false; try { const k = await g.auf(Buffer.from(this.kopf.geraet, 'base64'), ...x); if (!k) return false; if (!this.k) this.laden(k); this.verziehen(); return true; } catch { return false; } }
   sperre() { this.k?.fill(0); this.k = null; this.e = new Map(); }
   // Setzt, aendert oder entfernt (leer) das Hauptpasswort. Die Eintraege bleiben, nur der Schluessel wird neu verpackt.
-  async hauptpasswort(neu) {
-    if (!this.k && this.kopf) return false; this.k ??= randomBytes(32); if (neu) { const salz = randomBytes(16); this.kopf = { art: 'passwort', salz: salz.toString('base64'), schluessel: zu(await ableiten(neu, salz), this.k, 'pr01ect').toString('base64') }; }
+  async hauptpasswort(neu, pin = false) {
+    if (!this.k && this.kopf || pin && !this.schutz.da) return false; this.k ??= randomBytes(32); if (neu) { const salz = randomBytes(16), v = zu(await ableiten(neu, salz), this.k, 'pr01ect'), geraet = this.kopf?.geraet; this.kopf = { art: pin ? 'pin' : 'passwort', salz: salz.toString('base64'), schluessel: (pin ? this.schutz.zu(v) : v).toString('base64'), ...(geraet && { geraet }) }; }
     else { if (!this.schutz.da) return false; this.kopf = { art: 'system', schluessel: this.schutz.zu(this.k).toString('base64') }; } this.s.schreib('tresor', this.kopf); this.s.leereWal(); return true;
   }
   alles(art) { return [...this.e.values()].filter(e => e.art === art); }

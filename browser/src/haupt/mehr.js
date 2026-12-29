@@ -1,6 +1,6 @@
 // Werkzeuge rund um Tabs, Lesezeichen, Verbindung und Fenster. Haengt sich an L.a (Aktionen), L.o (Oberflaeche) und L.s (eigene Seiten).
 import { gleite, stelle, halt } from './gleiten.js'; import { app, clipboard, dialog, session, shell, powerMonitor, Notification, WebContentsView, screen } from 'electron'; import fs from 'node:fs'; import path from 'node:path'; import qrcode from 'qrcode-generator';
-import { hostVon, alsUrl } from '../kern/adresse.js'; import { liesHtml, alsHtml, leistenBaum } from '../kern/lesezeichen.js'; import { intern } from './ansichten.js'; import { TASTE_OK } from './tasten.js';
+import { hostVon, alsUrl } from '../kern/adresse.js'; import { liesHtml, alsHtml, leistenBaum, leisteFuer, ordnerOrte } from '../kern/lesezeichen.js'; import { intern } from './ansichten.js'; import { TASTE_OK } from './tasten.js';
 
 export const DNS = { automatisch: ['Automatisch', 'automatic', []], aus: ['Aus (Netzbetreiber)', 'off', []], quad9: ['Quad9', 'secure', ['https://dns.quad9.net/dns-query']], cloudflare: ['Cloudflare', 'secure', ['https://cloudflare-dns.com/dns-query']], mullvad: ['Mullvad', 'secure', ['https://dns.mullvad.net/dns-query']], dnsforge: ['dnsforge.de', 'secure', ['https://dnsforge.de/dns-query']] };
 export const proxyRegel = v => v === 'system' ? { mode: 'system' } : v === 'direkt' ? { mode: 'direct' } : { mode: 'fixed_servers', proxyRules: v, proxyBypassRules: '<local>' };
@@ -98,8 +98,18 @@ export function erweitere(L) {
     lesezeichenOeffnen(f, url, hinten) { if (!web(url)) return; if (hinten || !f.aktiv) L.oeffne(url, { fenster: f, hinten: !!hinten }); else L.ansichten.laden(f.aktiv, url, f.ktx); },
     // Lesezeichenleiste: Inhalt eines Ordners oder, ohne Ordner, alles ab der Stelle, die nicht mehr hineinpasst
     zeileMenue(f, ordner, ab, x, y) {
-      if (f.ktx.privat || !Number.isFinite(x) || !Number.isFinite(y)) return; const baum = leistenBaum(L.speicher.lesezeichen()), l = ordner === null ? baum.slice(+ab || 0) : baum.find(o => o.k && o.ordner === ordner)?.k; if (!l?.length) return;
+      if (f.ktx.privat || !Number.isFinite(x) || !Number.isFinite(y)) return; const baum = leisteFuer(leistenBaum(L.speicher.lesezeichen()), L.speicher.leisteOrte(), f.b.id, f.ktx.modell.z.bereiche), l = ordner === null ? baum.slice(+ab || 0) : baum.find(o => o.k && o.ordner === ordner)?.k; if (!l?.length) return;
       const zu = l => l.map(b => b.k ? { label: b.ordner || '…', roh: true, bild: { n: 'ordner' }, submenu: zu(b.k) } : { label: b.titel || hostVon(b.url) || b.url, roh: true, bild: { url: b.url, icon: b.icon }, click: (_, w, e) => L.o.lesezeichenOeffnen(f, b.url, !!e?.ctrlKey) }); f.menue(zu(l), { x, y });
+    },
+    // Rechtsklick in der Leiste: Ordner umbenennen oder loeschen, einzelne Lesezeichen oeffnen oder loeschen
+    zeileRechts(f, was) {
+      if (f.ktx.privat || !was) return; const verwalten = { label: 'Lesezeichen verwalten', click: () => L.a.lesezeichen(f) }, T = { type: 'separator' };
+      if (web(was.url)) return f.menue([{ label: 'Link in neuem Tab', click: () => L.oeffne(was.url, { fenster: f, hinten: true }) }, { label: 'Linkadresse kopieren', click: () => clipboard.writeText(was.url) }, T, { label: 'Lesezeichen löschen', click: () => { for (const b of L.speicher.lesezeichen()) if (b.url === was.url && (!b.ordner || b.ordner === 'Symbolleiste')) L.speicher.vergiss({ id: b.id }); L.sende(); f.meldung('Lesezeichen entfernt'); } }, verwalten]);
+      const name = String(was.ordner ?? ''), p = 'Symbolleiste / ' + name; if (!name) return; const zahl = () => L.speicher.lesezeichen().filter(b => b.ordner === p || b.ordner.startsWith(p + ' / ')).length;
+      const alle = f.ktx.modell.z.bereiche, orte = ordnerOrte(L.speicher.leisteOrte(), name, alle), setze = l => { L.speicher.leisteOrt(p, l.length < alle.length ? l : []); L.sende(); };
+      f.menue([alle.length > 1 && { label: 'Zeigen in', submenu: [{ label: 'Allen Bereichen', type: 'radio', checked: !orte.length, click: () => setze([]) }, { label: 'Nur in diesem Bereich', type: 'radio', checked: orte.length === 1 && orte[0] === f.b.id, click: () => setze([f.b.id]) }, T, ...alle.map(b => ({ label: b.name, roh: true, type: 'checkbox', checked: !orte.length || orte.includes(b.id), click: () => { const l = orte.length ? orte : alle.map(x => x.id); setze(l.includes(b.id) ? l.filter(k => k !== b.id) : [...l, b.id]); } }))] }, alle.length > 1 && T,
+        { label: 'Ordner umbenennen', click: async () => { const r = await L.dialog(f, { titel: 'Ordner umbenennen', felder: [['name', 'Neuer Name', 'text', name]], ja: 'Umbenennen' }), n = r?.name?.split('/').map(x => x.trim()).filter(Boolean).join(' / '); if (n && n !== name) { L.speicher.ordnerUmbenennen(p, 'Symbolleiste / ' + n); L.sende(); } } },
+        { label: 'Ordner löschen', click: async () => { if (await L.dialog(f, { titel: `Ordner „${name}“ löschen?`, text: `${zahl()} Lesezeichen darin werden gelöscht.`, ja: 'Löschen' })) { L.speicher.ordnerWeg(p); L.sende(); f.meldung('Ordner gelöscht'); } } }, T, verwalten]);
     },
   });
 
