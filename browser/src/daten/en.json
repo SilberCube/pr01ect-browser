@@ -2079,12 +2079,16 @@
 "Google Drive antwortet nicht wie erwartet. Versuch es noch einmal.": "Google Drive did not respond as expected. Please try again.",
 "Ohne das Häkchen für den App-Bereich in Google Drive geht es nicht. Melde dich noch einmal an und lass es gesetzt.": "It does not work without the checkbox for the app area in Google Drive. Sign in again and leave it checked.",
 "In diesem Google-Konto liegen andere oder keine Daten. Nimm das Konto, mit dem du angefangen hast, oder trenne zuerst.": "This Google account holds different data or none. Use the account you started with, or disconnect first.",
-"Weiter geht es im Browser: Wähle dort dein Google-Konto.": "Continue in the browser: choose your Google account there.",
 "Notizbuch, Passwörter, Lesezeichen, Bereiche, Kacheln, angeheftete Tabs und Einstellungen sind dann auf jedem Rechner da, auf dem du dich anmeldest. Alles liegt verschlüsselt in deinem Google Drive und zählt dort zum Speicherplatz.": "Your notebook, passwords, bookmarks, spaces, tiles, pinned tabs and settings are then on every computer where you sign in. Everything is stored encrypted in your Google Drive and counts towards its storage.",
 "Neu anmelden": "Sign in again",
 "Google Drive": "Google Drive",
 "Schon pr01ect auf einem anderen Rechner?": "Already using pr01ect on another computer?",
 "Verschieben und anklicken (H, Leertaste halten)": "Move and click items (H, hold space bar)",
 "Mit dem Finger zeichnen": "Draw with your finger",
-"PDF als Blätter": "PDF as pages"
+"PDF als Blätter": "PDF as pages",
+"Melde dich im neuen Tab bei Google an.": "Sign in to Google in the new tab.",
+"Im Standardbrowser anmelden": "Sign in with your default browser",
+"Mit Google angemeldet": "Signed in with Google",
+"Abmelden": "Sign out",
+"Angemeldet als {}": "Signed in as {}"
 }

@@ -31,18 +31,19 @@ export function googleEin(L) {
     async kopf(z, n) { const l = (await alle(z)).get(n); return l ? lade(z, l.at(-1).id) : null; },   // der aelteste gilt
     async kopfLege(z, n, b) { const j = await lege(z, n, b), l = (await alle(z)).get(n) ?? []; if (l.at(-1)?.id === j.id) return true; await loesche(z, j.id).catch(() => {}); return false; },
   };
-  // Anmelden im Standardbrowser. Die Antwort kommt an einen Anschluss, der nur auf diesem Rechner und nur fuer diese eine Anmeldung offen ist.
-  A.anmelden = async () => {
-    ende?.(); const pruefer = b64(randomBytes(48)), stand = b64(randomBytes(24)), s = http.createServer(); await new Promise((ok, nein) => { s.on('error', nein); s.listen(0, '127.0.0.1', ok); }); const heim = `http://127.0.0.1:${s.address().port}`; let uhr;
+  // Anmelden in einem Tab von pr01ect, auf Wunsch im Standardbrowser. Die Antwort kommt an einen Anschluss, der nur auf diesem Rechner und nur fuer diese eine Anmeldung offen ist.
+  A.anmelden = async von => {
+    ende?.(); let tab = null, aussen = false, blick; const m = L.haupt.modell, tabZu = () => { if (!tab || !m.tab(tab)) return; const f = L.fensterVon(tab), vorn = f?.aktiv === tab; L.ansichten.zerstoere(tab); m.schliesse(tab, { endgueltig: true }); m.z.archiv = m.z.archiv.filter(a => !String(a.url).startsWith(A.orte.an)); L.fensterNeu(); if (vorn && von && m.tab(von)) f.aktiviere(von); }; const pruefer = b64(randomBytes(48)), stand = b64(randomBytes(24)), s = http.createServer(); await new Promise((ok, nein) => { s.on('error', nein); s.listen(0, '127.0.0.1', ok); }); const heim = `http://127.0.0.1:${s.address().port}`; let uhr;
     try {
       const code = await new Promise((ok, nein) => {
-        ende = () => nein(Object.assign(Error('abgebrochen'), { ab: true })); uhr = setTimeout(ende, 5 * 6e4);
-        s.on('request', (q, r) => { const u = new URL(q.url, heim), p = u.searchParams; if (u.pathname !== '/' || p.get('state') !== stand) { r.writeHead(404); return r.end(); } const gut = p.has('code'); r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', connection: 'close' }); r.end(`<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>pr01ect</title><style>:root{color-scheme:light dark}body{font:17px/1.6 system-ui;display:grid;place-content:center;height:90vh;margin:0 24px;text-align:center}</style><p>${L.T(gut ? 'Angemeldet. Weiter geht es in pr01ect, diesen Tab kannst du schließen.' : 'Die Anmeldung wurde abgebrochen.')}`, () => gut ? ok(p.get('code')) : ende()); });
-        A.oeffne(`${A.orte.an}?${new URLSearchParams({ client_id: A.app.id, redirect_uri: heim, response_type: 'code', scope: RECHT, code_challenge: b64(createHash('sha256').update(pruefer).digest()), code_challenge_method: 'S256', state: stand, prompt: 'select_account' })}`);
+        ende = () => nein(Object.assign(Error('abgebrochen'), { ab: true })); uhr = setTimeout(ende, 10 * 6e4);
+        s.on('request', (q, r) => { const u = new URL(q.url, heim), p = u.searchParams; if (u.pathname !== '/' || p.get('state') !== stand) { r.writeHead(404); return r.end(); } const gut = p.has('code'); if (!aussen) { r.writeHead(204, { connection: 'close' }); return r.end(() => gut ? ok(p.get('code')) : ende()); } r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', connection: 'close' }); r.end(`<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>pr01ect</title><style>:root{color-scheme:light dark}body{font:17px/1.6 system-ui;display:grid;place-content:center;height:90vh;margin:0 24px;text-align:center}</style><p>${L.T(gut ? 'Angemeldet. Weiter geht es in pr01ect, diesen Tab kannst du schließen.' : 'Die Anmeldung wurde abgebrochen.')}`, () => gut ? ok(p.get('code')) : ende()); });
+        const ziel = `${A.orte.an}?${new URLSearchParams({ client_id: A.app.id, redirect_uri: heim, response_type: 'code', scope: RECHT, code_challenge: b64(createHash('sha256').update(pruefer).digest()), code_challenge_method: 'S256', state: stand, prompt: 'select_account' })}`;   // 204 im eigenen Tab: So kommt der Code nie in Verlauf oder Adresszeile
+        A.aussen = () => { aussen = true; shell.openExternal(ziel); tabZu(); }; tab = A.oeffne(ziel, von) ?? null; if (tab) blick = setInterval(() => { if (!aussen && !m.tab(tab)) ende?.(); }, 400);
       });
       const j = await marke({ grant_type: 'authorization_code', code, code_verifier: pruefer, redirect_uri: heim }); if (!j.refresh_token || j.scope && !j.scope.split(' ').includes(RECHT)) return 'googleRecht';
       const z = { art: 'google', pw: j.refresh_token, nutzer: '' }; marken.set(z, { t: j.access_token, bis: Date.now() + (j.expires_in - 120) * 1000 }); z.nutzer = String((await ruf(z, 'GET', '/drive/v3/about?fields=user(emailAddress)').then(r => r.json()).catch(() => null))?.user?.emailAddress ?? '').slice(0, 200); return z;
-    } finally { clearTimeout(uhr); ende = null; s.close(); setTimeout(() => s.closeAllConnections?.(), 1500).unref?.(); }
+    } finally { clearTimeout(uhr); clearInterval(blick); ende = A.aussen = null; tabZu(); s.close(); setTimeout(() => s.closeAllConnections?.(), 1500).unref?.(); }
   };
-  A.abbrechen = () => ende?.(); A.oeffne = u => shell.openExternal(u);
+  A.abbrechen = () => ende?.(); A.oeffne = (u, von) => L.oeffne(u, { von });
 }
