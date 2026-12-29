@@ -31,6 +31,8 @@ export function googleEin(L) {
     async kopf(z, n) { const l = (await alle(z)).get(n); return l ? lade(z, l.at(-1).id) : null; },   // der aelteste gilt
     async kopfLege(z, n, b) { const j = await lege(z, n, b), l = (await alle(z)).get(n) ?? []; if (l.at(-1)?.id === j.id) return true; await loesche(z, j.id).catch(() => {}); return false; },
   };
+  // Alles in diesem Bereich loeschen. Zweimal, falls ein anderes Geraet gerade noch schreibt.
+  Object.assign(A.speicher, { async leere(z) { for (let i = 0; i < 2; i++) { const s = [...(await alle(z)).values()].flat(); await Promise.all(Array.from({ length: 4 }, async () => { while (s.length) await loesche(z, s.shift().id); })); } }, async fehlt(z, n) { return !karten.get(z)?.has(n) && !(await alle(z)).has(n); } });
   // Anmelden in einem Tab von pr01ect, auf Wunsch im Standardbrowser. Die Antwort kommt an einen Anschluss, der nur auf diesem Rechner und nur fuer diese eine Anmeldung offen ist.
   A.anmelden = async von => {
     ende?.(); let tab = null, aussen = false, blick; const m = L.haupt.modell, tabZu = () => { if (!tab || !m.tab(tab)) return; const f = L.fensterVon(tab), vorn = f?.aktiv === tab; L.ansichten.zerstoere(tab); m.schliesse(tab, { endgueltig: true }); m.z.archiv = m.z.archiv.filter(a => !String(a.url).startsWith(A.orte.an)); L.fensterNeu(); if (vorn && von && m.tab(von)) f.aktiviere(von); }; const pruefer = b64(randomBytes(48)), stand = b64(randomBytes(24)), s = http.createServer(); await new Promise((ok, nein) => { s.on('error', nein); s.listen(0, '127.0.0.1', ok); }); const heim = `http://127.0.0.1:${s.address().port}`; let uhr;

@@ -2090,5 +2090,14 @@
 "Im Standardbrowser anmelden": "Sign in with your default browser",
 "Mit Google angemeldet": "Signed in with Google",
 "Abmelden": "Sign out",
-"Angemeldet als {}": "Signed in as {}"
+"Angemeldet als {}": "Signed in as {}",
+"Die Daten bei Google wurden gelöscht. Dieses Gerät ist abgemeldet, hier bleibt alles da.": "The data at Google was deleted. This device is signed out, everything on it stays.",
+"Alles bei Google löschen?": "Delete everything at Google?",
+"Die Kopie von pr01ect in deinem Google Drive wird endgültig gelöscht, und alle Geräte werden abgemeldet. Lesezeichen, Notizen und Passwörter auf deinen Geräten bleiben da.": "The pr01ect copy in your Google Drive will be permanently deleted and all devices will be signed out. Bookmarks, notes and passwords stay on your devices.",
+"Bei Google ist alles gelöscht": "Everything at Google has been deleted",
+"Alles bei Google löschen": "Delete everything at Google",
+"Du bist abgemeldet, aber ein Teil liegt noch bei Google. Er verschwindet, wenn du dich das nächste Mal anmeldest.": "You are signed out, but some data is still at Google. It will be removed the next time you sign in.",
+"Mindestens 8 Zeichen": "At least 8 characters",
+"Bitte gib das Passwort noch einmal ein.": "Please enter the password again.",
+"Das Passwort passt nicht zu den vorhandenen Daten. Versuch es noch einmal.": "The password does not match the existing data. Please try again."
 }
