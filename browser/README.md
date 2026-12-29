@@ -87,7 +87,7 @@ Aufbau: `src/kern` (Regeln und Daten, ohne Electron), `src/haupt` (Fenster, Tabs
 - Passkeys liegen verschlüsselt im Passwortspeicher. Ohne Hauptpasswort bestätigt nur dein Klick die Anmeldung, nicht PIN oder Fingerabdruck. Mit echten Konten ist es noch nicht geprüft.
 - Das Sprachmodell ist klein und kann sich irren. Deshalb stehen die Fundstellen immer dabei.
 - Google kann die Anmeldung in Browsern wie diesem ablehnen.
-- Updates lädt pr01ect unter Windows von selbst und spielt sie beim Beenden ein, auch die Sicherheitsupdates von Chromium. Sie kommen erst, wenn Electron sie übernommen hat, also etwas später als bei Chrome. Unter Linux zeigt es nur an, dass es eine neue Version gibt.
+- Updates sucht pr01ect stündlich, lädt sie unter Windows von selbst und spielt sie beim Beenden ein, auch die Sicherheitsupdates von Chromium. Sie kommen erst, wenn Electron sie übernommen hat, also etwas später als bei Chrome. Unter Linux zeigt es nur an, dass es eine neue Version gibt.
 - Unter Linux braucht der Passwortspeicher einen Schlüsselbund (GNOME, KDE) oder ein Hauptpasswort.
 - Der Installer ist nicht signiert, Windows warnt deshalb beim ersten Start.
 - Der Zugang für das Handy läuft nur, wenn eines verbunden ist. Er nimmt nur unterschriebene Anfragen an, die Dateien selbst sind verschlüsselt.

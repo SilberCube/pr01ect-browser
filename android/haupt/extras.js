@@ -1,5 +1,5 @@
 // Handy-Extras: Diktat, QR-Code, Medien-Steuerung, Updates als APK
-import { ruf, frag, auf, INFO } from '../schicht/nativ.js'; import { haken, masse } from '../schicht/electron.js'; import { scanne } from './scanner.js'; import { hostVon } from '@browser/kern/adresse.js';
+import { ruf, frag, auf, INFO } from '../schicht/nativ.js'; import { app, haken, masse } from '../schicht/electron.js'; import { scanne } from './scanner.js'; import { hostVon } from '@browser/kern/adresse.js';
 export function extrasEin(L) {
   L.sprich = async f => { const r = await frag('diktat', { sprache: L.einst.oberflaeche === 'en' ? 'en-US' : 'de-DE' }).catch(() => null); if (r?.text) L.o.gehe(f, r.text, 'neu'); else if (r === null) f.meldung('Auf diesem Handy gibt es keine Spracherkennung.'); };
   L.scanne = async f => { f.schliesseOverlay(); f.tafel(null); let t; try { t = (await scanne({ text: L.T('Halte die Kamera auf einen QR-Code'), zu: L.T('Abbrechen'), unten: masse.unten }))?.trim(); } catch (e) { console.error('Kamera:', e.message); return f.meldung('Ohne Kamera lässt sich kein Code lesen.'); } if (!t) return; if (/^pr01ect:\/\/koppeln/.test(t)) return L.koppeln?.(t); if (/^https?:/i.test(t)) return L.oeffne(t, { fenster: f }); const x = await L.dialog(f, { titel: 'Text im Code', text: t.slice(0, 2000), ja: 'Kopieren' }); if (x) ruf('ablage', { text: t }); };
@@ -10,6 +10,8 @@ export function extrasEin(L) {
       L.update = { version: v, laedt: true }; const d = await frag('ladeUpdate', { url: a.browser_download_url, soll, name: a.name }); L.update = { version: v, bereit: true, datei: d.p, soll }; L.sende(); for (const f of L.fenster) f.meldung(`pr01ect ${v} ist bereit`, { text: 'Installieren', ruf: 'updateJetzt' }); return L.update;
     } catch (e) { console.error('Update:', e.message); L.update = null; return { fehler: 'netz' }; }
   }; const fetchJson = async u => { const { net } = await import('../schicht/electron.js'), r = await net.fetch(u, { credentials: 'omit', headers: { accept: 'application/vnd.github+json' } }); if (!r.ok) throw Error('GitHub ' + r.status); return r.json(); };
+  // Beim Oeffnen und beim Zurueckkehren in die App gleich nachsehen, hoechstens einmal je Stunde (updateTakt)
+  if (!INFO.test) setTimeout(() => L.updateTakt(), 4000); app.on('vorn', () => L.updateTakt());
   L.a.updateJetzt = f => { if (L.update?.bereit) ruf('installiere', { p: L.update.datei, soll: L.update.soll }); else f.meldung('Es ist kein Update bereit.'); }; L.updateStarten = () => false;
   auf('medientaste', d => { const l = [...L.ansichten.m.values()].find(l => L.ansichten.wc(l.id)?.sid === d.id), f = l && L.fensterVon(l.id); if (l && d.was === 'zeigen') (f ?? L.fenster[0])?.aktiviere(l.id); }); void haken; void hostVon;
 }

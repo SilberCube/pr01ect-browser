@@ -2115,5 +2115,10 @@
 "Bei jedem anderen Link: Umschalt+Klick oder Rechtsklick und „Link als Vorschau öffnen“.": "For any other link: Shift+click, or right-click and choose “Preview link”.",
 "Vorschau für jeden Link": "Preview any link",
 "Umschalt+Klick oder Rechtsklick zeigt einen Link als schwebende Karte. Das klappt jetzt auf viel mehr Webseiten.": "Shift+click or right-click shows a link as a floating card. This now works on many more websites.",
-"Lädt": "Loading"
+"Lädt": "Loading",
+"Updates melden sich": "Updates speak up",
+"pr01ect sucht jetzt stündlich nach neuen Versionen. Ist eine bereit, steht unten in der Leiste ein Knopf.": "pr01ect now checks for new versions every hour. When one is ready, a button appears at the bottom of the sidebar.",
+"pr01ect sucht jetzt öfter nach neuen Versionen.": "pr01ect now checks for new versions more often.",
+"Neu starten für {}": "Restart for {}",
+"Version {} ansehen": "View version {}"
 }

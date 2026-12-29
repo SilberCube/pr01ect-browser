@@ -9,6 +9,7 @@ export const NEUES = {
     ['schluessel', 'Passwörter schneller öffnen', 'Statt des Hauptpassworts reichen eine PIN oder Windows Hello.', 'Statt des Hauptpassworts reichen eine PIN oder dein Fingerabdruck.'],
     ['ordner', 'Lesezeichen je Bereich', 'Ordner der Lesezeichenleiste gehören auf Wunsch nur zu einem Bereich. Rechtsklick auf den Ordner.', null],
     ['pip', 'Vorschau für jeden Link', 'Umschalt+Klick oder Rechtsklick zeigt einen Link als schwebende Karte. Das klappt jetzt auf viel mehr Webseiten.', null],
+    ['update', 'Updates melden sich', 'pr01ect sucht jetzt stündlich nach neuen Versionen. Ist eine bereit, steht unten in der Leiste ein Knopf.', 'pr01ect sucht jetzt öfter nach neuen Versionen.'],
     ['leiste', 'Aufgeräumte Leiste', 'Unten stehen die Bereiche in einer eigenen Zeile, und Kacheln zeigen das Logo der Webseite.', null],
   ],
   '1.3.6': [

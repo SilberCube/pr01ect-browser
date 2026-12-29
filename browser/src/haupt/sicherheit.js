@@ -18,12 +18,16 @@ export function sichere(L) {
 
     // --- Updates: neue Version leise laden, pruefen und beim Beenden einspielen
     update: null, updateQuelle: UPDATE_QUELLE, updatePlattform: process.platform,
+    // Jede Minute gefragt, sucht aber nur stuendlich, nach einem Fehlschlag (kein Netz) schon nach zehn Minuten. Nach dem Aufwachen des Rechners ist die Stunde meist um, dann sofort.
+    async updateTakt(jetzt = Date.now()) {
+      if (this.updateLaeuft || jetzt < (this.updateNaechste ?? 0)) return false; this.updateLaeuft = true; let r = null; try { r = await this.updateSuchen(); } catch { r = { fehler: 'netz' }; } finally { this.updateLaeuft = false; } this.updateNaechste = jetzt + (r?.fehler ? 10 : 60) * 60_000; return true;
+    },
     async updateSuchen(zwang) {
       if (!zwang && (!this.einst.updates || (!app.isPackaged && !process.env.PR01ECT_TEST))) return null; if (this.update?.laedt) return this.update; const ziel = datei('Update');
       try {
         const r = await net.fetch(this.updateQuelle, { credentials: 'omit', headers: { accept: 'application/vnd.github+json' } }); if (!r.ok) return { fehler: r.status === 404 ? 'quelle' : 'netz' }; const v = await r.json(), version = String(v.tag_name ?? '').replace(/^v/, ''); this.speicher.schreib('updateZeit', Date.now());
         if (!/^\d+\.\d+\.\d+$/.test(version) || !neuer(version, app.getVersion())) return { aktuell: true }; if (this.update?.version === version && this.update.bereit) return this.update;
-        if (this.updatePlattform !== 'win32') return this.update = { version, seite: /^https:\/\/github\.com\//.test(v.html_url) ? v.html_url : null };
+        if (this.updatePlattform !== 'win32') { const neu = this.update?.version !== version; this.update = { version, seite: /^https:\/\/github\.com\//.test(v.html_url) ? v.html_url : null }; if (neu && this.update.seite) { this.sende(); if (!zwang) for (const f of this.fenster) f.meldung(`Version ${version} ist da`, { text: 'Ansehen', ruf: 'updateSeite' }); } return this.update; }
         const a = v.assets?.find(a => /^pr01ect-[\d.]+-Installer\.exe$/.test(a.name)), soll = /^sha256:([0-9a-f]{64})$/.exec(a?.digest ?? '')?.[1]; if (!a || !soll) return { fehler: 'pruefsumme' };
         this.update = { version, laedt: true }; const p = path.join(ziel, a.name); fs.mkdirSync(ziel, { recursive: true }); for (const n of fs.readdirSync(ziel)) if (n !== a.name) fs.rmSync(path.join(ziel, n), { force: true, recursive: true });
         const gut = () => fs.existsSync(p) && createHash('sha256').update(fs.readFileSync(p)).digest('hex') === soll;
