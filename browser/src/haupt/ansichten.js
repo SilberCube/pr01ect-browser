@@ -1,6 +1,6 @@
 // Verwaltet die echten Chromium-Ansichten hinter den Tabs: erzeugen, laden, schlafen legen, aufwecken.
 import { WebContentsView, dialog, nativeTheme } from 'electron'; import path from 'node:path'; import fs from 'node:fs'; import { randomUUID } from 'node:crypto';
-import { hostVon, kurz, mitWww } from '../kern/adresse.js'; import { boostCss, boostJs } from '../kern/boost.js'; import { SEITENTEXT, BERUEHRT, VERGLEICH, RAHMEN, leser } from './skripte.js';
+import { hostVon, kurz, mitWww } from '../kern/adresse.js'; import { boostCss, boostJs } from '../kern/boost.js'; import { Sitzungen } from './sitzungen.js'; import { SEITENTEXT, BERUEHRT, VERGLEICH, RAHMEN, leser } from './skripte.js';
 const PRE = n => path.join(import.meta.dirname, '../preload', n), WELT = 991; export { WELT };
 export const BOX = (L, o) => ({ ...o, message: L.T(o.message), ...(o.detail && { detail: L.T(o.detail) }), buttons: o.buttons.map(b => L.T(b)) });
 export const intern = url => /^pr01ect:/i.test(url);
@@ -67,6 +67,7 @@ export class Ansichten {
     const { L } = this, tab = () => l.ktx.modell.tab(l.id), sp = () => l.ktx.privat ? null : l.ktx.speicher, setze = w => { if (tab()) l.ktx.modell.tabAendern(l.id, w); else Object.assign(l, w); L.sende(); };
     const nav = () => { if (wc.isDestroyed()) return; const n = wc.navigationHistory; l.zurueck = n.canGoBack(); l.vor = n.canGoForward(); if (!l.intern && tab()) sp()?.navSpeichern(l.id, { index: Math.min(29, n.getActiveIndex()), entries: n.getAllEntries().slice(Math.max(0, n.getActiveIndex() - 29), n.getActiveIndex() + 11).map(e => ({ url: e.url, title: e.title })) }); };
     L.tasten(wc, () => L.fensterVon(l.id));
+    wc.on('did-navigate', (_, u) => { if (l.intern || !wc.getUserAgent) return; const ua = Sitzungen.uaFuer(u); if (wc.getUserAgent() !== ua) wc.setUserAgent(ua); });   // im Seitenskript derselbe Name wie in der Kopfzeile. Nicht frueher: Mitten in einer Weiterleitung stuerzt Electron dabei ab
     wc.on('did-start-navigation', d => { if (d.isMainFrame && !d.isSameDocument) { l.blockiert = 0; l.sperren = {}; l.popups = []; l.fehler = null; l.bild = null; l.medien = null; l.leser = false; l.lesbar = false; l.pdf = false; l.ueberWeiter = l.ueber ?? l.ueberWeiter; l.ueber = null; l.sprache = null; l.stille = false; l.dialoge = 0; this.fragen = this.fragen.filter(f => f.tab !== l.id || (f.antwort(false), false)); for (const f of L.fenster) if (f.zeigtFehler === l.id) L.fensterNeu(); } });
     for (const n of ['did-navigate', 'did-navigate-start']) wc.on(n, () => { l.unterwegs = true; });   // das zweite meldet nur das Handy wc.on('did-start-loading', () => { l.laedt = true; L.sende(); });
     wc.on('did-stop-loading', () => { l.laedt = false; nav(); L.sende(); this.nachbereiten(l, wc); });

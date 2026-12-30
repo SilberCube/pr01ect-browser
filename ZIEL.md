@@ -109,6 +109,16 @@ jedem Aufruf verloren, weil eine Regel der Sperrlisten sie überschrieb (Handy u
 bisher unterdrückte, kann er dafür einmal erscheinen.
 Offen: Kaltstart am Handy. Im Emulator war ein neuer Tab in einem Lauf knapp eine Sekunde schwarz.
 
+## Version 1.3.9
+
+Die 1.3.8 war nur das Electron-Sicherheitsupdate, vom Bauablauf selbst veröffentlicht.
+Neu: Moodle-Kurse ins Notizbuch (`browser/src/kern/moodle.js`, `browser/src/haupt/moodle.js`): Dateien werden nach Name, Gliederung, Woche, Datum und erster Seite
+eingeordnet, Unklares wartet unter „Aus Moodle“, geprüft wird alle drei Stunden. pr01ect liest in Moodle nur, die Anmeldung bleibt beim Nutzer. Gibt es Folien leer und
+ausgefüllt, kommt nach der Vorlesung nur die ausgefüllte Fassung. Kacheln in allen oder nur einem Bereich, Spitzname fürs Google-Konto, Wischen nach unten am Handy.
+Behoben: Google lehnte die Anmeldung auf seinen Webseiten ab. Dort nennt pr01ect jetzt den eigenen Namen in der Kennung, getarnt als Chrome geht es nicht.
+Der Notizabgleich übersah eine Änderung, wenn eine Seite im selben Uhrentakt geholt und gleich groß neu geschrieben wurde.
+Nicht geprüft: die Regel für leere und ausgefüllte Folien an einem echten Kurs, das Wischen auf einem echten Handy.
+
 ## Version 1.3.7
 
 Neu: Anmeldung mit Google (Abgleich verschlüsselt über Google Drive, am Rechner und am Handy, im eigenen Tab), Notizbuch am Handy, Aufgabenübersicht,

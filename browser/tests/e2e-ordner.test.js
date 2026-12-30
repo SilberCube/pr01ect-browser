@@ -16,6 +16,13 @@ test('Ueberlauf steht hinter », nichts ist abgeschnitten, und die Breite zaehlt
   const breit = await pruefe(); await g.L('L => { const f = L.letztes.win, [w, h] = f.getSize(); f.setSize(w - 300, h); }'); await bis(async () => (await sichtbar()).length < breit, 'schmaler'); await pruefe();
   await g.L("L => { for (const b of L.speicher.lesezeichen()) if (/example/.test(b.url)) L.speicher.vergiss({ id: b.id }); L.sende(); }"); await bis(() => g.ui.evaluate(() => !document.querySelector('.lzeile .mehr') && document.querySelectorAll('.lzeile .lz').length === 1), 'ohne »');
 });
+test('Leiste ausblenden per Rechtsklick auf Ordner und freie Flaeche, einblenden im Hauptmenue', async () => {
+  const eintrag = async t => { const f = `[...document.querySelectorAll('.menue .me')].find(e => e.innerText.trim().startsWith(${JSON.stringify(t)}))`; await bis(() => g.ov('!!' + f), t); await g.ov(f + ".dispatchEvent(new MouseEvent('click', { bubbles: true }))"); }, da = () => g.ui.evaluate(() => !!document.querySelector('.lzeile')), hoehe = () => g.L('L => L.letztes.inhalt.y'), hoch = await hoehe();
+  for (const wo of ['.lzeile .lz', '.lzeile']) {
+    await g.ui.evaluate(w => document.querySelector(w).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })), wo); await eintrag('Lesezeichenleiste ausblenden'); await bis(async () => !await da(), 'weg'); assert.equal(await hoehe(), hoch - 32, 'die Seite rueckt nach oben');
+    await g.L('L => L.o.hauptmenue(L.letztes)'); await eintrag('Lesezeichenleiste einblenden'); await bis(da, 'wieder da'); assert.equal(await hoehe(), hoch);
+  }
+});
 test('Im englischen Menue bleiben Namen von Ordnern, wie sie sind', async () => {
   await g.L("L => L.setze('oberflaeche', 'en')"); await pause(300); await klapp('Uni & Arbeit'); assert.deepEqual(await menue(0), ['Verlauf', 'Moodle']); await g.L('L => L.letztes.menueZu(-1)'); assert.deepEqual(g.fehler, []);
 });

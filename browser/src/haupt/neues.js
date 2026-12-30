@@ -2,6 +2,15 @@
 import { neuer } from '../kern/gefahr.js';
 // Je Punkt: Symbol, Titel, Text am Rechner, Text am Handy (null: gibt es dort nicht)
 export const NEUES = {
+  '1.3.9': [
+    ['heft', 'Moodle ins Notizbuch', 'Öffne einen Kurs und klick auf das Heft im Adressfeld. Vorlesungen und Übungen kommen als Seiten in dein Modul, neue Dateien danach von selbst.', null],
+    ['wolke', 'Anmelden bei Gmail und Google', 'Google lehnt die Anmeldung auf seinen Webseiten nicht mehr ab.', null],
+    ['raster', 'Kacheln je Bereich', 'Rechtsklick auf eine Kachel: Du zeigst sie in allen Bereichen oder nur in diesem.', null],
+    ['ordner', 'Tabs und Ordner ruhiger', 'Ordner benennst du nur noch per Rechtsklick oder F2 um. Angeheftete Tabs lässt du irgendwo unter „Heute“ los.', null],
+    ['leiste', 'Lesezeichenleiste schnell weg', 'Strg+Umschalt+L blendet sie ein und aus.', null],
+    ['leiste', 'Nach unten wischen schließt', null, 'Suche, Dialoge, Menüs und Vorschau schließt du jetzt mit einem Wisch nach unten.'],
+    ['geraete', 'Spitzname statt E-Mail-Adresse', 'Unter „Geräte“ gibst du deinem Google-Konto einen Spitznamen.', 'Unter „Geräte“ gibst du deinem Google-Konto einen Spitznamen.'],
+  ],
   '1.3.7': [
     ['wolke', 'Mit Google anmelden', 'Lesezeichen, Passwörter, Bereiche, Notizbuch und Einstellungen sind auf jedem Gerät gleich. Alles liegt verschlüsselt in deinem Google Drive. Du richtest es unter „Geräte“ ein.', 'Lesezeichen, Passwörter, Bereiche, Notizbuch und Einstellungen sind auf jedem Gerät gleich. Alles liegt verschlüsselt in deinem Google Drive. Du richtest es unter „Geräte“ ein.'],
     ['heft', 'Notizbuch', 'Ein Klick öffnet es groß im Fenster. Elemente löschst du jetzt auch mit der Hand, und Seitengrößen wie A4 zeigen ein echtes Blatt.', 'Das Notizbuch gibt es jetzt auch am Handy: zeichnen, tippen und PDF beschriften. Mit dem Rechner gleicht es sich ab.'],

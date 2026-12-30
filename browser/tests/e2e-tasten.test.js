@@ -23,7 +23,7 @@ test('Feste Kuerzel: Jede Taste erreicht aus der Seite und aus der Leiste ihre A
   assert.deepEqual(falsch, []);
 });
 test('Weiche Kuerzel: Jeder Menueeintrag ruft seine Aktion', async () => {
-  const l = await L("(L, a, e) => e.Menu.getApplicationMenu().items[0].submenu.items.map(i => [i.accelerator, i.label])"); assert.equal(l.length, 24); assert.equal(new Set(l.map(x => x[0])).size, 24, 'nichts doppelt');
+  const l = await L("(L, a, e) => e.Menu.getApplicationMenu().items[0].submenu.items.map(i => [i.accelerator, i.label])"); assert.equal(l.length, 25); assert.equal(new Set(l.map(x => x[0])).size, 25, 'nichts doppelt');
 });
 test('Tabs: wechseln, Nummern, zuletzt benutzt, schliessen, zurueckholen', async () => {
   const a = await seite('a'), b = await seite('b'), c = await seite('c'), r = await L('L => L.a.reihe(L.letztes)'), ist = (id, was) => bis(() => L('(L, i) => L.letztes.aktiv === i', id), was);
@@ -37,7 +37,7 @@ test('Bereiche, Seitenleiste, Adresse, Zurueck und Vor, Neu laden, Zoom', async 
   await g.js(id, "location.href = '/zwei'"); await bis(async () => (await url()).endsWith('/zwei'), 'zwei'); await g.fertig(id); await druecke('Alt+Left'); await bis(async () => (await url()).endsWith('/'), 'Alt+Links'); await g.fertig(id); await druecke('Alt+Right'); await bis(async () => (await url()).endsWith('/zwei'), 'Alt+Rechts'); await g.fertig(id);
   for (const t of ['Strg+R', 'F5', 'Strg+Umschalt+R', 'Strg+F5']) { await g.js(id, 'window.alt = 1'); await druecke(t); await bis(async () => await g.js(id, 'typeof window.alt') === 'undefined', t); await g.fertig(id); }
   const z = () => L('(L, i) => L.ansichten.wc(i).getZoomLevel()', id); await druecke('Strg++'); assert.equal(await z(), .5); await druecke('Strg+='); assert.equal(await z(), 1); await druecke('Strg+-'); assert.equal(await z(), .5); await druecke('Strg+0'); assert.equal(await z(), 0);
-  await menue('Strg+B'); await bis(() => L('L => L.letztes.zu'), 'Leiste zu'); await menue('Strg+B'); await bis(() => L('L => !L.letztes.zu'), 'Leiste auf');
+  await menue('Strg+B'); await bis(() => L('L => L.letztes.zu'), 'Leiste zu'); await menue('Strg+B'); await bis(() => L('L => !L.letztes.zu'), 'Leiste auf'); await menue('Strg+Umschalt+L'); await bis(() => L('L => L.einst.zeile'), 'Lesezeichenleiste da'); await menue('Strg+Umschalt+L'); await bis(() => L('L => !L.einst.zeile'), 'Lesezeichenleiste weg');
 });
 test('Seite: suchen, merken, Quelltext, stumm, Leseansicht, Foto, Adresse, Markieren, Boost, Klicken, Speichern, Drucken', async () => {
   const id = await seite('a'); await menue('Strg+F'); await modus('suche'); await pause(150); await g.tippe('Apfel'); await bis(() => g.ov("document.body.innerText.includes('1 von 2')"), 'Treffer'); for (const [t, n] of [['Strg+G', 2], ['F3', 1]]) { await menue(t); await bis(() => g.ov(`document.body.innerText.includes('${n} von 2')`), t); } await zu();

@@ -16,5 +16,8 @@
 "Google Drive: {} {}",
 "Google: ",
 "Status 507",
-"Notizbuch im WLAN:"
+"Notizbuch im WLAN:",
+"kurse eingang uebung vorlesung uni",
+"moodle verbinden uebung vorlesung uni",
+"select id,name from notizbuch where weg is null order by ort", "select id,buch,name from notizgruppe where weg is null order by ort"
 ]

@@ -22,6 +22,7 @@ export class Modell {
     for (const b of z.bereiche) { b.fest = filtere(b.fest); b.heute = filtere(b.heute); }
     for (const p in z.favoriten) z.favoriten[p] = filtere(z.favoriten[p]);
     for (const k in z.knoten) if (!gesehen.has(k)) delete z.knoten[k];
+    for (const n of Object.values(z.knoten)) if (n.zeig && n.zeig !== 'alle' && !this.bereich(n.zeig)) delete n.zeig;
     for (const b of z.bereiche) if (b.aktiv && !this.tab(b.aktiv)) b.aktiv = null;
   }
 
@@ -30,6 +31,12 @@ export class Modell {
   bereich(k) { return this.z.bereiche.find(b => b.id === k); }
   tabs() { return Object.values(this.z.knoten).filter(n => n.art === 'tab'); }
   favoriten(profil) { return (this.z.favoriten[profil] ??= []); }
+  // Wo erscheint eine Kachel? zeig: 'alle', die id eines einzigen Bereichs, oder nichts: ueberall, wo dieselben Logins gelten. Sie bleibt dabei ein Tab mit ihren eigenen Logins
+  kachelIn(k, b) { const n = this.z.knoten[k]; if (n?.zeig) return n.zeig === 'alle' || n.zeig === b.id; return !!this.z.favoriten[b.profil]?.includes(k); }
+  kacheln(bereich) { const b = this.bereich(bereich); if (!b) return []; const eigen = this.z.favoriten[b.profil] ?? []; return [...eigen, ...Object.values(this.z.favoriten).filter(l => l !== eigen).flat()].filter(k => this.kachelIn(k, b)); }
+  kachelZeig(k, zeig) { const n = this.tab(k); if (!n || this.finde(k)?.ort !== 'favoriten') return; if (zeig === 'alle' || this.bereich(zeig)) n.zeig = zeig; else delete n.zeig; for (const b of this.z.bereiche) if (b.aktiv === k && !this.kachelIn(k, b)) b.aktiv = null; this.geaendert(); }
+  // Platz in der sichtbaren Reihe -> Platz in der Liste, in der die Kachel wirklich steht
+  kachelPlatz(bereich, liste, index) { return this.kacheln(bereich).slice(index).map(k => liste.indexOf(k)).find(i => i >= 0) ?? liste.length; }
 
   // Wo steckt ein Knoten? { liste, index, ort: 'fest'|'heute'|'favoriten', eltern, bereich, profil }
   finde(k) {
@@ -54,7 +61,7 @@ export class Modell {
     if (this.z.bereiche.length < 2) return false; const b = this.bereich(k); if (!b) return false;
     for (const n of [...this.alleTabs(b.heute), ...this.alleTabs(b.fest)]) this.archiviere(n, b.id);
     this.z.bereiche = this.z.bereiche.filter(x => x !== b);
-    if (!this.z.bereiche.some(x => x.profil === b.profil)) delete this.z.favoriten[b.profil];
+    if (!this.z.bereiche.some(x => x.profil === b.profil)) { const bleibt = this.favoriten(b.profil).filter(n => { const w = this.z.knoten[n]?.zeig; return w === 'alle' || w && this.bereich(w); }); delete this.z.favoriten[b.profil]; if (bleibt.length) this.favoriten(this.z.bereiche[0].profil).push(...bleibt); }   // was auch anderswo steht, ueberlebt
     this.pruefe(); this.geaendert(); return true;
   }
   alleTabs(liste) { return liste.flatMap(k => { const n = this.z.knoten[k]; return !n ? [] : n.art === 'tab' ? [k] : this.alleTabs(n.kinder); }); }
@@ -98,7 +105,7 @@ export class Modell {
     if (ziel === o.liste && o.index < index) index--;
     o.liste.splice(o.index, 1); ziel.splice(Math.max(0, Math.min(index, ziel.length)), 0, k);
     if (o.eltern?.art === 'split') this.splitAufraeumen(o.eltern); this.leereGruppe(o);
-    const fest = this.finde(k).ort !== 'heute';
+    if (ort !== 'favoriten') delete n.zeig; const fest = this.finde(k).ort !== 'heute';
     for (const t of this.alleTabs([k])) { const x = this.tab(t); if (fest) x.heimat ??= x.url; else { delete x.heimat; delete x.name; } x.zuletzt = Date.now(); }
     for (const q of this.z.bereiche) if (q !== b && ort !== 'favoriten' && this.alleTabs([k]).includes(q.aktiv)) q.aktiv = null;
     this.geaendert(); return true;
