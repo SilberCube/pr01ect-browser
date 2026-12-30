@@ -109,7 +109,7 @@ export function erweitere(L) {
       const alle = f.ktx.modell.z.bereiche, orte = ordnerOrte(L.speicher.leisteOrte(), name, alle), setze = l => { L.speicher.leisteOrt(p, l.length < alle.length ? l : []); L.sende(); };
       f.menue([alle.length > 1 && { label: 'Zeigen in', submenu: [{ label: 'Allen Bereichen', type: 'radio', checked: !orte.length, click: () => setze([]) }, { label: 'Nur in diesem Bereich', type: 'radio', checked: orte.length === 1 && orte[0] === f.b.id, click: () => setze([f.b.id]) }, T, ...alle.map(b => ({ label: b.name, roh: true, type: 'checkbox', checked: !orte.length || orte.includes(b.id), click: () => { const l = orte.length ? orte : alle.map(x => x.id); setze(l.includes(b.id) ? l.filter(k => k !== b.id) : [...l, b.id]); } }))] }, alle.length > 1 && T,
         { label: 'Ordner umbenennen', click: async () => { const r = await L.dialog(f, { titel: 'Ordner umbenennen', felder: [['name', 'Neuer Name', 'text', name]], ja: 'Umbenennen' }), n = r?.name?.split('/').map(x => x.trim()).filter(Boolean).join(' / '); if (n && n !== name) { L.speicher.ordnerUmbenennen(p, 'Symbolleiste / ' + n); L.sende(); } } },
-        { label: 'Ordner löschen', click: async () => { if (await L.dialog(f, { titel: `Ordner „${name}“ löschen?`, text: `${zahl()} Lesezeichen darin werden gelöscht.`, ja: 'Löschen' })) { L.speicher.ordnerWeg(p); L.sende(); f.meldung('Ordner gelöscht'); } } }, T, verwalten, aus]);
+        { label: 'Ordner löschen', click: async () => { if (await L.dialog(f, { titel: `Ordner „${name}“ löschen?`, text: `${zahl()} Lesezeichen darin werden gelöscht.`, ja: 'Löschen', rot: true })) { L.speicher.ordnerWeg(p); L.sende(); f.meldung('Ordner gelöscht'); } } }, T, verwalten, aus]);
     },
   });
 
