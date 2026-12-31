@@ -14,18 +14,25 @@ export function duenn(p, e = .03) {
   return p.filter((_, i) => an[i]);
 }
 export const halbeBreite = (b, druck) => b / 2 * (druck * 1.5 + .25);   // wie Windows Ink
-// Der Rand eines Strichs als ein Vieleck: eine Seite hin, die andere zurueck, Enden und Ecken rund
-export function umriss(p) {
-  const o = []; p = p.filter((q, i) => !i || Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) > .004); const n = p.length; if (!n) return o;
-  const bogen = (x, y, r, von, bis) => { const k = Math.max(1, Math.ceil(Math.abs(bis - von) / (r < 1.5 ? .6 : .3))); for (let i = 0; i <= k; i++) { const w = von + (bis - von) * i / k; o.push(x + Math.cos(w) * r, y + Math.sin(w) * r); } };
-  if (n === 1) { bogen(p[0][0], p[0][1], Math.max(p[0][2], .05), 0, Math.PI * 2); return o; }
-  const w = []; for (let i = 1; i < n; i++) w.push(Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]));
-  const seite = (i, a, b) => { const [x, y, r] = p[i]; let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; if (d > .35) bogen(x, y, r, a - Math.PI / 2, a - Math.PI / 2 + d); else if (d < -.35) { o.push(x + Math.cos(a - Math.PI / 2) * r, y + Math.sin(a - Math.PI / 2) * r, x, y, x + Math.cos(b - Math.PI / 2) * r, y + Math.sin(b - Math.PI / 2) * r); } else { const m = a + d / 2 - Math.PI / 2; o.push(x + Math.cos(m) * r, y + Math.sin(m) * r); } };
-  o.push(p[0][0] + Math.cos(w[0] - Math.PI / 2) * p[0][2], p[0][1] + Math.sin(w[0] - Math.PI / 2) * p[0][2]); for (let i = 1; i < n - 1; i++) seite(i, w[i - 1], w[i]);
-  bogen(p[n - 1][0], p[n - 1][1], p[n - 1][2], w[n - 2] - Math.PI / 2, w[n - 2] + Math.PI / 2); for (let i = n - 2; i > 0; i--) seite(i, w[i] + Math.PI, w[i - 1] + Math.PI); bogen(p[0][0], p[0][1], p[0][2], w[0] + Math.PI / 2, w[0] + Math.PI * 1.5); return o;
+// Zittern der Hand und Rauschen des Stifts herausnehmen: gewichtetes Mittel entlang der Bahn, s in Punkt. Anfang und Ende bleiben, der Druck wird staerker geglaettet als der Ort.
+export function glatt(p, s) {
+  const n = p.length; if (n < 3) return p; const w = [0]; for (let i = 1; i < n; i++) w.push(w[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); const L = w[n - 1];
+  const mittel = (i, s, von, bis) => { const g = Math.min(3 * s, w[i], L - w[i]), o = [0, 0, 0]; let m = 0; const nimm = k => { const d = (w[k] - w[i]) / s, q = Math.exp(-d * d / 2) * ((w[Math.min(n - 1, k + 1)] - w[Math.max(0, k - 1)]) / 2 + 1e-6); m += q; for (let j = von; j < bis; j++) o[j] += p[k][j] * q; }; nimm(i); for (let k = i - 1; k >= 0 && w[i] - w[k] <= g; k--) nimm(k); for (let k = i + 1; k < n && w[k] - w[i] <= g; k++) nimm(k); return o.slice(von, bis).map(v => v / m); };
+  return p.map((q, i) => [...(i && i < n - 1 ? mittel(i, s, 0, 2) : q.slice(0, 2)), ...mittel(i, s * 4, 2, 3)]);
 }
-// Vieleck als SVG-Pfad, Aenderungen statt Orten: haelt PDF-Vorlagen klein
-export function alsPfad(o) { if (!o.length) return ''; let a = Math.round(o[0] * 100), b = Math.round(o[1] * 100), s = `M${a / 100} ${b / 100}l`; for (let i = 2; i < o.length; i += 2) { const x = Math.round(o[i] * 100), y = Math.round(o[i + 1] * 100); if (x === a && y === b) continue; s += `${(x - a) / 100} ${(y - b) / 100} `; a = x; b = y; } return s + 'z'; }
+// Der Rand eines Strichs als Liste von Vielecken: eine Seite hin, die andere zurueck, Enden rund. Wo sich der Rand in einer engen Kehre
+// ueberschlagen wuerde, faengt ein neues Vieleck an. So laufen alle gleich herum, und nirgends heben sich zwei Lagen zu einem Loch auf.
+export function umriss(p) {
+  p = p.filter((q, i) => !i || Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) > .004); const n = p.length, H = Math.PI / 2; if (!n) return [];
+  const bogen = (o, [x, y, r], von, bis) => { r = Math.max(r, .05); const k = Math.max(2, Math.ceil((bis - von) / (2 * Math.acos(1 - Math.min(.5, .015 / r))))); for (let i = 0; i <= k; i++) { const w = von + (bis - von) * i / k; o.push(x + Math.cos(w) * r, y + Math.sin(w) * r); } };
+  if (n === 1) { const o = []; bogen(o, p[0], 0, Math.PI * 2); return [o]; }
+  const w = [], l = []; for (let i = 1; i < n; i++) { const x = p[i][0] - p[i - 1][0], y = p[i][1] - p[i - 1][1]; w.push(Math.atan2(y, x)); l.push(Math.hypot(x, y)); }
+  const teile = []; let von = 0, mitte = [];   // mitte: Richtung an jeder weichen Stelle
+  const fertig = bis => { const o = []; bogen(o, p[von], w[von] + H, w[von] + 3 * H); mitte.forEach((m, k) => { const [x, y, r] = p[von + 1 + k]; o.push(x + Math.cos(m - H) * r, y + Math.sin(m - H) * r); }); bogen(o, p[bis], w[bis - 1] - H, w[bis - 1] + H); for (let k = mitte.length - 1; k >= 0; k--) { const m = mitte[k], [x, y, r] = p[von + 1 + k]; o.push(x + Math.cos(m + H) * r, y + Math.sin(m + H) * r); } teile.push(o); von = bis; mitte = []; };
+  for (let i = 1; i < n - 1; i++) { let d = w[i] - w[i - 1]; if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI; if (Math.abs(d) < .35 && p[i][2] * Math.tan(Math.abs(d) / 2) < .45 * Math.min(l[i - 1], l[i])) mitte.push(w[i - 1] + d / 2); else fertig(i); } fertig(n - 1); return teile;
+}
+// Vielecke als SVG-Pfad, Aenderungen statt Orten: haelt PDF-Vorlagen klein
+export const alsPfad = t => t.map(o => { let a = Math.round(o[0] * 100), b = Math.round(o[1] * 100), s = `M${a / 100} ${b / 100}l`; for (let i = 2; i < o.length; i += 2) { const x = Math.round(o[i] * 100), y = Math.round(o[i + 1] * 100); if (x === a && y === b) continue; s += `${(x - a) / 100} ${(y - b) / 100} `; a = x; b = y; } return s + 'z'; }).join('');
 
 // --- Formen
 export const pfeilspitze = d => { const [[ax, ay], [bx, by]] = d.p, w = Math.atan2(by - ay, bx - ax), l = Math.min(Math.hypot(bx - ax, by - ay) * .45, 6 + d.b * 3), s = q => [bx - Math.cos(w + q) * l, by - Math.sin(w + q) * l]; return [s(.5), [bx, by], s(-.5)]; };
@@ -47,6 +54,7 @@ const huelle = (p, r = 0) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (co
 export const kasten = d => d.art === 'strich' ? huelle(entpacke(d.p)) : d.art === 'form' ? huelle(formLinien(d).flat().map(q => [q[0], q[1]]), d.b / 2) : d.dr ? huelle(ecken(d)) : [d.x, d.y, d.x + d.w, d.y + d.h];
 export const vereint = l => l.reduce((a, b) => a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : b, null), beruehrt = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 export const abstand = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l)) : 0; return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); };
+export const schneiden = (a, b, c, d) => { const s = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return s(a, b, c) > 0 !== s(a, b, d) > 0 && s(c, d, a) > 0 !== s(c, d, b) > 0; };
 export const istTinte = d => d.art === 'strich' || d.art === 'form';
 export function trifft(d, x, y, r) {
   if (d.art === 'form' && d.v && d.k !== 'linie' && imVieleck(x, y, formLinien(d)[0])) return true;

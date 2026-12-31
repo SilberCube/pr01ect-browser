@@ -2,6 +2,14 @@
 import { neuer } from '../kern/gefahr.js';
 // Je Punkt: Symbol, Titel, Text am Rechner, Text am Handy (null: gibt es dort nicht)
 export const NEUES = {
+  '1.3.10': [
+    ['heft', 'Stift schreibt sauberer', 'Striche haben glatte Kanten, und in Schreibschrift verschwinden keine Wörter mehr. Beim Schreiben zeigt ein kleiner Punkt, wo der Stift ist.', 'Striche haben glatte Kanten, und in Schreibschrift verschwinden keine Wörter mehr.'],
+    ['farbe', 'Notizbücher in Farbe', 'Die Farbe füllt jetzt das ganze Feld. Unter „Farbe“ wählst du auch eine eigene.', 'Die Farbe füllt jetzt das ganze Feld. Unter „Farbe“ wählst du auch eine eigene.'],
+    ['schluessel', 'Passwörter besser geschützt', 'Kopierte Passwörter bleiben aus dem Verlauf von Windows und verschwinden nach 30 Sekunden. Ein verlorenes Handy sperrst du unter „Geräte“ ganz aus.', 'Logins gelten auf Adressen wie github.io nur noch für die eine Seite, zu der sie gehören.'],
+    ['runter', 'Aus Moodle nach Modul', 'Neue Dateien aus deinen Kursen stehen jetzt übersichtlich nach Modul sortiert.', null],
+    ['wolke', 'Gleich mit Google starten', 'Beim ersten Öffnen meldest du dich mit Google an und hast sofort deine Daten.', null],
+    ['leiste', 'Menü über deiner Seite', null, 'Hinter Menü und Tabs bleibt jetzt auch eine eigene Seite wie Notizbuch oder Einstellungen zu sehen.'],
+  ],
   '1.3.9': [
     ['heft', 'Moodle ins Notizbuch', 'Öffne einen Kurs und klick auf das Heft im Adressfeld. Vorlesungen und Übungen kommen als Seiten in dein Modul, neue Dateien danach von selbst.', null],
     ['wolke', 'Anmelden bei Gmail und Google', 'Google lehnt die Anmeldung auf seinen Webseiten nicht mehr ab.', null],

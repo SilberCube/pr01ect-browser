@@ -109,6 +109,15 @@ jedem Aufruf verloren, weil eine Regel der Sperrlisten sie überschrieb (Handy u
 bisher unterdrückte, kann er dafür einmal erscheinen.
 Offen: Kaltstart am Handy. Im Emulator war ein neuer Tab in einem Lauf knapp eine Sekunde schwarz.
 
+## Version 1.3.10
+
+Neu: Google-Anmeldung als erster Schritt beim ersten Start (nur Rechner), „Aus Moodle“ nach Modul, Notizbücher und Abschnitte ganz in ihrer Farbe mit freier Farbwahl.
+Stift: Bahn und Druck werden geglättet (`glatt` in `browser/src/kern/notiz.js`), der Umriss besteht aus gleich herum laufenden Vielecken und hat in engen Kehren keine Löcher mehr.
+„Kritzeln löscht“ verlangt mindestens sechs Kreuzungen, vorher löschte es Schreibschrift. Der Stift geht einem aufliegenden Handballen vor.
+Sicherheit: Logins je Unterseite bei github.io und ähnlichen, Passkeys melden „bestätigt“ nur nach PIN oder Windows Hello, kopierte Passwörter bleiben aus dem Windows-Verlauf,
+ein verlorenes Handy lässt sich vom Google-Zugang aussperren.
+Nicht geprüft: die Glättung mit einem echten Stift, der Widerruf beim echten Google, die echte Abfrage von Windows Hello.
+
 ## Version 1.3.9
 
 Die 1.3.8 war nur das Electron-Sicherheitsupdate, vom Bauablauf selbst veröffentlicht.
