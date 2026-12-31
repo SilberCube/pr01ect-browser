@@ -64,6 +64,18 @@ export function trifft(d, x, y, r) {
 export const imVieleck = (x, y, v) => { let i = false; for (let a = 0, b = v.length - 1; a < v.length; b = a++) if (v[a][1] > y !== v[b][1] > y && x < (v[b][0] - v[a][0]) * (y - v[a][1]) / (v[b][1] - v[a][1]) + v[a][0]) i = !i; return i; };
 // Eingekreist: der groessere Teil eines Strichs, bei Bild und Text alle Ecken
 export function umkreist(d, v) { const p = d.art === 'strich' ? entpacke(d.p) : d.art === 'form' ? formLinien(d)[0] : ecken(d), n = p.filter(q => imVieleck(q[0], q[1], v)).length; return !istTinte(d) ? n === 4 : n > p.length * .6; }
+// Vom Lasso beruehrt: bei Tinte jede Stelle, bei Bild und Text alle Ecken
+export function imLasso(d, v) {
+  if (!istTinte(d)) return umkreist(d, v); if (d.art === 'form' && d.v && trifft(d, ...v[0], 0)) return true; const n = v.length;
+  return (d.art === 'strich' ? [entpacke(d.p)] : formLinien(d)).some(l => l.some((q, i) => { if (imVieleck(q[0], q[1], v)) return true; const r = q[2] ?? d.b / 2; for (let k = 0; k < n; k++) { const a = v[k], b = v[(k + 1) % n]; if (abstand(q[0], q[1], a, b) <= r || i && schneiden(l[i - 1], q, a, b)) return true; } return false; }));
+}
+// Was das Lasso waehlt: alles, was es umschliesst; nur Gestreiftes bleibt dann liegen. Umschliesst es nichts, etwa beim kleinen Kreis am Ende eines
+// langen Strichs, zaehlt die Beruehrung, und zwar der Strich, der am weitesten hineinragt, nicht sein gestreifter Nachbar.
+export function lasso(l, v) {
+  const ganz = l.filter(d => umkreist(d, v)); if (ganz.length) return ganz; const da = l.filter(d => imLasso(d, v)); if (da.length < 2) return da;
+  const k = vereint(v.map(q => [q[0], q[1], q[0], q[1]])), s = Math.max(.2, Math.hypot(k[2] - k[0], k[3] - k[1]) / 80), innen = d => { let m = 0; for (const p of d.art === 'strich' ? [entpacke(d.p)] : formLinien(d)) for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], w = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.min(2000, Math.ceil(w / s)); for (let j = 0; j < n; j++) { const t = (j + .5) / n; if (imVieleck(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, v)) m += w / n; } } return m; };
+  const t = da.map(innen), m = Math.max(...t); return da.filter((_, i) => t[i] >= m / 2);
+}
 // Verschieben und gleichmaessig vergroessern um den Punkt (ox, oy)
 export function bewege(d, dx, dy, s = 1, ox = 0, oy = 0) {
   const X = x => (x - ox) * s + ox + dx, Y = y => (y - oy) * s + oy + dy; if (d.art === 'strich') { if (s === 1) { const p = d.p.slice(); p[0] += Math.round(dx * 100); p[1] += Math.round(dy * 100); return { ...d, p }; } return { ...d, b: r2(d.b * s), p: packe(entpacke(d.p).map(([x, y, r]) => [X(x), Y(y), r * s])) }; }
