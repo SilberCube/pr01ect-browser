@@ -91,6 +91,16 @@ jobs:
           $neu = Get-Process pr01ect -ErrorAction SilentlyContinue; if ($neu.Count -lt 3) { throw "nach dem Update laeuft nichts: $($neu.Count)" }
           if (Compare-Object $alt.Id $neu.Id -IncludeEqual -ExcludeDifferent) { throw 'alte Prozesse leben noch' }
           "PROBE Update eingespielt und neu gestartet, $($neu.Count) Prozesse"
+          # Eine gesperrte Datei: Die bisherige Version muss vollstaendig stehen bleiben und starten, danach muss es wieder gehen
+          $i = Split-Path $exe; $stand = { (Get-ChildItem $i -Recurse -File | Sort-Object FullName | ForEach-Object { "$($_.FullName) $($_.CreationTimeUtc.Ticks) $($_.Length)" }) -join '|' }
+          Get-Process pr01ect | Stop-Process -Force; Start-Sleep 3; $vorher = & $stand; $h = [IO.File]::Open("$i\resources\app.asar", 'Open', 'Read', 'None')
+          $p = Start-Process $setup '/S' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(240000)) { throw 'gesperrt: haengt' }; $h.Close()
+          if ($p.ExitCode -ne 2) { throw "gesperrt: Ende mit $($p.ExitCode) statt 2" }; if ((& $stand) -ne $vorher) { throw 'gesperrt: Dateien gemischt' }; if (Test-Path "$i.neu") { throw 'gesperrt: Rest liegt noch da' }
+          # Waehrend des Updates wieder geoeffnet
+          Start-Process $exe; Start-Sleep 8; if (@(Get-Process pr01ect -ErrorAction SilentlyContinue).Count -lt 3) { throw 'gesperrt: startet nicht mehr' }
+          $p = Start-Process $setup '/S' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(240000)) { throw 'offen: haengt' }; Start-Sleep 12
+          if ($p.ExitCode -ne 0 -or (& $stand) -eq $vorher) { throw "offen: nicht erneuert ($($p.ExitCode))" }; if (@(Get-Process pr01ect -ErrorAction SilentlyContinue).Count -lt 3) { throw 'offen: nicht wieder gestartet' }; if (Test-Path "$i.alt") { throw 'offen: alte Dateien liegen noch da' }
+          'PROBE gesperrte Datei und offenes pr01ect ueberstanden'
           Start-Process "$env:LOCALAPPDATA\Programs\pr01ect\Entfernen.exe" '/S' -Wait; Start-Sleep 12
           if (Test-Path $exe) { throw 'nicht entfernt' }; 'PROBE entfernt'
       - name: Installer ablegen
