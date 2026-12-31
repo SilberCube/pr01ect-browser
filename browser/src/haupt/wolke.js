@@ -66,13 +66,19 @@ export function wolkeEin(L) {
       if (l.ktx.privat || W.art !== 'google') return null; const f = L.fensterVon(l.id); if (!await L.dialog(f, { titel: 'Alles bei Google löschen?', text: 'Die Kopie von pr01ect in deinem Google Drive wird endgültig gelöscht, und alle Geräte werden abgemeldet. Lesezeichen, Notizen und Passwörter auf deinen Geräten bleiben da.', ja: 'Löschen', rot: true })) return null;
       const z = w, D = L.google.speicher; if (!z || z.art !== 'google') return null; try { await D.weg(z, '', KOPF); } catch (e) { console.error('Google:', e.message); return 'google'; }   // zuerst die Kopfdatei: Daran merken es die anderen Geraete
       if (w === z) await L.s.geraeteAus(l); await W.ende; try { await D.leere(z); } catch (e) { console.error('Google:', e.message); return 'googleRest'; } f?.meldung('Bei Google ist alles gelöscht'); return 'gut';
+    },
+    // Ein verlorenes Handy kennt Schluessel und Google-Zugang. Deshalb: alles bei Google loeschen, Zugang widerrufen, mit neuem Schluessel neu anfangen. Hier bleibt alles da.
+    async googleSperren(l) {
+      if (l.ktx.privat || W.art !== 'google') return null; const z = w, D = L.google.speicher; try { await D.weg(z, '', KOPF); } catch (e) { console.error('Google:', e.message); return 'google'; }
+      if (w === z) await L.s.geraeteAus(l); await W.ende; await D.leere(z).catch(e => console.error('Google:', e.message));   // Reste raeumt die neue Anmeldung weg
+      if (!await L.google.widerrufe(z).catch(e => { console.error('Google:', e.message); return false; })) return 'googleZugang'; L.fensterVon(l.id)?.meldung('Der alte Zugang ist gesperrt. Melde dich neu an.'); return L.s.googleEin(l);
     }, googleAussen() { L.google.aussen?.(); }, konto(l) { return l.ktx.privat ? null : { ...W.konto, da: L.google.da }; },
     async googleEin(l) {
-      if (l.ktx.privat || !L.google.da) return null; const f = L.fensterVon(l.id), wieder = W.art === 'google';
+      if (l.ktx.privat || !L.google.da) return null; const f = l.f ?? L.fensterVon(l.id), wieder = W.art === 'google';
       if (G.an && !wieder && !await L.dialog(f, { titel: 'Mit Google anmelden', text: 'Die bisherige Verbindung endet damit, ein Handy verbindest du danach neu.', ja: 'Weiter' })) return null;
-      let z, kopf; try { z = await L.google.anmelden(l.id); if (typeof z === 'string') return z; kopf = await L.google.speicher.kopf(z, KOPF); } catch (e) { if (e.ab) return null; console.error('Google:', e.message); return 'google'; } f?.win?.focus?.();
+      let z, kopf; try { z = await L.google.anmelden(l.id, l.aussen); if (typeof z === 'string') return z; kopf = await L.google.speicher.kopf(z, KOPF); } catch (e) { if (e.ab) return null; console.error('Google:', e.message); return 'google'; } f?.win?.focus?.();
       if (wieder && G.an) { try { auf(G.schluessel, Buffer.from(JSON.parse(kopf).probe, 'base64'), 'probe'); } catch { return 'googleKonto'; } const s = stand; W.nimm(z); stand = s; await G.lauf(); L.sende(); f?.meldung(`Angemeldet als ${W.konto.name}`); return 'gut'; }
-      const da = !!kopf; for (let name = os.hostname(), falsch; ;) {
+      const da = l.da = !!kopf; for (let name = os.hostname(), falsch; ;) {
       const b = await L.dialog(f, { pw: 8, fehler: falsch, titel: da ? 'Mit deinen Geräten verbinden' : 'Abgleich einrichten', text: da ? 'In diesem Google-Konto liegen schon Daten von pr01ect. Gib dein Abgleich-Passwort ein, dann kommt alles auf dieses Gerät.' : 'Alles wird mit diesem Passwort verschlüsselt, bevor es zu Google geht, auch Google kann es nicht lesen. Du brauchst es einmal auf jedem weiteren Gerät. Bewahre es gut auf, niemand kann es zurücksetzen.', felder: [['name', 'Name dieses Geräts', 'text', name], ['a', 'Passwort für den Abgleich', 'password'], ...(da ? [] : [['b', 'Noch einmal', 'password']])], ja: da ? 'Verbinden' : 'Einrichten' }); if (!b) return null; if (!da && b.a !== b.b) return 'ungleich'; if (b.a.length < 8) return 'kurz';
       f?.meldung('Verbinde …'); try { const r = await W.ein(z, kopf, b.a, b.name.trim().slice(0, 40) || L.T('Gerät')); if (r === 'speicherpw') { falsch = 'Das Passwort passt nicht zu den vorhandenen Daten. Versuch es noch einmal.'; name = b.name; continue; } if (r === 'gut') { L.notizAbgleich?.(); f?.meldung(`Angemeldet als ${W.konto.name}`); } return r === 'speicher' ? 'google' : r; } catch (e) { console.error('Google:', e.message); return 'google'; } }
     },

@@ -3,7 +3,7 @@ import { FiltersEngine, Request } from '@ghostery/adblocker'; import { parse } f
 const TYP = { mainFrame: 'main_frame', subFrame: 'sub_frame', stylesheet: 'stylesheet', script: 'script', image: 'image', font: 'font', object: 'object', xhr: 'xmlhttprequest', ping: 'ping', cspReport: 'csp_report', media: 'media', webSocket: 'websocket', other: 'other' };
 const SPUREN = /^(utm_\w+|fbclid|gclid|gclsrc|dclid|msclkid|mc_eid|igshid|yclid|_hsenc|_hsmi|vero_id|wickedid|oly_enc_id|oly_anon_id|__s|twclid|ttclid|srsltid|gad_source|wbraid|gbraid)$/i;
 
-export const hauptdomain = url => { const p = parse(url); return p.domain ?? p.hostname ?? ''; };
+export const hauptdomain = url => { const p = parse(url, { allowPrivateDomains: true }); return p.domain ?? p.hostname ?? ''; };
 export const drittanbieter = (a, b) => !!a && !!b && hauptdomain(a) !== hauptdomain(b);
 export const lokalerHost = h => /^(localhost|.*\.localhost|.*\.local|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|\[::1\])$/i.test(h) || !h.includes('.');
 export function ohneSpuren(url) {

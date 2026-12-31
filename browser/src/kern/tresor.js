@@ -9,7 +9,7 @@ const ableiten = (pw, salz) => new Promise((ok, nein) => scrypt(String(pw).norma
 export const zeichen = (k, art, weg, zeit, einmal, rumpf) => createHmac('sha256', k).update([art, weg, zeit, einmal, createHash('sha256').update(rumpf).digest('hex')].join('\n')).digest('base64url');
 export const zu = (k, klar, dazu = '') => { const n = randomBytes(12), c = createCipheriv('aes-256-gcm', k, n); c.setAAD(Buffer.from(dazu)); return Buffer.concat([n, c.update(klar), c.final(), c.getAuthTag()]); };
 export const auf = (k, b, dazu = '') => { b = Buffer.from(b); const d = createDecipheriv('aes-256-gcm', k, b.subarray(0, 12), { authTagLength: 16 }); d.setAAD(Buffer.from(dazu)); d.setAuthTag(b.subarray(-16)); return Buffer.concat([d.update(b.subarray(12, -16)), d.final()]); };
-const wirt = u => { try { const x = new URL(u); return { schema: x.protocol, host: x.hostname.replace(/^www\./, ''), domain: parse(u).domain ?? x.hostname, port: x.port }; } catch { return null; } };
+const wirt = u => { try { const x = new URL(u); return { schema: x.protocol, host: x.hostname.replace(/^www\./, ''), domain: parse(u, { allowPrivateDomains: true }).domain ?? x.hostname, port: x.port }; } catch { return null; } };
 const lokal = h => /^(localhost|.*\.localhost|127\.\d+\.\d+\.\d+)$/.test(h);
 
 export class Tresor {
@@ -45,7 +45,7 @@ export class Tresor {
   speichere(e) { if (!this.k) return null; const { id = randomUUID().slice(0, 12), ...w } = e, voll = { ...this.e.get(id), ...w, geaendert: Date.now() }; voll.angelegt ??= Date.now(); delete voll.id; this.s.q('insert or replace into tresor values(?,?)').run(id, zu(this.k, JSON.stringify(voll), id)); this.e.set(id, { id, ...voll }); return this.e.get(id); }
   loesche(id) { this.e.delete(id); this.s.q('delete from tresor where id=?').run(id); this.s.leereWal(); }
 
-  // Anmeldedaten, die auf dieser Adresse angeboten werden duerfen: gleiche Hauptdomain, nie von https nach http
+  // Anmeldedaten, die auf dieser Adresse angeboten werden duerfen: gleiche Hauptdomain (bei github.io, vercel.app und aehnlichen ist jede Unterseite eine eigene), nie von https nach http
   fuer(url) {
     const z = wirt(url); if (!z || !this.k || !/^https?:$/.test(z.schema)) return [];
     return this.alles('login').map(e => { const w = wirt(e.url); if (!w || w.domain !== z.domain || (z.schema === 'http:' && w.schema === 'https:' && !lokal(z.host))) return null; if (lokal(z.host) && w.host !== z.host) return null; return { e, r: (w.host === z.host ? 2 : 0) + (w.port === z.port ? 1 : 0) }; }).filter(Boolean).sort((a, b) => b.r - a.r || (b.e.benutzt ?? 0) - (a.e.benutzt ?? 0)).map(x => x.e);
