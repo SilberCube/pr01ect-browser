@@ -2320,5 +2320,9 @@
 "1 Bild ergänzt.": "1 image added.",
 "{} Bilder ergänzt.": "{} images added.",
 "Hier fehlt nichts mehr.": "Nothing is missing here anymore.",
-"Stelle in OneNote ein, dass es alle Bilder herunterlädt, oder öffne die Seiten dort einmal. Danach holst du den Rest hier nach.": "Set OneNote to download all images, or open the pages there once. Then fetch the rest here."
+"Stelle in OneNote ein, dass es alle Bilder herunterlädt, oder öffne die Seiten dort einmal. Danach holst du den Rest hier nach.": "Set OneNote to download all images, or open the pages there once. Then fetch the rest here.",
+"In der Medienanzeige zeigen": "Show in media controls",
+"Auf {} nicht mehr anzeigen": "Stop showing for {}",
+"Zurückholen kannst du die Anzeige per Rechtsklick auf den Tab.": "Right-click the tab to bring the controls back.",
+"Der Import aus OneNote geht weiter.": "The OneNote import is continuing."
 }

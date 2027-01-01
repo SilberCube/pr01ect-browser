@@ -19,6 +19,14 @@ export function medienEin(L) {
       f.meldung(l.audio && !da.some(x => x > 0) ? 'Diese Seite mischt ihren Ton selbst. Hier hilft nur Stummschalten.' : `Lautstärke dieses Tabs: ${n} %`);
     },
   });
+  // Medienanzeige in der Leiste: fuer einzelne Webseiten aus. Im privaten Fenster gilt die Wahl nur dort
+  const stille = sp.lies('medienStill', []), still = ktx => ktx?.privat ? (ktx.medienStill ??= []) : stille;
+  Object.assign(L, {
+    medienStill: (ktx, url) => web(url) && still(ktx).includes(ort(url)),
+    setzeMedienStill(ktx, url, an) { if (!web(url)) return; const l = still(ktx), o = ort(url), i = l.indexOf(o); if (an && i < 0) l.push(o); else if (!an && i >= 0) l.splice(i, 1); if (!ktx.privat) sp.schreib('medienStill', l); L.sende(); },
+  });
+  L.o.medienMenue = (f, id) => { const l = L.ansichten.lauf(id), url = l?.url; if (!l?.medien) return; f.menue([{ label: l.medien === 'laeuft' ? 'Anhalten' : 'Weiter abspielen', click: () => L.o.medien(f, id) }, { label: l.stumm ? 'Ton einschalten' : 'Stummschalten', click: () => L.a.stumm(f, id) },
+    web(url) && { type: 'separator' }, web(url) && { label: `Auf ${ort(url)} nicht mehr anzeigen`, click: () => { L.setzeMedienStill(l.ktx, url, true); f.meldung('Zurückholen kannst du die Anzeige per Rechtsklick auf den Tab.'); } }]); };
   const tempoSchritt = d => f => { const l = lauf(f); if (!web(l?.url)) return; const i = TEMPI.indexOf(L.tempoVon(l.ktx, l.url)), r = d ? TEMPI[Math.max(0, Math.min(TEMPI.length - 1, i + d))] : 1; L.setzeTempo(l.ktx, l.url, r); f.meldung(r === 1 ? 'Video-Tempo: normal' : `Video-Tempo: ${zahl(r)}`); };
   const lautSchritt = d => f => { const l = lauf(f); if (l && !l.intern) return L.setzeLaut(f, l, STUFEN[Math.max(0, Math.min(STUFEN.length - 1, STUFEN.indexOf(l.laut ?? 100) + d))]); };
   Object.assign(L.a, { tempo(f) { const l = lauf(f); web(l?.url) ? f.menue(L.tempoMenue(l)) : f.meldung('Das geht nur auf einer Webseite.'); }, schneller: tempoSchritt(1), langsamer: tempoSchritt(-1), tempoNormal: tempoSchritt(0), leiser: lautSchritt(1), lauter: lautSchritt(-1) });
