@@ -68,7 +68,7 @@ export class Ansichten {
     const nav = () => { if (wc.isDestroyed()) return; const n = wc.navigationHistory; l.zurueck = n.canGoBack(); l.vor = n.canGoForward(); if (!l.intern && tab()) sp()?.navSpeichern(l.id, { index: Math.min(29, n.getActiveIndex()), entries: n.getAllEntries().slice(Math.max(0, n.getActiveIndex() - 29), n.getActiveIndex() + 11).map(e => ({ url: e.url, title: e.title })) }); };
     L.tasten(wc, () => L.fensterVon(l.id));
     wc.on('did-navigate', (_, u) => { if (l.intern || !wc.getUserAgent) return; const ua = Sitzungen.uaFuer(u); if (wc.getUserAgent() !== ua) wc.setUserAgent(ua); });   // im Seitenskript derselbe Name wie in der Kopfzeile. Nicht frueher: Mitten in einer Weiterleitung stuerzt Electron dabei ab
-    wc.on('did-start-navigation', d => { if (d.isMainFrame && !d.isSameDocument) { l.blockiert = 0; l.sperren = {}; l.popups = []; l.fehler = null; l.bild = null; l.medien = null; l.leser = false; l.lesbar = false; l.pdf = false; l.ueberWeiter = l.ueber ?? l.ueberWeiter; l.ueber = null; l.sprache = null; l.stille = false; l.dialoge = 0; this.fragen = this.fragen.filter(f => f.tab !== l.id || (f.antwort(false), false)); for (const f of L.fenster) if (f.zeigtFehler === l.id) L.fensterNeu(); } });
+    wc.on('did-start-navigation', d => { if (d.isMainFrame && !d.isSameDocument) { l.blockiert = 0; l.sperren = {}; l.popups = []; l.fehler = null; l.bild = null; l.medien = null; l.klang = false; clearTimeout(l.klangUhr); l.klangUhr = null; l.leser = false; l.lesbar = false; l.pdf = false; l.ueberWeiter = l.ueber ?? l.ueberWeiter; l.ueber = null; l.sprache = null; l.stille = false; l.dialoge = 0; this.fragen = this.fragen.filter(f => f.tab !== l.id || (f.antwort(false), false)); for (const f of L.fenster) if (f.zeigtFehler === l.id) L.fensterNeu(); } });
     for (const n of ['did-navigate', 'did-navigate-start']) wc.on(n, () => { l.unterwegs = true; });   // das zweite meldet nur das Handy wc.on('did-start-loading', () => { l.laedt = true; L.sende(); });
     wc.on('did-stop-loading', () => { l.laedt = false; nav(); L.sende(); this.nachbereiten(l, wc); });
     wc.on('did-navigate', (_, url, code) => {
@@ -91,8 +91,10 @@ export class Ansichten {
     });
     wc.on('render-process-gone', (_, d) => { if (d.reason === 'clean-exit') return; l.laedt = false; l.fehler = { art: 'absturz', url: l.url, host: hostVon(l.url), text: d.reason }; L.fensterNeu(); });
     wc.on('unresponsive', () => { l.haengt = true; L.sende(); }); wc.on('responsive', () => { l.haengt = false; L.sende(); });
-    wc.on('audio-state-changed', e => { l.audio = e.audible; L.sende(); });
-    wc.on('media-started-playing', () => { l.medien = 'laeuft'; L.sende(); }); wc.on('media-paused', () => { if (l.medien) l.medien = 'pause'; L.sende(); });
+    // In die Leiste kommt nur, was laenger als fuenf Sekunden zu hoeren ist. Der Ton einer neuen Nachricht ist keine Musik
+    const klang = () => { const an = l.medien === 'laeuft' && (l.audio || l.stumm); if (!an) { clearTimeout(l.klangUhr); l.klangUhr = null; } else if (!l.klang) l.klangUhr ??= setTimeout(() => { l.klangUhr = null; if (this.m.get(l.id) !== l) return; l.klang = true; L.sende(); }, 5000); L.sende(); };
+    wc.on('audio-state-changed', e => { l.audio = e.audible; klang(); });
+    wc.on('media-started-playing', () => { l.medien = 'laeuft'; klang(); }); wc.on('media-paused', () => { if (l.medien) l.medien = 'pause'; klang(); });
     wc.on('focus', () => L.fensterVon(l.id)?.fokusTab(l.id));
     wc.on('input-event', (_, e) => { if (/^(mouseDown|keyDown|rawKeyDown|gestureTap|touchStart)$/.test(e.type)) l.eingabe = Date.now(); if (e.type === 'mouseDown') { l.maus = { x: e.x, y: e.y }; const f = L.fensterVon(l.id); if (f?.fuell) L.fuellZu(f); } });
     wc.on('enter-html-full-screen', () => L.fensterVon(l.id)?.vollbild(l.id)); wc.on('leave-html-full-screen', () => L.fensterVon(l.id)?.vollbild(null));

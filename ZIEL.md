@@ -109,6 +109,19 @@ jedem Aufruf verloren, weil eine Regel der Sperrlisten sie überschrieb (Handy u
 bisher unterdrückte, kann er dafür einmal erscheinen.
 Offen: Kaltstart am Handy. Im Emulator war ein neuer Tab in einem Lauf knapp eine Sekunde schwarz.
 
+## Version 1.3.11
+
+Neu: eigener Farbwähler statt des Chromium-Fensters (`browser/src/ui/farbwahl.js`), Webseiten abdunkeln je Website, abends oder immer (`browser/src/haupt/nacht.js`),
+Erweiterungen nach Namen suchen (am Rechner im Chrome Web Store, am Handy bei Mozilla), Abschnitte in der Farbe ihres Notizbuchs, Auswahl im Notizbuch mit Stift und Finger schieben.
+OneNote: Der Import gehört dem Browser, nicht der Seite. Er lässt sich anhalten und fortsetzen, läuft ohne offenes Notizbuch weiter und legt nichts doppelt an. Beim Beenden von pr01ect stoppt er.
+Easel: Zoomen und Schieben mit zwei Fingern bei jedem Werkzeug; nach einem schnellen Strich ging der nächste Tipp verloren.
+Installer: packt erst alles aus und tauscht dann. Vorher konnte ein Update mit gesperrter `pr01ect.exe` halb fertig bleiben.
+Logos: Offene Tabs behalten ihr Symbol beim Seitenwechsel, etwa nach einer Anmeldung.
+Leiste: Die Medienanzeige kommt erst, wenn ein Tab länger als fünf Sekunden zu hören ist. Vorher erschien sie bei jedem Nachrichtenton.
+Grenzen: Der Chrome Web Store hat keine offene Schnittstelle, die Suche liest seine Seite und fällt aus, wenn Google sie umbaut; die Adresse geht weiter.
+Abdunkeln kehrt die Farben um: Schon dunkle Seiten werden hell, kräftige Bildfarben etwas matter.
+Nicht geprüft: Easel-Zoom, Abdunkeln und Erweiterungssuche am echten Handy, die Pause mit dem echten OneNote (nur mit einem Ersatz).
+
 ## Version 1.3.10
 
 Neu: Google-Anmeldung als erster Schritt beim ersten Start (nur Rechner), „Aus Moodle“ nach Modul, Notizbücher und Abschnitte ganz in ihrer Farbe mit freier Farbwahl.

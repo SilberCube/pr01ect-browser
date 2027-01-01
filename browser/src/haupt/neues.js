@@ -2,6 +2,14 @@
 import { neuer } from '../kern/gefahr.js';
 // Je Punkt: Symbol, Titel, Text am Rechner, Text am Handy (null: gibt es dort nicht)
 export const NEUES = {
+  '1.3.11': [
+    ['mond', 'Webseiten abdunkeln', 'Rechtsklick auf eine Seite, dann „Seite abdunkeln“. Unter „Aussehen“ stellst du es auch für alle Seiten ein, zum Beispiel nur abends.', 'Im Menü auf „Seite abdunkeln“ tippen. Unter „Aussehen“ stellst du es auch für alle Seiten ein, zum Beispiel nur abends.'],
+    ['farbe', 'Farben selbst mischen', 'Die freie Farbauswahl passt jetzt zu pr01ect: Palette, Mischen, Farbwert und Pipette.', 'Die freie Farbauswahl passt jetzt zu pr01ect: Palette, Mischen und Farbwert.'],
+    ['puzzle', 'Erweiterungen nach Namen suchen', 'Die Treffer aus dem Chrome Web Store fügst du direkt aus der Liste hinzu.', 'Die Treffer von Mozilla fügst du direkt aus der Liste hinzu.'],
+    ['heft', 'Notizbuch', 'Eine Auswahl verschiebst du mit Stift oder Finger, und Abschnitte tragen die Farbe ihres Notizbuchs.', 'Eine Auswahl verschiebst du mit Stift oder Finger, und Abschnitte tragen die Farbe ihres Notizbuchs.'],
+    ['runter', 'OneNote-Import mit Pause', 'Du kannst anhalten, fortsetzen und nebenher weiterarbeiten. Was schon da ist, kommt nicht doppelt.', null],
+    ['raster', 'Easel', 'Zwei Finger zoomen und schieben, egal welches Werkzeug gewählt ist.', 'Zwei Finger zoomen und schieben, egal welches Werkzeug gewählt ist.'],
+  ],
   '1.3.10': [
     ['heft', 'Stift schreibt sauberer', 'Striche haben glatte Kanten, und in Schreibschrift verschwinden keine Wörter mehr. Beim Schreiben zeigt ein kleiner Punkt, wo der Stift ist.', 'Striche haben glatte Kanten, und in Schreibschrift verschwinden keine Wörter mehr.'],
     ['farbe', 'Notizbücher in Farbe', 'Die Farbe füllt jetzt das ganze Feld. Unter „Farbe“ wählst du auch eine eigene.', 'Die Farbe füllt jetzt das ganze Feld. Unter „Farbe“ wählst du auch eine eigene.'],

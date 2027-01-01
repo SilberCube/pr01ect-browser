@@ -2296,5 +2296,18 @@
 "Im Hintergrund weiter": "Continue in background",
 "Import: {} von {}": "Import: {} of {}",
 "Der Import aus OneNote ist fertig.": "The OneNote import is finished.",
-"Der Import aus OneNote wartet.": "The OneNote import is waiting."
+"Der Import aus OneNote wartet.": "The OneNote import is waiting.",
+"Rechtsklick auf eine Seite, dann „Seite abdunkeln“. Unter „Aussehen“ stellst du es auch für alle Seiten ein, zum Beispiel nur abends.": "Right-click a page, then “Darken page”. Under “Appearance” you can also set it for all pages, for example only in the evening.",
+"Im Menü auf „Seite abdunkeln“ tippen. Unter „Aussehen“ stellst du es auch für alle Seiten ein, zum Beispiel nur abends.": "Tap “Darken page” in the menu. Under “Appearance” you can also set it for all pages, for example only in the evening.",
+"Farben selbst mischen": "Mix your own colors",
+"Die freie Farbauswahl passt jetzt zu pr01ect: Palette, Mischen, Farbwert und Pipette.": "The color picker now fits pr01ect: palette, mixing, color value and eyedropper.",
+"Die freie Farbauswahl passt jetzt zu pr01ect: Palette, Mischen und Farbwert.": "The color picker now fits pr01ect: palette, mixing and color value.",
+"Erweiterungen nach Namen suchen": "Search extensions by name",
+"Die Treffer aus dem Chrome Web Store fügst du direkt aus der Liste hinzu.": "Add results from the Chrome Web Store straight from the list.",
+"Die Treffer von Mozilla fügst du direkt aus der Liste hinzu.": "Add results from Mozilla straight from the list.",
+"Eine Auswahl verschiebst du mit Stift oder Finger, und Abschnitte tragen die Farbe ihres Notizbuchs.": "Move a selection with pen or finger, and sections take the color of their notebook.",
+"OneNote-Import mit Pause": "OneNote import with pause",
+"Du kannst anhalten, fortsetzen und nebenher weiterarbeiten. Was schon da ist, kommt nicht doppelt.": "Pause, resume and keep working meanwhile. Pages you already have are not imported twice.",
+"Easel": "Easel",
+"Zwei Finger zoomen und schieben, egal welches Werkzeug gewählt ist.": "Two fingers zoom and pan, whatever tool is selected."
 }
