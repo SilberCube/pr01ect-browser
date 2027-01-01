@@ -20,4 +20,6 @@
 "kurse eingang uebung vorlesung uni",
 "moodle verbinden uebung vorlesung uni",
 "select id,name from notizbuch where weg is null order by ort", "select id,buch,name from notizgruppe where weg is null order by ort"
-, "CanIncludeInClipboardHistory", "CanUploadToCloudClipboard", "ExcludeClipboardContentFromMonitorProcessing"]
+, "CanIncludeInClipboardHistory", "CanUploadToCloudClipboard", "ExcludeClipboardContentFromMonitorProcessing",
+". Öffne die Seite dort einmal und hole sie erneut"
+]

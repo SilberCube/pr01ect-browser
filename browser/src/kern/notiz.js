@@ -168,3 +168,5 @@ export function liesTermine(roh, jetzt = Date.now()) {
   }
   return o.sort((a, b) => a.von - b.von);
 }
+// Steht so im Importbericht einer Seite. Daran erkennt „Fehlende Bilder nachholen“, wo noch etwas fehlt
+export const BILDER_FEHLEN = 'Bilder fehlen, weil OneNote sie noch nicht geladen hat';

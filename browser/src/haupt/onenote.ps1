@@ -1,6 +1,7 @@
 # Liest aus dem installierten OneNote. Nur lesende Aufrufe (GetHierarchy, GetPageContent, GetBinaryPageContent), nichts wird veraendert.
+# Mit -NurBilder: nur die Bilder der Seiten, ohne Handschrift und ohne zu warten.
 # Ohne -Ids: Liste aller Notizbuecher. Mit -Ids: je Seite eine XML-Datei, Bilder als eigene Dateien, Handschrift als JSON.
-param([Parameter(Mandatory)][string]$Aus, [string]$Ids)
+param([Parameter(Mandatory)][string]$Aus, [string]$Ids, [switch]$NurBilder)
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'; [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false; $utf = New-Object Text.UTF8Encoding $false
 function Melde($o) { [Console]::Out.WriteLine((ConvertTo-Json $o -Compress)); [Console]::Out.Flush() }
 try { $on = New-Object -ComObject OneNote.Application } catch { Melde @{ fehler = 'kein-onenote'; text = $_.Exception.Message }; exit 2 }
@@ -30,7 +31,7 @@ public static class Tinte {
       # Aufbau und Texterkennung kommen sofort. Handschrift einmal am Stueck: grosse Seiten brauchen dafuer bis zu einer halben Minute.
       [string]$x = ''; $on.GetPageContent($id, [ref]$x, 0); $d = New-Object Xml.XmlDocument; $d.PreserveWhitespace = $true; $d.LoadXml($x); $ink = "//*[local-name()='InkDrawing' or local-name()='InkWord']"
       # Knoten erst sammeln, dann aendern: sonst sucht .NET nach jeder Aenderung von vorn
-      $tinte = @($d.SelectNodes($ink)); if ($tinte.Count) {
+      $tinte = @($d.SelectNodes($ink)); if ($tinte.Count -and !$NurBilder) {
         [string]$y = ''; $on.GetPageContent($id, [ref]$y, 1); $v = New-Object Xml.XmlDocument; $v.LoadXml($y); $voll = @($v.SelectNodes($ink)); $gleich = $voll.Count -eq $tinte.Count
         for ($i = 0; $i -lt $tinte.Count; $i++) {
           $b = ''; if ($gleich -and $voll[$i].GetAttribute('objectID') -eq $tinte[$i].GetAttribute('objectID')) { $q = $voll[$i].SelectSingleNode("*[local-name()='Data']"); if ($q) { $b = $q.InnerText } }
@@ -39,9 +40,9 @@ public static class Tinte {
         }
       }
       # Bilder einzeln. Was OneNote noch nicht aus der Cloud geladen hat, fehlt ohne Hinweis: kurz warten, sonst steht es im Bericht.
-      $bilder = @($d.SelectNodes("//*[local-name()='Image']")); $soll = $bilder.Count; $offen = 0; $k = 0; $bis = [DateTime]::Now.AddSeconds(6)
+      $bilder = @($d.SelectNodes("//*[local-name()='Image']")); $soll = $bilder.Count; $offen = 0; $k = 0; $bis = [DateTime]::Now.AddSeconds($(if ($NurBilder) { 0 } else { 6 }))
       foreach ($e in $bilder) {
-        $c = $e.SelectSingleNode("*[local-name()='CallbackID']"); [string]$b64 = ''; if ($c) { while ($true) { try { $on.GetBinaryPageContent($id, $c.GetAttribute('callbackID'), [ref]$b64) } catch { $b64 = '' }; if ($b64 -or [DateTime]::Now -gt $bis) { break }; Start-Sleep -Milliseconds 500 } }
+        $c = $e.SelectSingleNode("*[local-name()='CallbackID']"); [string]$b64 = ''; if ($c) { while ($true) { try { $on.GetBinaryPageContent($id, $c.GetAttribute('callbackID'), [ref]$b64) } catch { $b64 = '' }; if ($b64 -or $NurBilder -or [DateTime]::Now -gt $bis) { break }; Start-Sleep -Milliseconds 500 } }
         if (!$b64) { $offen++; continue }
         $b = [Convert]::FromBase64String($b64); $s = New-Object IO.MemoryStream (, $b); $datei = "$n-$k.bild"; $k++
         try { $i = [Drawing.Image]::FromStream($s); $w = $i.Width; $h = $i.Height; $r = $i.HorizontalResolution
@@ -50,9 +51,9 @@ public static class Tinte {
         } catch { $offen++ }
       }
       # Anhaenge und Aufnahmen liegen im Zwischenspeicher von OneNote. Hier entsteht nur eine Kopie davon.
-      foreach ($e in @($d.SelectNodes("//*[local-name()='InsertedFile' or local-name()='MediaFile']"))) {
+      if (!$NurBilder) { foreach ($e in @($d.SelectNodes("//*[local-name()='InsertedFile' or local-name()='MediaFile']"))) {
         foreach ($p in $e.GetAttribute('pathCache'), $e.GetAttribute('pathSource')) { if ($p -and [IO.File]::Exists($p) -and (New-Object IO.FileInfo $p).Length -lt 200MB) { try { $datei = "$n-$k.anhang"; $k++; [IO.File]::Copy($p, "$Aus\$datei"); $t = $d.CreateElement('one', 'Data', $d.DocumentElement.NamespaceURI); $t.InnerText = $datei; [void]$e.AppendChild($t); break } catch { } } }
-      }
+      } }
       [IO.File]::WriteAllText("$Aus\$n.xml", $d.OuterXml, $utf); Melde @{ seite = $n; id = $id; soll = $soll; offen = $offen }
     } catch { Melde @{ seite = $n; id = $id; fehler = 'seite'; text = $_.Exception.Message } }
     $n++

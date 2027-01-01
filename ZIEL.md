@@ -114,6 +114,8 @@ Offen: Kaltstart am Handy. Im Emulator war ein neuer Tab in einem Lauf knapp ein
 Neu: eigener Farbwähler statt des Chromium-Fensters (`browser/src/ui/farbwahl.js`), Webseiten abdunkeln je Website, abends oder immer (`browser/src/haupt/nacht.js`),
 Erweiterungen nach Namen suchen (am Rechner im Chrome Web Store, am Handy bei Mozilla), Abschnitte in der Farbe ihres Notizbuchs, Auswahl im Notizbuch mit Stift und Finger schieben.
 OneNote: Der Import gehört dem Browser, nicht der Seite. Er lässt sich anhalten und fortsetzen, läuft ohne offenes Notizbuch weiter und legt nichts doppelt an. Beim Beenden von pr01ect stoppt er.
+„Fehlende Bilder nachholen“ ergänzt nur Bilder auf schon übernommenen Seiten (`L.notizBilderNach`); Eigenes bleibt. OneNote gibt Bilder erst heraus, wenn sie auf dem Rechner liegen:
+Bei einem großen echten Notizbuch kam die ganze Handschrift an, aber kein Bild. Selbst aus der Seite gelöschte Bilder kommen zurück, wenn dort zugleich andere fehlten.
 Easel: Zoomen und Schieben mit zwei Fingern bei jedem Werkzeug; nach einem schnellen Strich ging der nächste Tipp verloren.
 Installer: packt erst alles aus und tauscht dann. Vorher konnte ein Update mit gesperrter `pr01ect.exe` halb fertig bleiben.
 Logos: Offene Tabs behalten ihr Symbol beim Seitenwechsel, etwa nach einer Anmeldung.

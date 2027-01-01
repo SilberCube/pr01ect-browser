@@ -7,7 +7,7 @@ export const NEUES = {
     ['farbe', 'Farben selbst mischen', 'Die freie Farbauswahl passt jetzt zu pr01ect: Palette, Mischen, Farbwert und Pipette.', 'Die freie Farbauswahl passt jetzt zu pr01ect: Palette, Mischen und Farbwert.'],
     ['puzzle', 'Erweiterungen nach Namen suchen', 'Die Treffer aus dem Chrome Web Store fügst du direkt aus der Liste hinzu.', 'Die Treffer von Mozilla fügst du direkt aus der Liste hinzu.'],
     ['heft', 'Notizbuch', 'Eine Auswahl verschiebst du mit Stift oder Finger, und Abschnitte tragen die Farbe ihres Notizbuchs.', 'Eine Auswahl verschiebst du mit Stift oder Finger, und Abschnitte tragen die Farbe ihres Notizbuchs.'],
-    ['runter', 'OneNote-Import mit Pause', 'Du kannst anhalten, fortsetzen und nebenher weiterarbeiten. Was schon da ist, kommt nicht doppelt.', null],
+    ['runter', 'OneNote-Import mit Pause', 'Du kannst anhalten, fortsetzen und nebenher weiterarbeiten. Bilder, die OneNote noch nicht geladen hatte, holst du später nach.', null],
     ['raster', 'Easel', 'Zwei Finger zoomen und schieben, egal welches Werkzeug gewählt ist.', 'Zwei Finger zoomen und schieben, egal welches Werkzeug gewählt ist.'],
   ],
   '1.3.10': [
