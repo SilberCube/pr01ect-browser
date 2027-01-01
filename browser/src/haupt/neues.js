@@ -2,6 +2,14 @@
 import { neuer } from '../kern/gefahr.js';
 // Je Punkt: Symbol, Titel, Text am Rechner, Text am Handy (null: gibt es dort nicht)
 export const NEUES = {
+  '1.3.12': [
+    ['heft', 'Notizbücher anordnen', 'Zieh ein Notizbuch in der Leiste an seinen Platz, oder nimm „Nach oben“ und „Nach unten“ in seinem Menü.', 'Im Menü eines Notizbuchs verschiebst du es mit „Nach oben“ und „Nach unten“.'],
+    ['raster', 'Formen genauer anpassen', 'Kanten lassen sich einzeln ziehen und rasten auf Wunsch am Raster ein. Zum Vergrößern gibt es einen eigenen Griff, und flache Striche wachsen nicht mehr sprunghaft.', 'Kanten lassen sich einzeln ziehen und rasten auf Wunsch am Raster ein. Zum Vergrößern gibt es einen eigenen Griff, und flache Striche wachsen nicht mehr sprunghaft.'],
+    ['pinsel', 'Stift und Leiste', 'Radierst du mit dem Stift oder nimmst sein Lasso, leuchtet das Werkzeug oben in der Leiste auf.', 'Radierst du mit dem Stift oder nimmst sein Lasso, leuchtet das Werkzeug oben in der Leiste auf.'],
+    ['update', 'Abgleich im Blick', 'Unten in der Leiste des Notizbuchs steht, wann zuletzt abgeglichen wurde. Ein Tipp darauf gleicht sofort ab.', 'Unten in der Leiste des Notizbuchs steht, wann zuletzt abgeglichen wurde. Ein Tipp darauf gleicht sofort ab.'],
+    ['runter', 'OneNote-Import macht weiter', 'Beendest du pr01ect mitten im Import, geht er beim nächsten Start von selbst weiter.', null],
+    ['ton', 'Medienanzeige je Webseite aus', 'Rechtsklick auf die Anzeige in der Leiste, und die Webseite erscheint dort nicht mehr. Der Ton läuft weiter.', null],
+  ],
   '1.3.11': [
     ['mond', 'Webseiten abdunkeln', 'Rechtsklick auf eine Seite, dann „Seite abdunkeln“. Unter „Aussehen“ stellst du es auch für alle Seiten ein, zum Beispiel nur abends.', 'Im Menü auf „Seite abdunkeln“ tippen. Unter „Aussehen“ stellst du es auch für alle Seiten ein, zum Beispiel nur abends.'],
     ['farbe', 'Farben selbst mischen', 'Die freie Farbauswahl passt jetzt zu pr01ect: Palette, Mischen, Farbwert und Pipette.', 'Die freie Farbauswahl passt jetzt zu pr01ect: Palette, Mischen und Farbwert.'],

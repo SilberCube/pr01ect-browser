@@ -2338,5 +2338,18 @@
 "{} Minuten": "{} minutes",
 "1 Minute": "1 minute",
 "Der Rechner ist gerade nicht erreichbar.": "The computer cannot be reached right now.",
-"Öffne pr01ect auf dem Handy, dann gleicht es sich ab.": "Open pr01ect on your phone and it will sync."
+"Öffne pr01ect auf dem Handy, dann gleicht es sich ab.": "Open pr01ect on your phone and it will sync.",
+"Notizbücher anordnen": "Arrange notebooks",
+"Zieh ein Notizbuch in der Leiste an seinen Platz, oder nimm „Nach oben“ und „Nach unten“ in seinem Menü.": "Drag a notebook into place in the sidebar, or use “Move up” and “Move down” in its menu.",
+"Im Menü eines Notizbuchs verschiebst du es mit „Nach oben“ und „Nach unten“.": "Move a notebook with “Move up” and “Move down” in its menu.",
+"Formen genauer anpassen": "Adjust shapes more precisely",
+"Kanten lassen sich einzeln ziehen und rasten auf Wunsch am Raster ein. Zum Vergrößern gibt es einen eigenen Griff, und flache Striche wachsen nicht mehr sprunghaft.": "Edges can be dragged one by one and snap to the grid if you like. Resizing has its own handle, and flat strokes no longer grow in leaps.",
+"Stift und Leiste": "Pen and toolbar",
+"Radierst du mit dem Stift oder nimmst sein Lasso, leuchtet das Werkzeug oben in der Leiste auf.": "When you erase or use the lasso with your pen, the tool lights up in the toolbar.",
+"Abgleich im Blick": "Sync at a glance",
+"Unten in der Leiste des Notizbuchs steht, wann zuletzt abgeglichen wurde. Ein Tipp darauf gleicht sofort ab.": "The bottom of the notebook sidebar shows when it last synced. Tap it to sync right away.",
+"OneNote-Import macht weiter": "OneNote import picks up again",
+"Beendest du pr01ect mitten im Import, geht er beim nächsten Start von selbst weiter.": "If you quit pr01ect during an import, it continues by itself at the next start.",
+"Medienanzeige je Webseite aus": "Hide media controls per website",
+"Rechtsklick auf die Anzeige in der Leiste, und die Webseite erscheint dort nicht mehr. Der Ton läuft weiter.": "Right-click the controls in the sidebar and the website no longer shows up there. The sound keeps playing."
 }

@@ -109,6 +109,17 @@ jedem Aufruf verloren, weil eine Regel der Sperrlisten sie überschrieb (Handy u
 bisher unterdrückte, kann er dafür einmal erscheinen.
 Offen: Kaltstart am Handy. Im Emulator war ein neuer Tab in einem Lauf knapp eine Sekunde schwarz.
 
+## Version 1.3.12
+
+Neu im Notizbuch: Notizbücher anordnen (Ziehen am Rechner, „Nach oben“ und „Nach unten“ überall), Kanten von Vielecken einzeln schieben, Ecken und Kanten rasten am Raster ein,
+eigener Griff zum Vergrößern abseits der Eckpunkte. Der Griff folgt dem Weg entlang der Diagonale; vorher verdoppelte sich ein flacher Strich nach wenigen Pixeln.
+Die Leiste zeigt Radierer und Lasso, solange der Stift sie über Taste oder hinteres Ende benutzt.
+Abgleich: Ein Notizbuch im eigenen Fenster zeigt Neues von selbst. Eine Zeile in der Leiste nennt den letzten gelungenen Abgleich; gezählt wird nur, was wirklich übertragen wurde.
+OneNote: Ein laufender Import geht nach einem Neustart von selbst weiter, ein angehaltener wartet.
+Leiste: Die Medienanzeige lässt sich je Webseite abschalten.
+Grenzen: Gleicht der Rechner nur mit dem Handy im WLAN ab, kann er von sich aus nichts anstoßen, das Handy holt. Schräge Kanten und die Achsen von Ellipsen rasten nicht ein.
+Nicht geprüft: die neuen Griffe und die Anzeige der Stifttasten mit echtem Stift und am echten Handy, die Fortsetzung mit dem echten OneNote (nur mit einem Ersatz).
+
 ## Version 1.3.11
 
 Neu: eigener Farbwähler statt des Chromium-Fensters (`browser/src/ui/farbwahl.js`), Webseiten abdunkeln je Website, abends oder immer (`browser/src/haupt/nacht.js`),
