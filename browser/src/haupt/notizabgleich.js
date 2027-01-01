@@ -22,5 +22,8 @@ export function notizAbgleichEin(N) {
       for (const [id, z] of gleich) merk[id] = Math.max(merk[id] ?? 0, z);   // liegt schon so im Ordner
       for (const s of S.db.prepare('select * from notizseite').all()) if (!(merk[s.id] >= s.zeit) || !da.has(s.id + '.seite')) raus(s); S.schreib('notizAbgleich', merk); if (erg.rein) N.geaendert(); return erg;
     } catch (e) { console.error('Notizabgleich:', e.message); return { fehler: e.message }; } finally { dran = false; }
-  }; if (!process.env.PR01ECT_TEST) setInterval(() => L.notizAbgleich(), 60_000).unref?.(); L.s.notizAbgleich = () => L.notizAbgleich(); L.s.notizAbgleichDa = () => !!L.geraete?.an;
+  }; if (!process.env.PR01ECT_TEST) setInterval(() => L.notizAbgleich(), 60_000).unref?.(); L.s.notizAbgleich = () => L.notizAbgleich(); 
+  // Was die Zeile im Notizbuch zeigt. handy: Nur das Handy selbst kann holen, von hier aus geht nichts
+  L.notizLage = { zeit: S.lies('notizAbgleichZeit', null), fehler: null }; L.setzeNotizLage = a => { Object.assign(L.notizLage, a); if ('zeit' in a) S.schreib('notizAbgleichZeit', a.zeit); N.lageNeu(); };
+  L.s.notizAbgleichLage = () => L.geraete?.an ? { ...L.notizLage, handy: !!L.geraete.eigen && !L.wolke?.an && !L.notizNetz } : null;
 }

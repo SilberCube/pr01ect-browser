@@ -8,3 +8,12 @@ test('Im eigenen Fenster', async () => {
   await a.L("L => L.a.notizFenster(L.fenster.find(f => f.art === 'haupt'))"); const t = await bis(() => a.L("L => L.fenster.find(f => f.art === 'mini')?.miniTab"), 'Fenster'); await bis(() => a.js(t, "!!document.querySelector('.baum .buch')"), 'Notizbuch im Fenster');
   await neu('Physik'); await zeigt(t, 'Physik'); assert.deepEqual([...a.fehler, ...b.fehler], []);
 });
+test('Zeile in der Leiste: nur da, wenn abgeglichen wird, zaehlt nur echte Laeufe, nennt den Grund', async () => {
+  const c = await starte(), ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'pr01ect-zeile-')); try {
+    await c.L("L => L.setze('eingerichtet', true)"); const t = await c.oeffne('pr01ect://notizen/'), zeile = () => c.js(t, "document.querySelector('.abgl')?.innerText.trim() ?? null"), klick = () => c.js(t, "document.querySelector('.abgl').click()"), alt = ms => c.L("(L, ms) => L.setzeNotizLage({ zeit: Date.now() - ms })", ms), ist = (x, n) => bis(async () => await zeile() === x, n ?? x, 5000); await bis(() => c.js(t, "!!document.querySelector('.seitl footer')"), 'Leiste'); assert.equal(await zeile(), null, 'ohne Abgleich keine Zeile');
+    assert.equal(await c.L("(L, o) => L.geraete.ein(o, 'langes passwort', 'C')", ordner), 'gut'); await c.L('L => { L.s.notizSchnell({}, null); return L.notizAbgleich(); }'); await ist('Gerade abgeglichen'); if (process.env.BILD) fs.writeFileSync(path.join(process.env.BILD, 'zeile.png'), Buffer.from(await c.L("async (L, i) => (await L.ansichten.wc(i).capturePage()).toPNG().toString('base64')", t), 'base64'));
+    for (const [ms, x] of [[5 * 6e4, 'Abgeglichen vor 5 Minuten'], [61 * 6e4, 'Abgeglichen vor 1 Stunde'], [3 * 864e5, 'Abgeglichen vor 3 Tagen']]) { await alt(ms); await ist(x); } await klick(); await ist('Gerade abgeglichen', 'Klick gleicht ab');
+    await alt(5 * 6e4); fs.renameSync(ordner, ordner + 'x'); fs.writeFileSync(ordner, ''); await klick(); await ist('Kein Abgleich seit 5 Minuten'); assert.ok((await c.js(t, 'document.body.innerText')).includes('Der Ordner ist gerade nicht erreichbar.')); fs.rmSync(ordner); fs.renameSync(ordner + 'x', ordner); await klick(); await ist('Gerade abgeglichen', 'erholt sich');
+    await c.L('L => L.geraete.aus()'); await bis(async () => await zeile() === null, 'Zeile weg'); assert.equal(await c.L("L => L.speicher.lies('notizAbgleichZeit', null)"), null);
+  } finally { await c.zu(); for (const x of [ordner, ordner + 'x']) fs.rmSync(x, { recursive: true, force: true }); }
+});

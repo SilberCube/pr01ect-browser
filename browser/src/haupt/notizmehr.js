@@ -24,7 +24,7 @@ export function mehrEin(N) {
   // Offene Aufgabenlisten kurz nach jeder Aenderung auffrischen
   let aufUhr; N.aufgabenNeu = () => { clearTimeout(aufUhr); aufUhr = setTimeout(() => { for (const t of L.haupt.modell.tabs()) if (t.url.startsWith('pr01ect://aufgaben')) L.ansichten.wc(t.id)?.send('ereignis', { art: 'aufgaben' }); }, 250); aufUhr.unref?.(); };
   // Von woanders geaendert: Ein offenes Notizbuch holt sich den neuen Stand
-  N.geaendert = l => { for (const w of notizbuecher()) if (w !== L.ansichten.wc(l?.id)) w.send('ereignis', { art: 'notizAbgleich' }); };
+  N.geaendert = l => { for (const w of notizbuecher()) if (w !== L.ansichten.wc(l?.id)) w.send('ereignis', { art: 'notizAbgleich' }); }; N.lageNeu = () => { const lage = L.s.notizAbgleichLage(); for (const w of notizbuecher()) w.send('ereignis', { art: 'notizLage', lage }); };
 
   // --- Fassungen: vor der ersten Aenderung nach zehn Minuten Ruhe. Einen Tag lang alle, danach eine je Tag.
   N.stand = (s, immer) => { const l = S.q('select max(zeit) z from notizstand where seite=?').get(s.id).z ?? 0; if (!immer && jetzt() - l < 6e5) return; const d = N.dinge(s.id); if (!d.length) return; stand(s, s.name, '[' + d.join(',') + ']'); const alle = S.q('select id,zeit from notizstand where seite=? order by zeit desc').all(s.id), tage = new Set(); alle.forEach((r, i) => { const alt = jetzt() - r.zeit > N.TAG, t = new Date(r.zeit).toDateString(); if (i > 120 || alt && tage.has(t)) S.q('delete from notizstand where id=?').run(r.id); if (alt) tage.add(t); }); };

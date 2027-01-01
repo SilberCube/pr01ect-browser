@@ -2324,5 +2324,18 @@
 "In der Medienanzeige zeigen": "Show in media controls",
 "Auf {} nicht mehr anzeigen": "Stop showing for {}",
 "Zurückholen kannst du die Anzeige per Rechtsklick auf den Tab.": "Right-click the tab to bring the controls back.",
-"Der Import aus OneNote geht weiter.": "The OneNote import is continuing."
+"Der Import aus OneNote geht weiter.": "The OneNote import is continuing.",
+"Gerade abgeglichen": "Just synced",
+"Noch nicht abgeglichen": "Not synced yet",
+"Wird abgeglichen …": "Syncing …",
+"Abgeglichen vor {}": "Synced {} ago",
+"Kein Abgleich seit {}": "Not synced for {}",
+"{} Tagen": "{} days",
+"1 Tag": "1 day",
+"{} Stunden": "{} hours",
+"1 Stunde": "1 hour",
+"{} Minuten": "{} minutes",
+"1 Minute": "1 minute",
+"Der Rechner ist gerade nicht erreichbar.": "The computer cannot be reached right now.",
+"Öffne pr01ect auf dem Handy, dann gleicht es sich ab.": "Open pr01ect on your phone and it will sync."
 }
