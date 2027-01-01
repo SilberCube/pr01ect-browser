@@ -48,5 +48,7 @@ body{background:var(--flaeche)}#app{display:flex}button{font:inherit}
 .manm{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding:14px 16px;border-radius:12px;background:var(--linie)}.manm div{flex:1}
 
 .baum .buch{--b:var(--bf,var(--f));background:var(--b);color:var(--bt,var(--auf));margin:4px 0}.baum .buch:hover{background:color-mix(in srgb,var(--b) 88%,var(--bt,var(--auf)))}.baum .buch .n{min-height:34px}.baum .buch .n,.baum .buch .mehr{color:inherit}.baum .buch .mehr:hover{background:color-mix(in srgb,currentColor 18%,transparent)}.baum .buch :focus-visible{outline-color:currentColor;outline-offset:-3px}.baum .buch[data-ab=in]{box-shadow:inset 0 0 0 2px var(--bt,var(--auf))}
+/* Abschnitte, Gruppen und Seiten tragen die Farbe ihres Notizbuchs, nicht die des Bereichs */
+.baum .kf{--f:var(--kf);--y:var(--kf);--a:var(--kf)}.dunkel .baum .kf{--y:color-mix(in srgb,var(--kf) 80%,#fff);--a:var(--y)}
 .baum .bunt{background:color-mix(in srgb,var(--bf) 20%,transparent);margin:2px 0}.baum .bunt:hover{background:color-mix(in srgb,var(--bf) 32%,transparent)}
 .auswahl .frei{gap:8px;min-height:32px;padding:4px 11px;border-radius:8px;cursor:pointer}.auswahl .frei:hover,.auswahl .frei:focus-within{background:var(--linie)}.auswahl .frei input{appearance:none;width:15px;height:15px;padding:0;border:0;border-radius:50%;background:conic-gradient(#e0245e,#e8730c,#ffd400,#138a52,#0f6bff,#7b00ff,#e0245e);cursor:pointer;outline:0}.auswahl .frei input::-webkit-color-swatch-wrapper{display:none}

@@ -2253,5 +2253,10 @@
 "Türkis": "Turquoise",
 "Farbwert": "Color value",
 "Sättigung und Helligkeit": "Saturation and brightness",
-"Farbe vom Bildschirm nehmen": "Pick a color from the screen"
+"Farbe vom Bildschirm nehmen": "Pick a color from the screen",
+"Import angehalten": "Import paused",
+"Hier beenden": "Stop here",
+"OneNote antwortet nicht mehr. Öffne es einmal und setze dann fort. Was schon übernommen ist, bleibt da.": "OneNote stopped responding. Open it once, then resume. Everything already imported stays.",
+"Was schon übernommen ist, bleibt da. Du kannst jetzt fortsetzen oder später über „Aus OneNote holen“ weitermachen.": "Everything already imported stays. Resume now, or continue later with “Import from OneNote”.",
+"{} neu, {} schon übernommen": "{} new, {} already imported"
 }
