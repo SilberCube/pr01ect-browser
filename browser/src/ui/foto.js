@@ -1,5 +1,5 @@
 // Bildschirmfoto: zuschneiden, Pfeil, Rahmen, Stift, Text, unkenntlich machen
-import { html, render, T as Ue } from './preact.js'; import { I, farbklasse } from './teile.js';
+import { html, render, T as Ue } from './preact.js'; import './farbwahl.js'; import { I, farbklasse } from './teile.js';
 const { ruf } = window.pr01ect, $ = i => document.getElementById(i), c = $('bild'), x = c.getContext('2d', { willReadFrequently: true }); document.documentElement.classList.add(farbklasse('violett'));
 const S = { w: 'schnitt', farbe: '#7b00ff', dicke: 4, zurueck: [], text: '' }; let start = null, basis = null, uhr;
 const melde = (t, ms = 3000) => { $('melde').textContent = Ue(t); clearTimeout(uhr); if (ms) uhr = setTimeout(() => { $('melde').textContent = ''; }, ms); }, setze = o => { Object.assign(S, o); zeichne(); };

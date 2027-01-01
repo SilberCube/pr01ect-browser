@@ -1,5 +1,5 @@
 // PDF markieren, beschriften, unterschreiben und Formulare ausfuellen. Anzeige und Speichern: Mozillas pdf.js
-import { html, render, T as Ue } from './preact.js'; import { I, farbklasse } from './teile.js';
+import { html, render, T as Ue } from './preact.js'; import './farbwahl.js'; import { I, farbklasse } from './teile.js';
 const { ruf } = window.pr01ect, id = new URLSearchParams(location.search).get('id'), $ = i => document.getElementById(i); document.documentElement.classList.add(farbklasse('violett'));
 const p = globalThis.pdfjsLib = await import('./lib/build/pdf.min.mjs'), V = await import('./lib/web/pdf_viewer.mjs'); p.GlobalWorkerOptions.workerSrc = 'lib/build/pdf.worker.min.mjs';
 const A = p.AnnotationEditorType, W = p.AnnotationEditorParamsType, FARBEN = ['#ffe066', '#b2f2bb', '#a5d8ff', '#ffc9de', '#d0b0ff'];
