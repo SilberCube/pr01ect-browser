@@ -1,6 +1,7 @@
 // Easel mit Maus, Finger und Tastatur: zoomen, schieben, treffen, schreiben, rueckgaengig
 import { test, before, after, beforeEach } from 'node:test'; import assert from 'node:assert/strict'; import { starte, bis, pause } from '../werkzeuge/start.js';
-let g, id, flaeche; before(async () => { g = await starte(); await g.L("L => { L.setze('eingerichtet', true); L.letztes.schliesseOverlay(); }"); }); after(async () => { await g?.zu(); });
+// Klein wie auf den Rechnern von GitHub: Unter y = 600 liegt dort schon die Werkzeugleiste
+let g, id, flaeche; before(async () => { g = await starte(); await g.L("L => { L.setze('eingerichtet', true); L.letztes.schliesseOverlay(); L.letztes.win.setSize(1024, 728); }"); }); after(async () => { await g?.zu(); });
 const js = c => g.js(id, c), cdp = (m, p) => g.L('async (L, a) => { const d = L.ansichten.wc(a.id).debugger; if (!d.isAttached()) d.attach(); return d.sendCommand(a.m, a.p); }', { id, m, p });
 const maus = async (...l) => { for (const [type, x, y, k = 1] of l) { await cdp('Input.dispatchMouseEvent', { type: { ab: 'mousePressed', zu: 'mouseMoved', auf: 'mouseReleased' }[type], x, y, button: 'left', buttons: type === 'auf' ? 0 : 1, clickCount: k }); await pause(20); } await pause(60); }, zieh = (a, b) => maus(['ab', ...a], ['zu', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2], ['zu', ...b], ['auf', ...b]), klick = (x, y) => maus(['ab', x, y], ['auf', x, y]);
 const beruehre = async (type, ...l) => { await cdp('Input.dispatchTouchEvent', { type: 'touch' + type, touchPoints: l.map(([x, y], id) => ({ x, y, id })) }); await pause(30); }, tipp = async (x, y) => { await beruehre('Start', [x, y]); await beruehre('End'); await pause(120); };
@@ -12,11 +13,11 @@ test('Zwei Finger zoomen um ihre Mitte und schieben, mit jedem Werkzeug und ohne
   await wz('Rechteck'); await zieh([400, 300], [500, 400]); const vor = await kasten();
   await spreize([400, 350], [500, 350], [350, 350], [550, 350]); nah(await zoom(), 200, 6, 'doppelt so weit'); const k = await kasten(); nah((k[0] + k[2]) / 2, (vor[0] + vor[2]) / 2, 8, 'Mitte bleibt'); nah(k[2] - k[0], 2 * (vor[2] - vor[0]), 14, 'doppelt so breit');
   for (const w of ['Stift', 'Rechteck', 'Text', 'Notizzettel', 'Auswählen', 'Verschieben']) { await wz(w); const a = await kasten(), z = await zoom(); await spreize([300, 500], [400, 500], [340, 540], [440, 540]); const b = await kasten(); assert.equal(await zahl(), 1, w + ' hinterlaesst nichts'); nah(b[0] - a[0], 40, 4, w + ' schiebt'); nah(b[1] - a[1], 40, 4, w + ' schiebt'); nah(await zoom(), z, 2, w + ' zoomt nicht mit'); await spreize([340, 540], [440, 540], [300, 500], [400, 500]); }
-  await spreize([450, 350], [450, 380], [450, 120], [450, 690], 10); assert.equal(await zoom(), 500, 'Anschlag'); await spreize([450, 120], [450, 690], [450, 390], [450, 420], 10); assert.ok(await zoom() < 60, 'wieder klein');
+  await spreize([450, 350], [450, 380], [450, 120], [450, 580], 10); assert.equal(await zoom(), 500, 'Anschlag'); await spreize([450, 120], [450, 580], [450, 390], [450, 420], 10); assert.ok(await zoom() < 60, 'wieder klein');
 });
 test('Mit einem Finger: zeichnen, auswaehlen, zweiter Tipp schreibt weiter', async () => {
   await wz('Stift'); await beruehre('Start', [300, 300]); for (let i = 1; i < 9; i++) await beruehre('Move', [300 + i * 20, 300 + i * 5]); await beruehre('End'); assert.equal(await zahl(), 1);
-  await wz('Notizzettel'); await tipp(500, 500); assert.equal(await js("document.activeElement.localName"), 'textarea'); await cdp('Input.insertText', { text: 'Hallo' }); await wz('Auswählen'); await tipp(250, 600); assert.equal(await js("!!document.querySelector('textarea')"), false); assert.equal(await an(), 0);
+  await wz('Notizzettel'); await tipp(500, 500); assert.equal(await js("document.activeElement.localName"), 'textarea'); await cdp('Input.insertText', { text: 'Hallo' }); await wz('Auswählen'); await tipp(250, 450); assert.equal(await js("!!document.querySelector('textarea')"), false); assert.equal(await an(), 0);
   await tipp(500, 500); assert.equal(await an(), 1); assert.equal(await js("!!document.querySelector('textarea')"), false, 'erster Tipp waehlt'); await pause(600); await tipp(500, 500); assert.equal(await js("document.activeElement.value"), 'Hallo', 'zweiter Tipp schreibt');
 });
 test('Pfeil nach links oben: Rahmen und Griff liegen am Pfeil', async () => {
