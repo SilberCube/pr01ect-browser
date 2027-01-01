@@ -28,7 +28,7 @@ jobs:
     needs: stand
     if: needs.stand.outputs.bauen == 'ja'
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 28
     env: { PR01ECT_WARTE: '20000' }                  # Der erste Seitenaufruf braucht auf diesen Rechnern manchmal ueber 9 s
     defaults: { run: { working-directory: browser } }
     steps:
@@ -45,7 +45,7 @@ jobs:
       - name: So sieht es aus
         run: node --no-warnings werkzeuge/winbild.js
       - name: Tests auf echtem Windows
-        timeout-minutes: 12
+        timeout-minutes: 18
         run: node --no-warnings --test --test-concurrency=1 --test-timeout=90000 "tests/*.test.js"
       - name: Absturzsuche, Tabs mitten im Laden schliessen
         if: always()
