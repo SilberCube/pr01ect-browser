@@ -31,6 +31,7 @@ export function erweitere(L) {
       if (k === 'autostart' && process.platform !== 'linux' && app.isPackaged) app.setLoginItemSettings({ openAtLogin: this.einst.autostart });
       if (k === 'sprachen') for (const s of this.sitzungen.alle.values()) try { s.setSpellCheckerLanguages(this.einst.sprachen); } catch { /* nicht verfuegbar */ }
       if (k === 'regeln') this.schutz.eigene(this.einst.regeln); if (k === 'zoomStandard') for (const l of this.ansichten.m.values()) this.ansichten.wc(l.id)?.setZoomLevel(this.zoomFuer(l.ktx, hostVon(l.url ?? '')));
+      if (k?.startsWith('dunkel')) this.dunkelPruefen(true);
       if (k === 'schmal' || k === 'zeile') for (const f of this.fenster) f.layout();
     },
     route(url) { if (!web(url)) return null; const h = hostVon(url), r = this.einst.routen.find(r => h === r.host || h.endsWith('.' + r.host)); return r && this.haupt.modell.bereich(r.bereich) ? r.bereich : null; },

@@ -21,6 +21,13 @@ export function packeAus(b, ziel) {
 export const trifft = (muster, adresse) => { let u; try { u = new URL(adresse); } catch { return false; } return [muster].flat().some(m => { if (m === '<all_urls>') return /^(https?|file|ftp):$/.test(u.protocol); const z = /^(\*|[a-z-]+):\/\/([^/]*)(\/.*)$/.exec(String(m)); if (!z) return false; const [, art, host, pfad] = z;
   return (art === '*' ? /^https?:$/.test(u.protocol) : art + ':' === u.protocol) && (host === '*' || (host.startsWith('*.') ? ('.' + u.hostname).endsWith(host.slice(1)) : host === u.hostname || host === u.host)) && stueckweise(pfad, u.pathname + u.search); }); };
 const stueckweise = (m, t) => { const [erst, ...rest] = m.split('*'); if (!rest.length) return m === t; if (!t.startsWith(erst)) return false; let i = erst.length; const letzt = rest.pop(); for (const r of rest) { const j = t.indexOf(r, i); if (j < 0) return false; i = j + r.length; } return t.length - letzt.length >= i && t.endsWith(letzt); };
+// Treffer aus der Suchseite des Chrome Web Store: Die Daten stehen dort als JSON im Quelltext. null: Die Seite sieht anders aus als erwartet
+export function liesSuche(html) {
+  const o = new Map(); let da = false; const geh = x => { if (!Array.isArray(x)) return; if (typeof x[0] !== 'string' || !/^[a-p]{32}$/.test(x[0]) || typeof x[2] !== 'string') return x.forEach(geh);
+    if (!o.has(x[0])) o.set(x[0], { id: x[0], name: x[2].slice(0, 80), text: typeof x[6] === 'string' ? x[6].replace(/\s+/g, ' ').slice(0, 200) : '', bild: /^https:\/\/lh3\.googleusercontent\.com\/[\w-]+$/.test(x[1]) ? x[1] : null, sterne: x[4] > 0 && Number(x[3]) || 0, nutzer: Number(x[14]) || 0 }); };
+  for (const m of String(html).matchAll(/AF_initDataCallback\(\{key: '[^']*', hash: '[^']*', data:([\s\S]*?), sideChannel: \{\}\}\);/g)) try { const d = JSON.parse(m[1]); da = true; geh(d); } catch { /* anderer Block */ }
+  return da ? [...o.values()].slice(0, 20) : null;
+}
 export function liesManifest(o) {
   const m = JSON.parse(fs.readFileSync(path.join(o, 'manifest.json'), 'utf8').replace(/^\uFEFF/, '')); let t = {}; for (const s of ['de', m.default_locale, 'en']) try { t = JSON.parse(fs.readFileSync(path.join(o, '_locales', s, 'messages.json'), 'utf8').replace(/^\uFEFF/, '')); break; } catch { /* naechste Sprache */ }
   const klein = Object.fromEntries(Object.entries(t).map(([k, v]) => [k.toLowerCase(), v.message])), text = s => String(s ?? '').replace(/__MSG_(\w+)__/g, (_, k) => klein[k.toLowerCase()] ?? k); const a = m.action ?? m.browser_action ?? {};

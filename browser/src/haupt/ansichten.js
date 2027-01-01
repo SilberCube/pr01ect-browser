@@ -1,6 +1,6 @@
 // Verwaltet die echten Chromium-Ansichten hinter den Tabs: erzeugen, laden, schlafen legen, aufwecken.
 import { WebContentsView, dialog, nativeTheme } from 'electron'; import path from 'node:path'; import fs from 'node:fs'; import { randomUUID } from 'node:crypto';
-import { hostVon, kurz, mitWww } from '../kern/adresse.js'; import { boostCss, boostJs } from '../kern/boost.js'; import { Sitzungen } from './sitzungen.js'; import { SEITENTEXT, BERUEHRT, VERGLEICH, RAHMEN, leser } from './skripte.js';
+import { hostVon, kurz, mitWww } from '../kern/adresse.js'; import { boostCss, boostJs, dunkelFuer } from '../kern/boost.js'; import { Sitzungen } from './sitzungen.js'; import { SEITENTEXT, BERUEHRT, VERGLEICH, RAHMEN, leser } from './skripte.js';
 const PRE = n => path.join(import.meta.dirname, '../preload', n), WELT = 991; export { WELT };
 export const BOX = (L, o) => ({ ...o, message: L.T(o.message), ...(o.detail && { detail: L.T(o.detail) }), buttons: o.buttons.map(b => L.T(b)) });
 export const intern = url => /^pr01ect:/i.test(url);
@@ -144,7 +144,9 @@ export class Ansichten {
   boostSkript(l) { const wc = l.view?.webContents, h = hostVon(l.url ?? ''), js = !l.intern && wc && !wc.isDestroyed() && /^https?:/.test(l.url) ? boostJs(this.L.boostVon(l.ktx, h), h) : ''; if (js) wc.executeJavaScriptInIsolatedWorld(1008, [{ code: js }]).then(f => { l.boostFehler = f || null; }, () => {}); }
   async boostAnwenden(l) {
     const wc = l.view?.webContents; if (!wc || wc.isDestroyed() || l.intern) return; const alt = l.boostKey; l.boostKey = null; if (alt) wc.removeInsertedCSS(alt).catch(() => {});
-    const css = boostCss(l.boostVorschau ?? this.L.boostVon(l.ktx, hostVon(l.url))); if (css) l.boostKey = await wc.insertCSS(css, { cssOrigin: 'user' }).catch(() => null);
+    const nr = l.boostNr = (l.boostNr ?? 0) + 1, b = l.boostVorschau ?? this.L.boostVon(l.ktx, hostVon(l.url)), e = /^https?:/.test(l.url) ? this.L.einst : null, css = boostCss(b, e), nacht = !!e && e.dunkelArt !== 'dimmen' && dunkelFuer(b, e);
+    if (nacht !== !!l.nacht) { l.nacht = nacht; l.view.setBackgroundColor?.(nacht ? '#141414' : '#ffffff'); }   // kein weisser Blitz zwischen zwei Seiten
+    if (!css) return; const k = await wc.insertCSS(css, { cssOrigin: 'user' }).catch(() => null); if (l.boostNr === nr) l.boostKey = k; else if (k && !wc.isDestroyed()) wc.removeInsertedCSS(k).catch(() => {});   // inzwischen kam schon die naechste Aenderung
   }
   skript(id, code, welt = true) { const wc = this.wc(id); return wc ? (welt ? wc.executeJavaScriptInIsolatedWorld(WELT, [{ code }], true) : wc.executeJavaScript(code, true)).catch(() => null) : Promise.resolve(null); }
   get leseCode() { return this.leseCodeMerk ??= fs.readFileSync(path.join(import.meta.dirname, '../../node_modules/@mozilla/readability/Readability.js'), 'utf8').replace(/if \(typeof module[\s\S]*$/, ''); }

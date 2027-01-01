@@ -56,3 +56,5 @@ ol.weg{list-style:none;margin:0 0 18px;padding:0;pointer-events:auto;animation:n
 
 /* Aufgaben */
 .aufg h3{margin-top:20px}.auf1 .m{justify-content:flex-start;text-align:left;min-height:32px;white-space:normal;line-height:1.4}.auf1 input[type=checkbox]{appearance:none;width:20px;height:20px;margin:0;border:1.75px solid var(--t2);border-radius:4px;flex:none;cursor:pointer;display:grid;place-items:center}.auf1 input:checked{background:var(--f);border-color:var(--f)}.auf1 input:checked:after{content:"";width:9px;height:5px;border:solid var(--auf);border-width:0 0 2px 2px;rotate:-45deg;translate:0 -1px}.auf1:has(input:checked) .m{color:var(--t2);text-decoration:line-through}
+/* Treffer aus dem Chrome Web Store */
+.zeile.erwt{justify-content:flex-start;gap:14px}.erwt>img,.erwt>i{width:36px;height:36px;border-radius:8px;flex:none;display:grid;place-items:center;object-fit:contain}.zeile.erwt>div{flex:1;min-width:0}
