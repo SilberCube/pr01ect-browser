@@ -73,7 +73,9 @@ export class Ansichten {
     wc.on('did-stop-loading', () => { l.laedt = false; nav(); L.sende(); this.nachbereiten(l, wc); });
     wc.on('did-navigate', (_, url, code) => {
       if (l.grund && !l.intern) { l.grund = false; l.view?.setBackgroundColor('#ffffff'); }   // Seiten ohne eigenen Hintergrund erwarten Weiss
-      if (l.www) { const n = wc.navigationHistory, i = n.getActiveIndex() - 1; if (i >= 0 && n.getEntryAtIndex(i)?.url === l.www.alt) n.removeEntryAtIndex(i); } l.url = url; l.www = null; l.festgelegt = true; l.icon = null; { const f = L.fensterVon(l.id); if (f?.fuell?.l === l) L.fuellZu(f); } L.sitzungen.angehoben.delete(wc.id); setze({ url, icon: null, zuletzt: tab()?.zuletzt }); nav();
+      // Nicht jede Seite meldet ihr Symbol nach jedem Wechsel neu, etwa nach einer Anmeldung. Bis dahin gilt das bisherige derselben Website oder ihr gespeichertes Logo
+      const vor = tab() ?? l, symbol = vor.icon && hostVon(vor.url ?? '') === hostVon(url) ? vor.icon : sp()?.logo(url) ?? null;
+      if (l.www) { const n = wc.navigationHistory, i = n.getActiveIndex() - 1; if (i >= 0 && n.getEntryAtIndex(i)?.url === l.www.alt) n.removeEntryAtIndex(i); } l.url = url; l.www = null; l.festgelegt = true; l.icon = symbol; { const f = L.fensterVon(l.id); if (f?.fuell?.l === l) L.fuellZu(f); } L.sitzungen.angehoben.delete(wc.id); setze({ url, icon: symbol, zuletzt: tab()?.zuletzt }); nav();
       if (/^https?:/.test(url)) { if (code < 400) { sp()?.besuch(url, ''); L.spurNach(l, url); } wc.setZoomLevel(L.zoomFuer(l.ktx, hostVon(url))); this.boostAnwenden(l); const k = L.sitzungen.ausnahme(url, l.ktx) ? null : L.schutz.kosmetik(url); if (k?.css) wc.insertCSS(k.css, { cssOrigin: 'user' }).catch(() => {}); }
     });
     wc.on('dom-ready', () => { this.boostSkript(l); L.markenZeigen(l); });
