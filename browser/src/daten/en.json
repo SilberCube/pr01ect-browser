@@ -2366,5 +2366,20 @@
 "In Ordner legen …": "Put in a folder …",
 "In Ordner legen": "Put in a folder",
 "Ganzes Notizbuch öffnen": "Open the whole notebook",
-"Diesen Teil gibt es nicht mehr.": "This part no longer exists."
+"Diesen Teil gibt es nicht mehr.": "This part no longer exists.",
+"Notizbuch im Ordner": "Notebooks in folders",
+"Rechtsklick auf ein Notizbuch oder einen Abschnitt, dann „In Ordner legen“: So liegt dein Fach direkt im passenden Bereich. Links von dort öffnen sich außerhalb.": "Right-click a notebook or section and choose “Put in a folder”: your subject then sits right in the matching space. Links from there open outside it.",
+"PDF-Blätter frei anordnen": "Arrange PDF sheets freely",
+"Eingefügte Blätter verschiebst und vergrößerst du nach einem Klick, auch mehrere zugleich. Deine Schrift darauf geht mit.": "Move and resize inserted sheets after one click, even several at once. Your writing on them moves along.",
+"Eingefügte Blätter verschiebst und vergrößerst du nach einem Tipp, auch mehrere zugleich. Deine Schrift darauf geht mit.": "Move and resize inserted sheets after one tap, even several at once. Your writing on them moves along.",
+"Dateien ins Notizbuch ziehen": "Drag files into the notebook",
+"PDFs und Bilder legst du einfach auf einer Seite ab, auch mehrere auf einmal.": "Just drop PDFs and images on a page, even several at once.",
+"Einrasten mit Stift und Finger": "Snapping with pen and finger",
+"Ecken greifst du leichter, und gezeichnete Formen rasten ein. Der Schalter dafür sitzt jetzt direkt an der ausgewählten Form.": "Corners are easier to grab, and drawn shapes snap to the grid. The switch now sits right at the selected shape.",
+"Schärferer Export": "Sharper export",
+"Handschrift bleibt im PDF auch stark vergrößert glatt.": "Handwriting in PDFs stays smooth even when zoomed in far.",
+"Schrift und Radierer": "Text and eraser",
+"Die Schriftgröße änderst du jetzt auch in Tabellen, und aus Formen radierst du einzelne Stücke.": "You can now change the font size in tables too, and erase single pieces of shapes.",
+"Passwörter per Klick": "Passwords with a click",
+"Ein vorgeschlagenes Passwort lässt sich wieder mit der Maus einsetzen.": "A suggested password can be filled in with the mouse again."
 }

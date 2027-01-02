@@ -2,6 +2,15 @@
 import { neuer } from '../kern/gefahr.js';
 // Je Punkt: Symbol, Titel, Text am Rechner, Text am Handy (null: gibt es dort nicht)
 export const NEUES = {
+  '1.3.13': [
+    ['ordner', 'Notizbuch im Ordner', 'Rechtsklick auf ein Notizbuch oder einen Abschnitt, dann „In Ordner legen“: So liegt dein Fach direkt im passenden Bereich. Links von dort öffnen sich außerhalb.', null],
+    ['heft', 'PDF-Blätter frei anordnen', 'Eingefügte Blätter verschiebst und vergrößerst du nach einem Klick, auch mehrere zugleich. Deine Schrift darauf geht mit.', 'Eingefügte Blätter verschiebst und vergrößerst du nach einem Tipp, auch mehrere zugleich. Deine Schrift darauf geht mit.'],
+    ['runter', 'Dateien ins Notizbuch ziehen', 'PDFs und Bilder legst du einfach auf einer Seite ab, auch mehrere auf einmal.', null],
+    ['raster', 'Einrasten mit Stift und Finger', 'Ecken greifst du leichter, und gezeichnete Formen rasten ein. Der Schalter dafür sitzt jetzt direkt an der ausgewählten Form.', 'Ecken greifst du leichter, und gezeichnete Formen rasten ein. Der Schalter dafür sitzt jetzt direkt an der ausgewählten Form.'],
+    ['pinsel', 'Schärferer Export', 'Handschrift bleibt im PDF auch stark vergrößert glatt.', 'Handschrift bleibt im PDF auch stark vergrößert glatt.'],
+    ['farbe', 'Schrift und Radierer', 'Die Schriftgröße änderst du jetzt auch in Tabellen, und aus Formen radierst du einzelne Stücke.', 'Die Schriftgröße änderst du jetzt auch in Tabellen, und aus Formen radierst du einzelne Stücke.'],
+    ['schluessel', 'Passwörter per Klick', 'Ein vorgeschlagenes Passwort lässt sich wieder mit der Maus einsetzen.', null],
+  ],
   '1.3.12': [
     ['heft', 'Notizbücher anordnen', 'Zieh ein Notizbuch in der Leiste an seinen Platz, oder nimm „Nach oben“ und „Nach unten“ in seinem Menü.', 'Im Menü eines Notizbuchs verschiebst du es mit „Nach oben“ und „Nach unten“.'],
     ['raster', 'Formen genauer anpassen', 'Kanten lassen sich einzeln ziehen und rasten auf Wunsch am Raster ein. Zum Vergrößern gibt es einen eigenen Griff, und flache Striche wachsen nicht mehr sprunghaft.', 'Kanten lassen sich einzeln ziehen und rasten auf Wunsch am Raster ein. Zum Vergrößern gibt es einen eigenen Griff, und flache Striche wachsen nicht mehr sprunghaft.'],

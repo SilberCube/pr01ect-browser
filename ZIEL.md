@@ -109,6 +109,15 @@ jedem Aufruf verloren, weil eine Regel der Sperrlisten sie überschrieb (Handy u
 bisher unterdrückte, kann er dafür einmal erscheinen.
 Offen: Kaltstart am Handy. Im Emulator war ein neuer Tab in einem Lauf knapp eine Sekunde schwarz.
 
+## Version 1.3.13
+
+Neu im Notizbuch: Notizbuch oder Abschnitt fest in einem Ordner (nur Rechner; angehefteter Tab mit `?nur=`, wach ist nur, was zu sehen ist), Dateien ablegen mit Vorschau,
+feste PDF-Blätter schieben, vergrößern und gemeinsam auswählen samt der Schrift darauf, Schriftgröße auch in Tabellen, Teilradieren in Formen.
+Raster: größere Greifflächen für Stift und Finger, Schalter an der Auswahl, gezeichnete Formen rasten ein. Der Schalter gilt je Gerät und ist anfangs aus.
+Ausgabe: glatte Kurven im PDF, „Auf Papier drucken“ und „Als PDF speichern“ getrennt. Der Windows-Drucker „Print to PDF“ macht aus der Seite weiter ein Bild.
+Behoben: Passwort-Vorschlag per Maus, Kurs ins Notizbuch im Rechtsklickmenü des Tabs, Name eines neuen Ordners sofort tippbar.
+Nicht geprüft: echter Stift, echtes Handy, Ziehen aus dem echten Explorer. Stift und Finger liefen nur als nachgestellte Eingaben.
+
 ## Version 1.3.12
 
 Neu im Notizbuch: Notizbücher anordnen (Ziehen am Rechner, „Nach oben“ und „Nach unten“ überall), Kanten von Vielecken einzeln schieben, Ecken und Kanten rasten am Raster ein,

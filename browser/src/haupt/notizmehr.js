@@ -24,6 +24,9 @@ export function mehrEin(N) {
   // Offene Aufgabenlisten kurz nach jeder Aenderung auffrischen
   let aufUhr; N.aufgabenNeu = () => { clearTimeout(aufUhr); aufUhr = setTimeout(() => { for (const t of L.haupt.modell.tabs()) if (t.url.startsWith('pr01ect://aufgaben')) L.ansichten.wc(t.id)?.send('ereignis', { art: 'aufgaben' }); }, 250); aufUhr.unref?.(); };
   // Von woanders geaendert: Ein offenes Notizbuch holt sich den neuen Stand
+  // Zwei Ansichten nebeneinander (Abschnitt im Ordner und ganzes Notizbuch): Was in der einen geschieht, holt sich die andere kurz danach
+  const INHALT = /^notiz(Aendern|FassungHer|VorlageAuf)$/, BAUM = /^notiz(Name|Neu|Schnell|Weg|Zurueck|Farbe|Lege|Ordne|Sortiere|Stern|Tiefe|Vereine|Kopie|Schloss)$/, neben = new Map();
+  L.notizDanebenNeu = (l, name, id, r) => { if (!INHALT.test(name) && !BAUM.test(name) || notizbuecher().length < 2) return; Promise.resolve(r).then(() => { const k = neben.get(l.id) ?? { seiten: new Set() }; neben.set(l.id, k); if (INHALT.test(name)) k.seiten.add(name === 'notizVorlageAuf' ? null : String(id)); clearTimeout(k.uhr); k.uhr = setTimeout(() => { neben.delete(l.id); for (const w of notizbuecher()) if (w !== L.ansichten.wc(l.id)) w.send('ereignis', { art: 'notizDaneben', seiten: [...k.seiten] }); }, 300); k.uhr.unref?.(); }, () => {}); };
   N.geaendert = l => { for (const w of notizbuecher()) if (w !== L.ansichten.wc(l?.id)) w.send('ereignis', { art: 'notizAbgleich' }); }; N.lageNeu = () => { const lage = L.s.notizAbgleichLage(); for (const w of notizbuecher()) w.send('ereignis', { art: 'notizLage', lage }); };
 
   // --- Fassungen: vor der ersten Aenderung nach zehn Minuten Ruhe. Einen Tag lang alle, danach eine je Tag.

@@ -164,7 +164,7 @@ const L = {
       const f = this.fenster.find(f => f.ui === e.sender || f.overlay.webContents === e.sender || f.spaehView?.webContents === e.sender || f.peekRahmen?.webContents === e.sender); if (f) { if (Object.hasOwn(this.o, name)) return this.o[name](f, ...x); if (Object.hasOwn(this.a, name)) return this.a[name](f, ...x); throw Error('unbekannt: ' + name); }
       const l = this.ansichten.vonWc(e.sender.id); if (!l?.intern || !Object.hasOwn(this.s, name)) throw Error('verboten');
       const seite = new URL(e.senderFrame.url).host; if ((['pdf', 'foto', 'druck'].includes(seite) || /^(pdf|foto|druck)[A-Z]/.test(name)) && !name.startsWith(seite)) throw Error('verboten');   // Seiten, die Fremdes anzeigen, duerfen nur ihr eigenes
-      return this.s[name](l, ...x);
+      const r = this.s[name](l, ...x); if (seite === 'notizen') this.notizDanebenNeu?.(l, name, x[0], r); return r;
     });
   },
 };
