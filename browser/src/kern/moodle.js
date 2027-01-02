@@ -113,8 +113,8 @@ export function reihenfolge(l) {
   const zu = new Map(l.map(o => [o, l.find(x => x !== o && x.schluessel === o.ueber) ?? null])), nach = l.map((o, i) => ({ o, i })).sort((x, y) => (x.o.nr ?? x.o.woche ?? 999) - (y.o.nr ?? y.o.woche ?? 999) || (x.o.tag ?? '').localeCompare(y.o.tag ?? '') || x.o.zusatz.localeCompare(y.o.zusatz) || (x.o.reihe ?? '').localeCompare(y.o.reihe ?? '') || x.i - y.i).map(x => x.o); return nach.filter(o => !zu.get(o)).flatMap(o => [{ ...o, unter: false }, ...nach.filter(x => zu.get(x) === o).map(x => ({ ...x, unter: true }))]);
 }
 
-// Adresse eines Kurses pruefen und auf das Noetige kuerzen
-export function kursUrl(u) { try { const x = new URL(u), id = x.searchParams.get('id'); if (!/^https?:$/.test(x.protocol) || !/\/course\/view\.php$/.test(x.pathname) || !/^\d+$/.test(id ?? '')) return null; return `${x.origin}${x.pathname}?id=${id}`; } catch { return null; } }
+// Adresse eines Kurses pruefen und auf das Noetige kuerzen. "Kursaktivitäten" (overview.php) gehoert zum selben Kurs
+export function kursUrl(u) { try { const x = new URL(u), id = x.searchParams.get('id'); if (!/^https?:$/.test(x.protocol) || !/\/course\/(view|overview)\.php$/.test(x.pathname) || !/^\d+$/.test(id ?? '')) return null; return `${x.origin}${x.pathname.replace(/overview\.php$/, 'view.php')}?id=${id}`; } catch { return null; } }
 export const dateiName = u => { try { return decodeURIComponent(new URL(u).pathname.split('/').pop()); } catch { return ''; } };
 export const istDatei = u => { try { return /\/(pluginfile|draftfile|file)\.php\//.test(new URL(u).pathname); } catch { return false; } };
 
