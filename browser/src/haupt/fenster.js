@@ -82,7 +82,10 @@ export class Fenster {
   spaehVor() {
     if (!this.spaehView) { this.spaehView = new WebContentsView({ webPreferences: { preload: PRE, session: this.L.internSitzung, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, focusOnNavigation: false } }); this.spaehView.setBackgroundColor('#00000000'); this.eigen(this.spaehView.webContents); this.spaehBereit = this.spaehView.webContents.loadURL('pr01ect://leiste/?schwebt').catch(() => {}); this.spaehBereit.then(() => this.sende()); }
   }
-  sag(d) { this.ui.send('ereignis', d); if (this.spaehView && !this.spaehView.webContents.isDestroyed()) this.spaehBereit.then(() => this.spaehView.webContents.send('ereignis', d)); }
+  sag(d) {
+    // Ein Namensfeld braucht die Tastatur. Nach einem Menue liegt sie sonst bei der Webseite, und der Name landet dort
+    if (d.art === 'umbenennen') { if (this.kompakt && this.zu && !this.voll && !this.spaeh) this.spaehe(true, 8000); const v = this.kompakt && this.zu && this.spaehView; if (v && !v.webContents.isDestroyed()) this.spaehBereit.then(() => v.webContents.focus()); else this.ui.focus(); }
+    this.ui.send('ereignis', d); if (this.spaehView && !this.spaehView.webContents.isDestroyed()) this.spaehBereit.then(() => this.spaehView.webContents.send('ereignis', d)); }
   get belegt() { return !!this.modus && !this.modus.ruhig; }
   get vorn() { return this.peekDa && this.peek ? this.peek.id : this.aktiv; }
   zeigtTab(id) { return !!this.peekDa && this.peek?.id === id || this.sicht.some(s => s.id === id && s.view !== LEER); }
@@ -91,7 +94,7 @@ export class Fenster {
   titel() { const t = this.ktx.modell.tab(this.aktiv); this.win.setTitle((t?.titel ? t.titel + ' – ' : '') + 'pr01ect' + (this.ktx.privat ? ' (privat)' : '')); }
   aktiviere(id, fokus = true) {
     if (this.art === 'mini') return; const o = this.ktx.modell.finde(id); if (id && !o) return; if (o?.bereich && this.L.fokusHaelt?.(this, o.bereich.id)) return this.sende(); if (o?.bereich && o.bereich.id !== this.bereich) this.bereich = o.bereich.id; else if (o?.ort === 'favoriten' && !this.ktx.modell.kachelIn(id, this.b)) this.bereich = this.ktx.modell.z.bereiche.find(b => this.ktx.modell.kachelIn(id, b))?.id ?? this.bereich;
-    this.fremd = null; this.L.letztes = this; this.L.fuellZu?.(this); if (this.modus?.art === 'merken') this.schliesseOverlay(false); this.akt[this.bereich] = id; this.ktx.modell.aktiviere(this.bereich, id); this.L.verlaufTabs(id); this.L.notizMit?.(this, id); this.zeige(); if (fokus && id) this.fokus();
+    this.fremd = null; this.L.letztes = this; this.L.fuellZu?.(this); if (this.modus?.art === 'merken') this.schliesseOverlay(false); this.akt[this.bereich] = id; this.ktx.modell.aktiviere(this.bereich, id); this.L.verlaufTabs(id); this.L.notizMit?.(this, id); this.zeige(); this.L.notizEinzeln?.(this, id); if (fokus && id) this.fokus();
   }
   fokusTab(id) { if (this.modus && ['schild', 'boost'].includes(this.modus.art) && !this.modus.halten) this.schliesseOverlay(false); if (this.art !== 'mini' && this.aktiv !== id && this.split()?.kinder.includes(id)) { this.akt[this.bereich] = id; this.ktx.modell.aktiviere(this.bereich, id); this.titel(); this.sende(); } }
   fokus() { const wc = this.L.ansichten.wc(this.vorn); if (this.belegt || this.win.isDestroyed()) return; if (wc && this.zeigtTab(this.vorn)) wc.focus(); else this.ui.focus(); }

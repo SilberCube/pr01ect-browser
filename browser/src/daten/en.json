@@ -2353,5 +2353,18 @@
 "OneNote-Import macht weiter": "OneNote import picks up again",
 "Beendest du pr01ect mitten im Import, geht er beim nächsten Start von selbst weiter.": "If you quit pr01ect during an import, it continues by itself at the next start.",
 "Medienanzeige je Webseite aus": "Hide media controls per website",
-"Rechtsklick auf die Anzeige in der Leiste, und die Webseite erscheint dort nicht mehr. Der Ton läuft weiter.": "Right-click the controls in the sidebar and the website no longer shows up there. The sound keeps playing."
+"Rechtsklick auf die Anzeige in der Leiste, und die Webseite erscheint dort nicht mehr. Der Ton läuft weiter.": "Right-click the controls in the sidebar and the website no longer shows up there. The sound keeps playing.",
+"Auf Papier drucken": "Print on paper",
+"Für eine Datei nimm „Als PDF speichern“. Ein PDF-Drucker unter „Auf Papier drucken“ macht aus der Seite ein unscharfes Bild.": "For a file, choose “Save as PDF”. A PDF printer under “Print on paper” turns the page into a blurry image.",
+"Das ist festgelegt.": "This is locked.",
+"Blatt samt Schrift gelöscht.": "Sheet and its notes deleted.",
+"Kopiert. Einfügen geht über das Plus.": "Copied. Paste it with the plus button.",
+"Ausschneiden (Strg+X)": "Cut (Ctrl+X)",
+"Kopieren (Strg+C)": "Copy (Ctrl+C)",
+"Einfügen (Strg+V)": "Paste (Ctrl+V)",
+"Größe wählen": "Choose size",
+"In Ordner legen …": "Put in a folder …",
+"In Ordner legen": "Put in a folder",
+"Ganzes Notizbuch öffnen": "Open the whole notebook",
+"Diesen Teil gibt es nicht mehr.": "This part no longer exists."
 }
