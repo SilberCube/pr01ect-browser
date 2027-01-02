@@ -115,7 +115,7 @@ Neu im Notizbuch: Notizbuch oder Abschnitt fest in einem Ordner (nur Rechner; an
 feste PDF-Blätter schieben, vergrößern und gemeinsam auswählen samt der Schrift darauf, Schriftgröße auch in Tabellen, Teilradieren in Formen.
 Raster: größere Greifflächen für Stift und Finger, Schalter an der Auswahl, gezeichnete Formen rasten ein. Der Schalter gilt je Gerät und ist anfangs aus.
 Ausgabe: glatte Kurven im PDF, „Auf Papier drucken“ und „Als PDF speichern“ getrennt. Der Windows-Drucker „Print to PDF“ macht aus der Seite weiter ein Bild.
-Behoben: Seite blieb leer, wenn Handschrift darauf festgelegt und das Fenster breit war; Passwort-Vorschlag per Maus, Kurs ins Notizbuch im Rechtsklickmenü des Tabs, Name eines neuen Ordners sofort tippbar.
+Behoben: Seite blieb leer, wenn Handschrift darauf festgelegt und das Fenster breit war; Passwort-Vorschlag per Maus, Kurs ins Notizbuch im Rechtsklickmenü des Tabs, Name eines neuen Ordners sofort tippbar. Eine Seite, die gerade lädt, nimmt beim Tippen in der Leiste nicht mehr die Tastatur weg.
 Nicht geprüft: echter Stift, echtes Handy, Ziehen aus dem echten Explorer. Stift und Finger liefen nur als nachgestellte Eingaben.
 
 ## Version 1.3.12

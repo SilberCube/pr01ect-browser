@@ -14,7 +14,7 @@ export class Ansichten {
   neu(id, ktx, profil, url, extra = {}) {
     const l = this.m.get(id) ?? { id, ktx, blockiert: 0, sperren: {}, popups: [], fehler: null, url }; l.profil = profil; l.ktx = ktx; l.intern = intern(url); this.m.set(id, l);
     const s = l.intern ? this.L.internSitzung : this.L.sitzungen.hole(ktx, profil);
-    l.view = new WebContentsView({ ...extra, webPreferences: { ...extra.webPreferences, ...(!extra.webContents && { session: s }), preload: PRE(l.intern ? 'intern.cjs' : 'web.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, nodeIntegrationInSubFrames: !l.intern, webviewTag: false, spellcheck: true, safeDialogs: true, autoplayPolicy: 'document-user-activation-required', ...(this.L.einst.schriftMin && { minimumFontSize: this.L.einst.schriftMin }), navigateOnDragDrop: false } });
+    l.view = new WebContentsView({ ...extra, webPreferences: { ...extra.webPreferences, ...(!extra.webContents && { session: s }), preload: PRE(l.intern ? 'intern.cjs' : 'web.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, nodeIntegrationInSubFrames: !l.intern, webviewTag: false, spellcheck: true, safeDialogs: true, focusOnNavigation: false, autoplayPolicy: 'document-user-activation-required', ...(this.L.einst.schriftMin && { minimumFontSize: this.L.einst.schriftMin }), navigateOnDragDrop: false } });
     l.view.setBorderRadius(12); l.grund = !extra.webContents && (ktx.privat || nativeTheme.shouldUseDarkColors); l.view.setBackgroundColor(l.grund ? '#121114' : '#ffffff'); l.wcId = l.view.webContents.id; this.verdrahte(l, l.view.webContents); return l;
   }
   // Seitenaufruf starten, aber erst wenn die Erweiterungen dieser Sitzung geladen sind (hoechstens 6 s)
