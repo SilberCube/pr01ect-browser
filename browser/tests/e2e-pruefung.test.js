@@ -35,7 +35,9 @@ test('K3 Zwei Fenster im selben Bereich behalten je ihren Tab', async () => {
 test('K4 Privat hinterlaesst nichts in der Datenbank', async () => {
   await g.L('(L, u) => { L.privatesFenster(u); }', s.url('geheimhost')); await bis(() => g.L("L => { const l = L.ansichten.lauf(L.letztes.aktiv); return l && l.ktx.privat && !l.laedt && l.festgelegt; }"), 'privat');
   await g.L("L => { const f = L.letztes; L.a.zoom(f, 1); L.a.merken(f); L.o.boostSpeichern(f, { dunkel: true }); L.o.ausnahme(f); }"); await bis(() => g.L('L => !!L.boostVon(L.privat, "geheimhost.localhost")?.dunkel'), 'Boost privat'); await g.L('L => L.letztes.win.close()'); await bis(() => g.L('L => L.fenster.length === 1'), 'zu');
-  await g.L('L => { L.letztes = L.fenster[0]; }'); const z = await g.oeffne(s.url('normal')); await g.L('L => { L.a.zoom(L.letztes, 1); L.a.zoom(L.letztes, 0); L.speicher.leereWal(); }'); for (const f of fs.readdirSync(g.ordner).filter(f => f.startsWith('pr01ect.db'))) assert.ok(!fs.readFileSync(path.join(g.ordner, f)).includes('geheimhost'), f); assert.ok(z);
+  await g.L('L => { L.letztes = L.fenster[0]; }'); const z = await g.oeffne(s.url('normal')); await g.L('L => { L.a.zoom(L.letztes, 1); L.a.zoom(L.letztes, 0); L.speicher.leereWal(); }');
+  // Waehrend pr01ect schreibt, sperrt SQLite unter Windows Teile von pr01ect.db-shm (EBUSY): dann gleich noch einmal lesen
+  for (const f of fs.readdirSync(g.ordner).filter(f => f.startsWith('pr01ect.db'))) assert.ok(!(await bis(() => fs.readFileSync(path.join(g.ordner, f)), f + ' lesen')).includes('geheimhost'), f); assert.ok(z);
 });
 test('K5 Halbe Eingaben halten den Tab wach, auch vor dem Archiv', async () => {
   const f = await g.oeffne(s.url('f1', '/feld')); await schreib(f, 'a', 'ab'); const c = await g.oeffne(s.url('f2', '/feld')); await schreib(c, 'c', 'Hallo'); const leer = await g.oeffne(s.url('f3', '/feld')); const i = await g.oeffne(s.url('f4', '/innen')); await klick(i);
